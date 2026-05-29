@@ -1,0 +1,16 @@
+{
+  "name": "finance-app",
+  "version": "1.0.0",
+  "description": "Personal finance tracker Android app",
+  "scripts": {
+    "sync": "cp index.html style.css app.js manifest.json sw.js www/ && npx cap sync android"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^8.3.4",
+    "@capacitor/cli": "^8.3.4",
+    "@capacitor/core": "^8.3.4"
+  }
+}
