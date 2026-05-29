@@ -1,0 +1,8 @@
+{
+  "appId": "com.yourname.financetracker",
+  "appName": "Finance Tracker",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
