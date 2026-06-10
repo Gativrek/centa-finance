@@ -8,6 +8,10 @@ node_modules/
 .DS_Store
 Thumbs.db
 
+# Signing secrets — keep these safe, never commit them
+*.keystore
+keystore.properties
+
 # IDE / tool metadata
 .claude/
 
