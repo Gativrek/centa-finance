@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Personal finance tracker Android app",
   "scripts": {
-    "sync": "cp index.html style.css app.js manifest.json sw.js www/ && npx cap sync android"
+    "sync": "npx cap sync android"
   },
   "keywords": [],
   "author": "",
