@@ -342,6 +342,22 @@ function renderPage(id) {
   }
 }
 
+// Count-up animation for a number element; remembers its last value so it
+// eases from the previous figure (e.g. on month change) rather than from 0.
+function animateValue(el, to, fmtFn, dur = 420) {
+  const from = el._val != null ? el._val : 0;
+  el._val = to;
+  if (from === to) { el.textContent = fmtFn(to); return; }
+  const start = performance.now();
+  function frame(now) {
+    const p = Math.min((now - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+    el.textContent = fmtFn(from + (to - from) * eased);
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
 // ── Dashboard ────────────────────────────────────────────
 function renderDashboard() {
   const txs = txForMonth(state.currentMonth);
@@ -351,7 +367,9 @@ function renderDashboard() {
   const balance = cumulativeBalance(state.currentMonth); // running total up to end of this month
 
   const mask = v => balanceHidden ? '••••••' : v;
-  document.getElementById('dash-balance').textContent  = mask(fmt(balance));
+  const balEl = document.getElementById('dash-balance');
+  if (balanceHidden) { balEl.textContent = '••••••'; balEl._val = balance; }
+  else animateValue(balEl, balance, v => fmt(v));
   document.getElementById('dash-income').textContent   = mask(fmt(income));
   document.getElementById('dash-expense').textContent  = mask(fmt(expense));
   document.getElementById('dash-savings').textContent  = mask(fmt(savings));
