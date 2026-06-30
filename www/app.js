@@ -35,6 +35,143 @@ const CATEGORIES = {
   ],
 };
 
+// ── i18n ─────────────────────────────────────────────────
+let appLang = localStorage.getItem('ft_lang') || 'en';
+const LANG_LOCALE = { en: 'en-US', pt: 'pt-BR' };
+function dateLocale() { return LANG_LOCALE[appLang] || 'en-US'; }
+
+const I18N = {
+  en: {
+    app_name: 'Finance Tracker',
+    running_balance: 'Running Balance', s_income: '↑ Income', s_expenses: '↓ Expenses', s_savings: '🏦 Savings',
+    budget_overview: 'Budget Overview', recent_tx: 'Recent Transactions',
+    add_transaction: 'Add Transaction', history: 'Transactions', plan: 'Plan', charts: 'Charts',
+    type: 'Type', amount: 'Amount', category: 'Category', date: 'Date', notes_optional: 'Notes (optional)',
+    t_expense: 'Expense', t_income: 'Income', t_savings: 'Savings', ph_note: 'Add a note…',
+    view_calendar: '📅 Calendar', view_list: '≡ List',
+    f_all: 'All', f_expenses: 'Expenses', f_income: 'Income', f_savings: 'Savings',
+    cal_sun: 'Sun', cal_mon: 'Mon', cal_tue: 'Tue', cal_wed: 'Wed', cal_thu: 'Thu', cal_fri: 'Fri', cal_sat: 'Sat',
+    pt_categories: 'Categories', pt_goals: 'Goals', pt_subs: 'Subs', pt_budgets: 'Budgets',
+    cat_tab_expense: '💸 Expense', cat_tab_income: '💰 Income',
+    add_category_btn: '+ Add category', new_goal_btn: '+ New goal', add_sub_btn: '+ Add subscription', add_budget_btn: '+ Add budget',
+    chart_expenses: 'Expenses by Category', chart_savings: 'Savings Breakdown', chart_bar: 'Income vs Expenses vs Savings — Last 6 Months',
+    edit_transaction: 'Edit Transaction', save_changes: 'Save Changes', cancel: 'Cancel',
+    new_category: 'New category', new_goal: 'New goal', add_subscription_title: 'Add subscription', add_budget_title: 'Add budget',
+    emoji: 'Emoji', name: 'Name', target_amount: 'Target Amount', monthly_amount: 'Monthly Amount', billing_day: 'Billing Day (1–31)', monthly_limit: 'Monthly Limit',
+    ph_cat: 'Pet Care', ph_goal: 'Trip to Europe', ph_sub: 'Netflix',
+    add_category: 'Add Category', create_goal: 'Create Goal', add_subscription: 'Add Subscription', set_budget: 'Set Budget',
+    settings: 'Settings', about: 'About', currency: 'Currency', language: 'Language', done: 'Done', close: 'Close',
+    currency_note: "Changes how amounts are displayed. Your existing amounts aren't converted.",
+    about_text: 'Your money, your data — everything stays on your device. No accounts, no tracking.',
+    drawer_data: 'Data', drawer_prefs: 'Preferences', export_csv: 'Export to CSV', export_backup: 'Export backup', import_backup: 'Import backup',
+    nav_home: 'Home', nav_history: 'History', nav_plan: 'Plan', nav_charts: 'Charts',
+    onb_sub: 'Your money, your data.<br>Everything stays on your device.',
+    onb_f1_t: 'Add transactions instantly', onb_f1_s: 'Income, expenses & savings in one tap',
+    onb_f2_t: 'Plan with goals & budgets', onb_f2_s: 'Set targets and track subscriptions',
+    onb_f3_t: 'Visualize your money', onb_f3_s: 'Charts & spending insights every month',
+    get_started: 'Get Started →',
+    // dynamic
+    toast_goal_created: 'Goal created!', toast_enter_target: 'Enter a target amount',
+    toast_cat_added: 'Category added!', toast_tx_added: 'Transaction added!', toast_enter_valid: 'Enter a valid amount',
+    toast_tx_updated: 'Transaction updated ✓', toast_sub_added: 'Subscription added! 💳', toast_enter_amount: 'Enter an amount',
+    toast_no_export: 'No transactions to export', toast_backup_exported: 'Backup exported!',
+    toast_backup_restored: 'Backup restored ✓', toast_invalid_backup: 'Invalid backup file', toast_restored: 'Restored ✓',
+    confirm_archive: 'Archive "{name}"?', confirm_del_cat: 'Delete "{name}"? Transactions will be moved to "Other".', confirm_del_sub: 'Delete this subscription?',
+    spending: 'Spending', tap_breakdown: 'Tap for breakdown ›', no_expenses: 'No expenses',
+    no_expense_data: 'No expense data', no_savings_month: 'No savings this month',
+    goals_label: 'Goals', no_goal_yet: 'No goal yet', tap_to_add: 'Tap to add ›', goal_progress: 'Goal progress', done_emoji: '🎉 done',
+    total: 'Total', spending_insights: 'Spending Insights', spending_insights_pct: 'Spending Insights (% of income)', pct_of_income: '% of income',
+    remaining: 'remaining', to_go: 'to go', goal_complete: '🎉 Congratulations! Goal complete!', archive_goal: 'Archive this goal ✓', archive: 'Archive ✓',
+    carried_over: 'Carried Over', balance_from: 'Balance from {month}',
+    subs_count: '{n} subscription{s}', per_mo: '/mo', day: 'Day', pause: '⏸ Pause', resume: '▶ Resume', delete: 'Delete',
+    over_budget: 'Over budget!', pct_used: '{pct}% used', no_budgets: 'No budgets set yet.<br>Add one below.',
+    no_custom_exp: 'No custom expense categories yet — add one below.', no_custom_inc: 'No custom income categories yet — add one below.',
+    no_goals_yet: 'No goals yet — add one below.', no_subs: 'No subscriptions added yet', no_tx_month: 'No transactions this month', no_tx_found: 'No transactions found',
+    no_budgets_set: 'No budgets set', no_transactions: 'No transactions', monthly_subscriptions: 'Monthly Subscriptions',
+    csv_date: 'Date', csv_type: 'Type', csv_category: 'Category', csv_amount: 'Amount', csv_notes: 'Notes',
+  },
+  pt: {
+    app_name: 'Controle Financeiro',
+    running_balance: 'Saldo Total', s_income: '↑ Receita', s_expenses: '↓ Despesas', s_savings: '🏦 Poupança',
+    budget_overview: 'Visão Geral do Orçamento', recent_tx: 'Transações Recentes',
+    add_transaction: 'Adicionar Transação', history: 'Histórico', plan: 'Plano', charts: 'Gráficos',
+    type: 'Tipo', amount: 'Valor', category: 'Categoria', date: 'Data', notes_optional: 'Observações (opcional)',
+    t_expense: 'Despesa', t_income: 'Receita', t_savings: 'Poupança', ph_note: 'Adicionar uma observação…',
+    view_calendar: '📅 Calendário', view_list: '≡ Lista',
+    f_all: 'Todos', f_expenses: 'Despesas', f_income: 'Receitas', f_savings: 'Poupança',
+    cal_sun: 'Dom', cal_mon: 'Seg', cal_tue: 'Ter', cal_wed: 'Qua', cal_thu: 'Qui', cal_fri: 'Sex', cal_sat: 'Sáb',
+    pt_categories: 'Categorias', pt_goals: 'Metas', pt_subs: 'Assinaturas', pt_budgets: 'Orçamentos',
+    cat_tab_expense: '💸 Despesa', cat_tab_income: '💰 Receita',
+    add_category_btn: '+ Adicionar categoria', new_goal_btn: '+ Nova meta', add_sub_btn: '+ Adicionar assinatura', add_budget_btn: '+ Adicionar orçamento',
+    chart_expenses: 'Despesas por Categoria', chart_savings: 'Distribuição da Poupança', chart_bar: 'Receita vs Despesas vs Poupança — Últimos 6 Meses',
+    edit_transaction: 'Editar Transação', save_changes: 'Salvar Alterações', cancel: 'Cancelar',
+    new_category: 'Nova categoria', new_goal: 'Nova meta', add_subscription_title: 'Adicionar assinatura', add_budget_title: 'Adicionar orçamento',
+    emoji: 'Emoji', name: 'Nome', target_amount: 'Valor Alvo', monthly_amount: 'Valor Mensal', billing_day: 'Dia de Cobrança (1–31)', monthly_limit: 'Limite Mensal',
+    ph_cat: 'Cuidados com Pet', ph_goal: 'Viagem à Europa', ph_sub: 'Netflix',
+    add_category: 'Adicionar Categoria', create_goal: 'Criar Meta', add_subscription: 'Adicionar Assinatura', set_budget: 'Definir Orçamento',
+    settings: 'Configurações', about: 'Sobre', currency: 'Moeda', language: 'Idioma', done: 'Concluído', close: 'Fechar',
+    currency_note: 'Altera como os valores são exibidos. Seus valores não são convertidos.',
+    about_text: 'Seu dinheiro, seus dados — tudo fica no seu dispositivo. Sem contas, sem rastreamento.',
+    drawer_data: 'Dados', drawer_prefs: 'Preferências', export_csv: 'Exportar CSV', export_backup: 'Exportar backup', import_backup: 'Importar backup',
+    nav_home: 'Início', nav_history: 'Histórico', nav_plan: 'Plano', nav_charts: 'Gráficos',
+    onb_sub: 'Seu dinheiro, seus dados.<br>Tudo fica no seu dispositivo.',
+    onb_f1_t: 'Adicione transações na hora', onb_f1_s: 'Receitas, despesas e poupança num toque',
+    onb_f2_t: 'Planeje com metas e orçamentos', onb_f2_s: 'Defina objetivos e controle assinaturas',
+    onb_f3_t: 'Visualize seu dinheiro', onb_f3_s: 'Gráficos e análises todo mês',
+    get_started: 'Começar →',
+    // dynamic
+    toast_goal_created: 'Meta criada!', toast_enter_target: 'Insira um valor alvo',
+    toast_cat_added: 'Categoria adicionada!', toast_tx_added: 'Transação adicionada!', toast_enter_valid: 'Insira um valor válido',
+    toast_tx_updated: 'Transação atualizada ✓', toast_sub_added: 'Assinatura adicionada! 💳', toast_enter_amount: 'Informe o valor',
+    toast_no_export: 'Nenhuma transação para exportar', toast_backup_exported: 'Backup exportado!',
+    toast_backup_restored: 'Backup restaurado ✓', toast_invalid_backup: 'Arquivo de backup inválido', toast_restored: 'Restaurado ✓',
+    confirm_archive: 'Arquivar "{name}"?', confirm_del_cat: 'Excluir "{name}"? As transações serão movidas para "Outros".', confirm_del_sub: 'Excluir esta assinatura?',
+    spending: 'Gastos', tap_breakdown: 'Toque para detalhes ›', no_expenses: 'Sem despesas',
+    no_expense_data: 'Sem dados de despesas', no_savings_month: 'Sem poupança neste mês',
+    goals_label: 'Metas', no_goal_yet: 'Nenhuma meta ainda', tap_to_add: 'Toque para adicionar ›', goal_progress: 'Progresso da meta', done_emoji: '🎉 concluída',
+    total: 'Total', spending_insights: 'Análise de Gastos', spending_insights_pct: 'Análise de Gastos (% da renda)', pct_of_income: '% da renda',
+    remaining: 'restante', to_go: 'faltam', goal_complete: '🎉 Parabéns! Meta concluída!', archive_goal: 'Arquivar esta meta ✓', archive: 'Arquivar ✓',
+    carried_over: 'Saldo Anterior', balance_from: 'Saldo de {month}',
+    subs_count: '{n} assinatura{s}', per_mo: '/mês', day: 'Dia', pause: '⏸ Pausar', resume: '▶ Retomar', delete: 'Excluir',
+    over_budget: 'Orçamento estourado!', pct_used: '{pct}% utilizado', no_budgets: 'Nenhum orçamento definido.<br>Adicione um abaixo.',
+    no_custom_exp: 'Nenhuma categoria de despesa personalizada — adicione uma abaixo.', no_custom_inc: 'Nenhuma categoria de receita personalizada — adicione uma abaixo.',
+    no_goals_yet: 'Nenhuma meta ainda — adicione uma abaixo.', no_subs: 'Nenhuma assinatura adicionada', no_tx_month: 'Nenhuma transação neste mês', no_tx_found: 'Nenhuma transação encontrada',
+    no_budgets_set: 'Nenhum orçamento definido', no_transactions: 'Nenhuma transação', monthly_subscriptions: 'Assinaturas Mensais',
+    csv_date: 'Data', csv_type: 'Tipo', csv_category: 'Categoria', csv_amount: 'Valor', csv_notes: 'Observações',
+  },
+};
+
+// Built-in category labels per language (custom categories keep the user's text).
+const CAT_LABELS = {
+  en: { food:'Food & Dining', housing:'Housing & Rent', transport:'Transport', entertainment:'Entertainment', healthcare:'Healthcare', shopping:'Shopping', utilities:'Utilities', education:'Education', other:'Other', salary:'Salary', freelance:'Freelance', gift:'Gift', other_inc:'Other', invest:'Investments', emergency:'Emergency Fund', retire:'Retirement', gen_save:'General Savings' },
+  pt: { food:'Alimentação', housing:'Moradia e Aluguel', transport:'Transporte', entertainment:'Entretenimento', healthcare:'Saúde', shopping:'Compras', utilities:'Contas e Serviços', education:'Educação', other:'Outros', salary:'Salário', freelance:'Freelance', gift:'Presente', other_inc:'Outros', invest:'Investimentos', emergency:'Reserva de Emergência', retire:'Aposentadoria', gen_save:'Poupança Geral' },
+};
+
+function tr(key, vars) {
+  const dict = I18N[appLang] || I18N.en;
+  let s = (key in dict) ? dict[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+  if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
+  return s;
+}
+
+function applyStaticI18n() {
+  document.documentElement.lang = appLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = tr(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = tr(el.dataset.i18nPh); });
+}
+
+function setLang(code) {
+  appLang = code;
+  localStorage.setItem('ft_lang', code);
+  const ls = document.getElementById('setting-language');
+  if (ls) ls.value = code;
+  applyStaticI18n();
+  rebuildRecCategory();
+  renderPage(currentPage);
+  renderDashboard();
+}
+
 function allCats(type) {
   const base   = CATEGORIES[type] || [];
   const custom = (state.customCategories && state.customCategories[type]) || [];
@@ -43,7 +180,7 @@ function allCats(type) {
 
 function catInfo(id) {
   const found = [...CATEGORIES.expense, ...CATEGORIES.income, ...CATEGORIES.savings].find(c => c.id === id);
-  if (found) return found;
+  if (found) return { emoji: found.emoji, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][id]) || found.label };
   for (const type of ['expense', 'income']) {
     const c = (state.customCategories[type] || []).find(c => c.id === id);
     if (c) return c;
@@ -118,7 +255,7 @@ function txForMonth(ym) {
 
 function monthLabel(ym) {
   const [y, m] = ym.split('-');
-  return new Date(+y, +m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  return new Date(+y, +m - 1, 1).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' });
 }
 
 function prevMonth(ym) {
@@ -131,8 +268,8 @@ function buildCarryHtml(amount, fromYm) {
   return `<div class="tx-item">
     <div class="tx-icon" style="background:rgba(168,85,247,.15)">↩</div>
     <div class="tx-info">
-      <div class="tx-cat" style="color:var(--carry)">Carried Over</div>
-      <div class="tx-note">Balance from ${monthLabel(fromYm)}</div>
+      <div class="tx-cat" style="color:var(--carry)">${tr('carried_over')}</div>
+      <div class="tx-note">${tr('balance_from', { month: monthLabel(fromYm) })}</div>
     </div>
     <span class="tx-amount carry">${sign}${fmt(amount)}</span>
   </div>`;
@@ -213,7 +350,7 @@ function renderDashboard() {
   const recent = [...txs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
   const list = document.getElementById('dash-recent');
   if (recent.length === 0 && !carryHtml) {
-    list.innerHTML = '<div class="empty"><div class="icon">💸</div><p>No transactions this month</p></div>';
+    list.innerHTML = `<div class="empty"><div class="icon">💸</div><p>${tr('no_tx_month')}</p></div>`;
   } else {
     list.innerHTML = carryHtml + recent.map(txHtml).join('');
   }
@@ -225,7 +362,7 @@ function renderDashboard() {
 function renderBudgetSummary(txs) {
   const wrap = document.getElementById('dash-budgets');
   const entries = Object.entries(state.budgets);
-  if (entries.length === 0) { wrap.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px">No budgets set</div>'; return; }
+  if (entries.length === 0) { wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px">${tr('no_budgets_set')}</div>`; return; }
   const spent = {};
   txs.filter(t => t.type === 'expense').forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
   wrap.innerHTML = entries.map(([cat, limit]) => {
@@ -264,7 +401,7 @@ function renderChartsInsights(txs) {
 
   const hasIncome = income > 0;
   wrap.innerHTML = `
-    <div class="section-title">Spending Insights${hasIncome ? ' (% of income)' : ''}</div>
+    <div class="section-title">${hasIncome ? tr('spending_insights_pct') : tr('spending_insights')}</div>
     <div class="card card-sm">
       ${items.map(x => {
         const c = catInfo(x.cat);
@@ -272,7 +409,7 @@ function renderChartsInsights(txs) {
         const over = x.pct >= 100;
         const color = over ? 'var(--red)' : warn ? 'var(--yellow)' : 'var(--muted)';
         const flag  = over ? '🔴 ' : warn ? '⚠️ ' : '';
-        const right = hasIncome ? `${flag}${Math.round(x.pct)}% of income` : fmt(x.amt);
+        const right = hasIncome ? `${flag}${Math.round(x.pct)}${tr('pct_of_income')}` : fmt(x.amt);
         return `<div class="insight-row">
           <span class="insight-cat">${c.emoji} ${c.label}</span>
           <span class="insight-pct" style="color:${color}">${right}</span>
@@ -319,11 +456,11 @@ function renderDashDonuts(txs) {
     .map(([cat, amt], i) => ({ frac: total ? amt / total : 0, color: DONUT_COLORS[i % DONUT_COLORS.length], emoji: catInfo(cat).emoji }));
   const spendCenter = total > 0
     ? ''
-    : `<div class="donut-center"><div class="dc-sub" style="font-size:11px">No expenses</div></div>`;
+    : `<div class="donut-center"><div class="dc-sub" style="font-size:11px">${tr('no_expenses')}</div></div>`;
   const spendTile = `<div class="donut-tile" onclick="showPage('charts')">
-    <div class="dt-label">Spending</div>
+    <div class="dt-label">${tr('spending')}</div>
     <div class="donut-svg-wrap">${donutRing(segs, { labels: true })}${spendCenter}</div>
-    <div class="dt-cap">Tap for breakdown ›</div>
+    <div class="dt-cap">${tr('tap_breakdown')}</div>
   </div>`;
 
   // ── Goal tile: selected goal, cycles on tap, selection persisted ──
@@ -331,9 +468,9 @@ function renderDashDonuts(txs) {
   let goalTile;
   if (!active.length) {
     goalTile = `<div class="donut-tile" onclick="showPage('budgets')">
-      <div class="dt-label">Goals</div>
-      <div class="donut-svg-wrap">${donutRing([])}<div class="donut-center"><div class="dc-sub" style="font-size:11px">No goal yet</div></div></div>
-      <div class="dt-cap">Tap to add ›</div>
+      <div class="dt-label">${tr('goals_label')}</div>
+      <div class="donut-svg-wrap">${donutRing([])}<div class="donut-center"><div class="dc-sub" style="font-size:11px">${tr('no_goal_yet')}</div></div></div>
+      <div class="dt-cap">${tr('tap_to_add')}</div>
     </div>`;
   } else {
     const goal = active.find(g => g.id === dashGoalId) || active[0];
@@ -344,10 +481,10 @@ function renderDashDonuts(txs) {
     const rem  = Math.max(goal.target - prog, 0);
     const done = prog >= goal.target;
     const color = done ? 'var(--green)' : 'var(--savings)';
-    const center = `<div class="dc-main">${Math.round(pct)}%</div><div class="dc-sub">${done ? '🎉 done' : mask(fmt(rem))}</div>`;
+    const center = `<div class="dc-main">${Math.round(pct)}%</div><div class="dc-sub">${done ? tr('done_emoji') : mask(fmt(rem))}</div>`;
     const footer = active.length > 1
       ? `<div class="donut-dots">${active.map(g => `<span class="dd${g.id === goal.id ? ' on' : ''}"></span>`).join('')}</div>`
-      : `<div class="dt-cap">Goal progress</div>`;
+      : `<div class="dt-cap">${tr('goal_progress')}</div>`;
     goalTile = `<div class="donut-tile" onclick="cycleDashGoal()">
       <div class="dt-label">${goal.emoji || '🎯'} ${goal.name}</div>
       <div class="donut-svg-wrap">${donutRing([{ frac: pct / 100, color }], { rounded: true })}<div class="donut-center">${center}</div></div>
@@ -380,7 +517,7 @@ function txHtml(t, allowDelete = false) {
     <div class="tx-icon" style="background:${bg}">${c.emoji}</div>
     <div class="tx-info">
       <div class="tx-cat">${c.label}</div>
-      <div class="tx-date">${new Date(t.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
+      <div class="tx-date">${new Date(t.date + 'T12:00:00').toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}</div>
       ${t.notes ? `<div class="tx-note">${t.notes}</div>` : ''}
     </div>
     <div class="tx-right">
@@ -446,7 +583,7 @@ function buildCategorySelect(type) {
 
 function submitAdd(e) {
   e.preventDefault();
-  if (rawCents <= 0) { showToast('Enter a valid amount'); return; }
+  if (rawCents <= 0) { showToast(tr('toast_enter_valid')); return; }
   const amount = rawCents / 100;
   const tx = {
     id:       uid(),
@@ -463,7 +600,7 @@ function submitAdd(e) {
   document.getElementById('add-amount').value = '';
   document.getElementById('add-notes').value  = '';
   document.getElementById('add-date').value = new Date().toISOString().slice(0, 10);
-  showToast('Transaction added!');
+  showToast(tr('toast_tx_added'));
   showPage('dashboard');
 }
 
@@ -498,7 +635,7 @@ function renderTransactions() {
 
   const list = document.getElementById('tx-list');
   if (filtered.length === 0) {
-    list.innerHTML = '<div class="empty"><div class="icon">🔍</div><p>No transactions found</p></div>';
+    list.innerHTML = `<div class="empty"><div class="icon">🔍</div><p>${tr('no_tx_found')}</p></div>`;
   } else {
     list.innerHTML = filtered.map(t => txHtml(t, true)).join('');
   }
@@ -559,10 +696,10 @@ function selectCalDay(dateStr) {
 
 function renderCalDetail(dateStr, txs) {
   const dayTxs = txs.filter(t => t.date === dateStr).sort((a, b) => a.id.localeCompare(b.id));
-  const label  = new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const label  = new Date(dateStr + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'long', month: 'long', day: 'numeric' });
   const detail = document.getElementById('cal-detail');
   if (!dayTxs.length) {
-    detail.innerHTML = `<div class="section-title">${label}</div><div class="card"><div class="empty" style="padding:8px"><p>No transactions</p></div></div>`;
+    detail.innerHTML = `<div class="section-title">${label}</div><div class="card"><div class="empty" style="padding:8px"><p>${tr('no_transactions')}</p></div></div>`;
     return;
   }
   detail.innerHTML = `
@@ -587,14 +724,14 @@ function deleteTx(id) {
     _deletedTx = null;
     save();
     renderPage(currentPage);
-    showToast('Restored ✓');
+    showToast(tr('toast_restored'));
   });
 }
 
 function exportCSV() {
   const txs = txForMonth(state.currentMonth);
-  if (!txs.length) { showToast('No transactions to export'); return; }
-  const rows = [['Date','Type','Category','Amount','Notes']];
+  if (!txs.length) { showToast(tr('toast_no_export')); return; }
+  const rows = [[tr('csv_date'), tr('csv_type'), tr('csv_category'), tr('csv_amount'), tr('csv_notes')]];
   txs.forEach(t => {
     const c = catInfo(t.category);
     rows.push([t.date, t.type, c.label, t.amount.toFixed(2), `"${(t.notes||'').replace(/"/g,'""')}"`]);
@@ -685,7 +822,7 @@ function renderGoalList() {
   const wrap   = document.getElementById('goal-list-wrap');
   const active = state.goals.filter(g => !g.archived);
   if (!active.length) {
-    wrap.innerHTML = `<div class="card card-sm" style="color:var(--muted);font-size:13px;text-align:center;padding:14px">No goals yet — add one below.</div>`;
+    wrap.innerHTML = `<div class="card card-sm" style="color:var(--muted);font-size:13px;text-align:center;padding:14px">${tr('no_goals_yet')}</div>`;
     return;
   }
   wrap.innerHTML = `<div class="card card-sm">${active.map(g => {
@@ -706,8 +843,8 @@ function renderGoalList() {
       <div style="display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:12px;color:var(--muted)">${fmt(prog)} / ${fmt(g.target)}</span>
         ${comp
-          ? `<button onclick="archiveGoal('${g.id}')" style="background:var(--green);border:none;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer">Archive ✓</button>`
-          : `<span style="font-size:12px;color:var(--muted)">${fmt(rem)} to go</span>`}
+          ? `<button onclick="archiveGoal('${g.id}')" style="background:var(--green);border:none;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer">${tr('archive')}</button>`
+          : `<span style="font-size:12px;color:var(--muted)">${appLang === 'pt' ? tr('to_go') + ' ' + fmt(rem) : fmt(rem) + ' ' + tr('to_go')}</span>`}
       </div>
     </div>`;
   }).join('')}</div>`;
@@ -715,7 +852,7 @@ function renderGoalList() {
 
 function archiveGoal(id) {
   const goal = state.goals.find(g => g.id === id);
-  if (!goal || !confirm(`Archive "${goal.name}"?`)) return;
+  if (!goal || !confirm(tr('confirm_archive', { name: goal.name }))) return;
   goal.archived = true;
   goalCarouselIdx = 0;
   save();
@@ -725,7 +862,7 @@ function archiveGoal(id) {
 
 function addGoal(e) {
   e.preventDefault();
-  if (goalRawCents <= 0) { showToast('Enter a target amount'); return; }
+  if (goalRawCents <= 0) { showToast(tr('toast_enter_target')); return; }
   const name = document.getElementById('goal-name').value.trim();
   if (!name) return;
   state.goals.push({
@@ -743,7 +880,7 @@ function addGoal(e) {
   save();
   renderBudgets();
   closeSheet('sheet-goal');
-  showToast('Goal created!');
+  showToast(tr('toast_goal_created'));
 }
 
 function initGoalAmountInput() {
@@ -793,7 +930,7 @@ function renderBudgets() {
   txs.filter(t => t.type === 'expense').forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
 
   if (entries.length === 0) {
-    list.innerHTML = '<div class="empty"><div class="icon">🎯</div><p>No budgets set yet.<br>Add one below.</p></div>';
+    list.innerHTML = `<div class="empty"><div class="icon">🎯</div><p>${tr('no_budgets')}</p></div>`;
   } else {
     list.innerHTML = entries.map(([cat, limit]) => {
       const s = spent[cat] || 0;
@@ -809,7 +946,7 @@ function renderBudgets() {
           </div>
         </div>
         <div class="budget-bar"><div class="budget-fill ${cls}" style="width:${pct}%"></div></div>
-        ${pct >= 80 ? `<div style="font-size:11px;color:${pct>=100?'var(--red)':'var(--yellow)'};margin-top:4px">${pct>=100?'Over budget!':Math.round(pct)+'% used'}</div>` : ''}
+        ${pct >= 80 ? `<div style="font-size:11px;color:${pct>=100?'var(--red)':'var(--yellow)'};margin-top:4px">${pct>=100?tr('over_budget'):tr('pct_used',{pct:Math.round(pct)})}</div>` : ''}
       </div>`;
     }).join('');
   }
@@ -861,7 +998,7 @@ function renderCategoryList() {
   if (!wrap) return;
   const customs = state.customCategories[catTab] || [];
   if (!customs.length) {
-    wrap.innerHTML = `<div class="card card-sm" style="color:var(--muted);font-size:13px;text-align:center;padding:14px">No custom ${catTab} categories yet — add one below.</div>`;
+    wrap.innerHTML = `<div class="card card-sm" style="color:var(--muted);font-size:13px;text-align:center;padding:14px">${catTab === 'income' ? tr('no_custom_inc') : tr('no_custom_exp')}</div>`;
     return;
   }
   wrap.innerHTML = `<div class="card card-sm">${customs.map(c => `
@@ -885,12 +1022,12 @@ function addCategory(e) {
   rebuildRecCategory();
   renderBudgets();
   closeSheet('sheet-cat');
-  showToast('Category added!');
+  showToast(tr('toast_cat_added'));
 }
 
 function deleteCategory(id, type) {
   const cat = (state.customCategories[type] || []).find(c => c.id === id);
-  if (!cat || !confirm(`Delete "${cat.label}"? Transactions will be moved to "Other".`)) return;
+  if (!cat || !confirm(tr('confirm_del_cat', { name: cat.label }))) return;
   const fallback = type === 'expense' ? 'other' : 'other_inc';
   state.transactions.forEach(t => { if (t.category === id) t.category = fallback; });
   delete state.budgets[id];
@@ -949,7 +1086,7 @@ function renderCategoryDonut(containerId, byCat, colors, emptyIcon, emptyMsg) {
     </div>`).join('')
     + `<div class="donut-legend-item dl-total">
       <span class="dl-dot" style="background:transparent"></span>
-      <span class="dl-label">Total</span>
+      <span class="dl-label">${tr('total')}</span>
       <span class="dl-amt">${mask(fmt(total))}</span>
     </div>`;
 
@@ -959,13 +1096,13 @@ function renderCategoryDonut(containerId, byCat, colors, emptyIcon, emptyMsg) {
 function renderExpensePie(txs) {
   const byCat = {};
   txs.filter(t => t.type === 'expense').forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.amount; });
-  renderCategoryDonut('expense-chart', byCat, EXPENSE_COLORS, '📊', 'No expense data');
+  renderCategoryDonut('expense-chart', byCat, EXPENSE_COLORS, '📊', tr('no_expense_data'));
 }
 
 function renderSavingsPie(txs) {
   const byCat = {};
   txs.filter(t => t.type === 'savings').forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.amount; });
-  renderCategoryDonut('savings-chart', byCat, SAVE_COLORS, '🏦', 'No savings this month');
+  renderCategoryDonut('savings-chart', byCat, SAVE_COLORS, '🏦', tr('no_savings_month'));
 }
 
 function renderBar() {
@@ -979,7 +1116,7 @@ function renderBar() {
   const incomes  = months.map(m => sum(m, 'income'));
   const expenses = months.map(m => sum(m, 'expense'));
   const savings  = months.map(m => sum(m, 'savings'));
-  const labels   = months.map(m => { const [y, mo] = m.split('-'); return new Date(+y, +mo-1,1).toLocaleDateString('en-US',{month:'short'}); });
+  const labels   = months.map(m => { const [y, mo] = m.split('-'); return new Date(+y, +mo-1,1).toLocaleDateString(dateLocale(),{month:'short'}); });
 
   const ctx = document.getElementById('bar-chart').getContext('2d');
   if (barChart) barChart.destroy();
@@ -1055,7 +1192,7 @@ function exportBackup() {
   a.download = `finance-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('Backup exported!');
+  showToast(tr('toast_backup_exported'));
 }
 
 function importBackup(e) {
@@ -1074,9 +1211,9 @@ function importBackup(e) {
       state.customCategories = data.customCategories || { expense: [], income: [] };
       save();
       showPage('dashboard');
-      showToast('Backup restored ✓');
+      showToast(tr('toast_backup_restored'));
     } catch {
-      showToast('Invalid backup file');
+      showToast(tr('toast_invalid_backup'));
     }
   };
   reader.readAsText(file);
@@ -1124,18 +1261,18 @@ function renderRecurringDashboard() {
   const sorted = [...active].sort((a, b) => a.dayOfMonth - b.dayOfMonth);
 
   wrap.innerHTML = `
-    <div class="section-title">Monthly Subscriptions</div>
+    <div class="section-title">${tr('monthly_subscriptions')}</div>
     <div class="card card-sm">
       <div class="recurring-header">
-        <span>💳 ${active.length} subscription${active.length !== 1 ? 's' : ''}</span>
-        <span><strong>${fmt(total)}</strong><span class="recurring-period">/mo</span></span>
+        <span>💳 ${tr('subs_count', { n: active.length, s: active.length !== 1 ? 's' : '' })}</span>
+        <span><strong>${fmt(total)}</strong><span class="recurring-period">${tr('per_mo')}</span></span>
       </div>
       ${sorted.map(r => {
         const billed = todayD >= r.dayOfMonth;
         return `<div class="insight-row">
           <span class="insight-cat">${r.emoji || '💳'} ${r.name}</span>
           <span class="insight-pct" style="color:${billed ? 'var(--muted)' : 'var(--yellow)'}">
-            ${billed ? '✓' : '⏳ day ' + r.dayOfMonth} · ${fmt(r.amount)}
+            ${billed ? '✓' : '⏳ ' + tr('day') + ' ' + r.dayOfMonth} · ${fmt(r.amount)}
           </span>
         </div>`;
       }).join('')}
@@ -1146,7 +1283,7 @@ function renderRecurringList() {
   const wrap = document.getElementById('recurring-list');
   if (!wrap) return;
   if (!state.recurring.length) {
-    wrap.innerHTML = '<div style="padding:12px 16px;color:var(--muted);font-size:14px;text-align:center">No subscriptions added yet</div>';
+    wrap.innerHTML = `<div style="padding:12px 16px;color:var(--muted);font-size:14px;text-align:center">${tr('no_subs')}</div>`;
     return;
   }
   wrap.innerHTML = state.recurring.map(r => {
@@ -1154,7 +1291,7 @@ function renderRecurringList() {
     return `<div class="goal-list-item" style="${r.active ? '' : 'opacity:0.5'}">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <span style="font-size:15px">${r.emoji || '💳'} <strong>${r.name}</strong></span>
-        <span style="font-size:13px;color:var(--muted)">Day ${r.dayOfMonth}</span>
+        <span style="font-size:13px;color:var(--muted)">${tr('day')} ${r.dayOfMonth}</span>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
         <span style="font-size:13px;color:var(--muted)">${cat.emoji} ${cat.label}</span>
@@ -1162,9 +1299,9 @@ function renderRecurringList() {
       </div>
       <div style="display:flex;gap:8px;margin-top:8px">
         <button class="btn btn-outline" style="flex:1;font-size:12px;padding:6px"
-          onclick="toggleRecurring('${r.id}')">${r.active ? '⏸ Pause' : '▶ Resume'}</button>
+          onclick="toggleRecurring('${r.id}')">${r.active ? tr('pause') : tr('resume')}</button>
         <button class="btn btn-outline" style="flex:1;font-size:12px;padding:6px;color:var(--red);border-color:var(--red)"
-          onclick="deleteRecurring('${r.id}')">🗑 Delete</button>
+          onclick="deleteRecurring('${r.id}')">🗑 ${tr('delete')}</button>
       </div>
     </div>`;
   }).join('');
@@ -1180,7 +1317,7 @@ function toggleRecurring(id) {
 }
 
 function deleteRecurring(id) {
-  if (!confirm('Delete this subscription?')) return;
+  if (!confirm(tr('confirm_del_sub'))) return;
   state.recurring = state.recurring.filter(r => r.id !== id);
   save();
   renderRecurringList();
@@ -1189,7 +1326,7 @@ function deleteRecurring(id) {
 
 function addRecurring(e) {
   e.preventDefault();
-  if (recurringRawCents <= 0) { showToast('Enter an amount'); return; }
+  if (recurringRawCents <= 0) { showToast(tr('toast_enter_amount')); return; }
   const name = document.getElementById('rec-name').value.trim();
   const day  = parseInt(document.getElementById('rec-day').value, 10);
   if (!name || !day || day < 1 || day > 31) return;
@@ -1212,7 +1349,7 @@ function addRecurring(e) {
   renderRecurringList();
   renderRecurringDashboard();
   closeSheet('sheet-rec');
-  showToast('Subscription added! 💳');
+  showToast(tr('toast_sub_added'));
 }
 
 function initRecurringAmountInput() {
@@ -1294,7 +1431,7 @@ function setEditType(type, selectedCat) {
 }
 
 function submitEditTx() {
-  if (!editingTxId || editRawCents <= 0) { showToast('Enter a valid amount'); return; }
+  if (!editingTxId || editRawCents <= 0) { showToast(tr('toast_enter_valid')); return; }
   const tx = state.transactions.find(t => t.id === editingTxId);
   if (!tx) return;
   tx.type     = editType;
@@ -1305,7 +1442,7 @@ function submitEditTx() {
   save();
   closeEditModal();
   renderPage(currentPage);
-  showToast('Transaction updated ✓');
+  showToast(tr('toast_tx_updated'));
 }
 
 function initEditAmountInput() {
@@ -1400,6 +1537,11 @@ document.addEventListener('DOMContentLoaded', () => {
   curSel.value = appCurrency;
   curSel.addEventListener('change', () => setCurrency(curSel.value));
 
+  // Language selector (in Settings sheet)
+  const langSel = document.getElementById('setting-language');
+  langSel.value = appLang;
+  langSel.addEventListener('change', () => setLang(langSel.value));
+
   // Nuke any stale service workers AND their caches (not needed in native APK)
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
@@ -1410,6 +1552,7 @@ document.addEventListener('DOMContentLoaded', () => {
     caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
   }
 
+  applyStaticI18n();
   checkOnboarding();
   syncEyeIcon();
   showPage('dashboard');

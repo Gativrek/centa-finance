@@ -16,8 +16,8 @@
   <!-- ── DASHBOARD ── -->
   <div id="page-dashboard" class="page">
     <div class="page-header">
-      <h1>Finance Tracker</h1>
-      <span style="font-size:11px;opacity:0.45;position:absolute;right:16px;top:50%;transform:translateY(-50%)">v3.0</span>
+      <h1 data-i18n="app_name">Finance Tracker</h1>
+      <span style="font-size:11px;opacity:0.45;position:absolute;right:16px;top:50%;transform:translateY(-50%)">v3.1</span>
     </div>
 
     <div class="month-nav">
@@ -27,7 +27,7 @@
     </div>
 
     <div class="card balance-card">
-      <div class="label">Running Balance</div>
+      <div class="label" data-i18n="running_balance">Running Balance</div>
       <div style="display:flex;align-items:center;justify-content:center;gap:10px">
         <div class="amount" id="dash-balance">$0.00</div>
         <button onclick="toggleBalance()" aria-label="Toggle balance visibility" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,.6);padding:0;display:flex;align-items:center">
@@ -37,67 +37,67 @@
         </button>
       </div>
       <div class="sub">
-        <div><div class="s-label">↑ Income</div><div class="s-val" id="dash-income">$0.00</div></div>
-        <div><div class="s-label">↓ Expenses</div><div class="s-val" id="dash-expense">$0.00</div></div>
-        <div><div class="s-label">🏦 Savings</div><div class="s-val" id="dash-savings">$0.00</div></div>
+        <div><div class="s-label" data-i18n="s_income">↑ Income</div><div class="s-val" id="dash-income">$0.00</div></div>
+        <div><div class="s-label" data-i18n="s_expenses">↓ Expenses</div><div class="s-val" id="dash-expense">$0.00</div></div>
+        <div><div class="s-label" data-i18n="s_savings">🏦 Savings</div><div class="s-val" id="dash-savings">$0.00</div></div>
       </div>
     </div>
 
     <div id="dash-donuts" class="donut-row"></div>
 
-    <div class="section-title">Budget Overview</div>
+    <div class="section-title" data-i18n="budget_overview">Budget Overview</div>
     <div class="card card-sm" id="dash-budgets"></div>
 
     <div id="dash-recurring"></div>
 
-    <div class="section-title">Recent Transactions</div>
+    <div class="section-title" data-i18n="recent_tx">Recent Transactions</div>
     <div class="card" style="padding:0;overflow:hidden" id="dash-recent"></div>
   </div>
 
   <!-- ── ADD ── -->
   <div id="page-add" class="page">
     <div class="page-header">
-      <h1>Add Transaction</h1>
+      <h1 data-i18n="add_transaction">Add Transaction</h1>
     </div>
 
     <form id="add-form" class="card">
       <div class="form-group">
-        <label>Type</label>
+        <label data-i18n="type">Type</label>
         <div class="type-toggle">
-          <button type="button" id="add-expense-btn" class="type-btn active-expense">Expense</button>
-          <button type="button" id="add-income-btn"  class="type-btn">Income</button>
-          <button type="button" id="add-savings-btn" class="type-btn">Savings</button>
+          <button type="button" id="add-expense-btn" class="type-btn active-expense" data-i18n="t_expense">Expense</button>
+          <button type="button" id="add-income-btn"  class="type-btn" data-i18n="t_income">Income</button>
+          <button type="button" id="add-savings-btn" class="type-btn" data-i18n="t_savings">Savings</button>
         </div>
       </div>
 
       <div class="form-group">
-        <label>Amount</label>
+        <label data-i18n="amount">Amount</label>
         <input id="add-amount" type="text" inputmode="numeric" placeholder="R$ 0,00" required autocomplete="off" autocorrect="off" spellcheck="false" />
       </div>
 
       <div class="form-group">
-        <label>Category</label>
+        <label data-i18n="category">Category</label>
         <select id="add-category"></select>
       </div>
 
       <div class="form-group">
-        <label>Date</label>
+        <label data-i18n="date">Date</label>
         <input id="add-date" type="date" required />
       </div>
 
       <div class="form-group">
-        <label>Notes (optional)</label>
-        <textarea id="add-notes" placeholder="Add a note…"></textarea>
+        <label data-i18n="notes_optional">Notes (optional)</label>
+        <textarea id="add-notes" placeholder="Add a note…" data-i18n-ph="ph_note"></textarea>
       </div>
 
-      <button type="submit" class="btn">Add Transaction</button>
+      <button type="submit" class="btn" data-i18n="add_transaction">Add Transaction</button>
     </form>
   </div>
 
   <!-- ── TRANSACTIONS ── -->
   <div id="page-transactions" class="page">
     <div class="page-header">
-      <h1>Transactions</h1>
+      <h1 data-i18n="history">Transactions</h1>
     </div>
 
     <div class="month-nav">
@@ -107,17 +107,17 @@
     </div>
 
     <div class="view-tabs">
-      <button class="view-tab active" id="view-cal-btn">📅 Calendar</button>
-      <button class="view-tab" id="view-list-btn">≡ List</button>
+      <button class="view-tab active" id="view-cal-btn" data-i18n="view_calendar">📅 Calendar</button>
+      <button class="view-tab" id="view-list-btn" data-i18n="view_list">≡ List</button>
     </div>
 
     <!-- List view -->
     <div id="tx-list-view" style="display:none">
       <div class="filter-row">
-        <button class="filter-chip active" data-filter="all">All</button>
-        <button class="filter-chip" data-filter="expense">Expenses</button>
-        <button class="filter-chip" data-filter="income">Income</button>
-        <button class="filter-chip" data-filter="savings">Savings</button>
+        <button class="filter-chip active" data-filter="all" data-i18n="f_all">All</button>
+        <button class="filter-chip" data-filter="expense" data-i18n="f_expenses">Expenses</button>
+        <button class="filter-chip" data-filter="income" data-i18n="f_income">Income</button>
+        <button class="filter-chip" data-filter="savings" data-i18n="f_savings">Savings</button>
       </div>
       <div class="card" style="padding:0;overflow:hidden" id="tx-list"></div>
     </div>
@@ -126,7 +126,7 @@
     <div id="tx-cal-view">
       <div class="card" style="padding:12px 8px">
         <div class="cal-header">
-          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          <span data-i18n="cal_sun">Sun</span><span data-i18n="cal_mon">Mon</span><span data-i18n="cal_tue">Tue</span><span data-i18n="cal_wed">Wed</span><span data-i18n="cal_thu">Thu</span><span data-i18n="cal_fri">Fri</span><span data-i18n="cal_sat">Sat</span>
         </div>
         <div class="cal-grid" id="cal-grid"></div>
       </div>
@@ -138,50 +138,50 @@
   <!-- ── PLAN ── -->
   <div id="page-budgets" class="page">
     <div class="page-header">
-      <h1>Plan</h1>
+      <h1 data-i18n="plan">Plan</h1>
     </div>
 
     <!-- Sub-tabs -->
     <div class="plan-tabs">
-      <button class="plan-tab active" data-plan="categories" onclick="setPlanTab('categories')">Categories</button>
-      <button class="plan-tab" data-plan="goals" onclick="setPlanTab('goals')">Goals</button>
-      <button class="plan-tab" data-plan="subs" onclick="setPlanTab('subs')">Subs</button>
-      <button class="plan-tab" data-plan="budgets" onclick="setPlanTab('budgets')">Budgets</button>
+      <button class="plan-tab active" data-plan="categories" onclick="setPlanTab('categories')" data-i18n="pt_categories">Categories</button>
+      <button class="plan-tab" data-plan="goals" onclick="setPlanTab('goals')" data-i18n="pt_goals">Goals</button>
+      <button class="plan-tab" data-plan="subs" onclick="setPlanTab('subs')" data-i18n="pt_subs">Subs</button>
+      <button class="plan-tab" data-plan="budgets" onclick="setPlanTab('budgets')" data-i18n="pt_budgets">Budgets</button>
     </div>
 
     <!-- Categories panel -->
     <div class="plan-panel active" id="plan-categories">
       <div class="view-tabs" style="margin-bottom:8px">
-        <button class="view-tab active" id="cat-tab-expense" onclick="setCatTab('expense')">💸 Expense</button>
-        <button class="view-tab" id="cat-tab-income" onclick="setCatTab('income')">💰 Income</button>
+        <button class="view-tab active" id="cat-tab-expense" onclick="setCatTab('expense')" data-i18n="cat_tab_expense">💸 Expense</button>
+        <button class="view-tab" id="cat-tab-income" onclick="setCatTab('income')" data-i18n="cat_tab_income">💰 Income</button>
       </div>
       <div id="cat-list-wrap"></div>
-      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-cat')">+ Add category</button>
+      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-cat')" data-i18n="add_category_btn">+ Add category</button>
     </div>
 
     <!-- Goals panel -->
     <div class="plan-panel" id="plan-goals">
       <div id="goal-list-wrap"></div>
-      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-goal')">+ New goal</button>
+      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-goal')" data-i18n="new_goal_btn">+ New goal</button>
     </div>
 
     <!-- Subscriptions panel -->
     <div class="plan-panel" id="plan-subs">
       <div class="card card-sm" id="recurring-list"></div>
-      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-rec')">+ Add subscription</button>
+      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-rec')" data-i18n="add_sub_btn">+ Add subscription</button>
     </div>
 
     <!-- Budgets panel -->
     <div class="plan-panel" id="plan-budgets">
       <div class="card card-sm" id="budget-list"></div>
-      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-budget')">+ Add budget</button>
+      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-budget')" data-i18n="add_budget_btn">+ Add budget</button>
     </div>
   </div>
 
   <!-- ── CHARTS ── -->
   <div id="page-charts" class="page">
     <div class="page-header">
-      <h1>Charts</h1>
+      <h1 data-i18n="charts">Charts</h1>
     </div>
 
     <div class="month-nav">
@@ -190,19 +190,19 @@
       <button data-month-delta="1">›</button>
     </div>
 
-    <div class="section-title">Expenses by Category</div>
+    <div class="section-title" data-i18n="chart_expenses">Expenses by Category</div>
     <div class="card">
       <div class="donut-chart-row" id="expense-chart"></div>
     </div>
 
     <div id="charts-insights"></div>
 
-    <div class="section-title">Savings Breakdown</div>
+    <div class="section-title" data-i18n="chart_savings">Savings Breakdown</div>
     <div class="card">
       <div class="donut-chart-row" id="savings-chart"></div>
     </div>
 
-    <div class="section-title">Income vs Expenses vs Savings — Last 6 Months</div>
+    <div class="section-title" data-i18n="chart_bar">Income vs Expenses vs Savings — Last 6 Months</div>
     <div class="card">
       <div class="chart-wrap">
         <canvas id="bar-chart"></canvas>
@@ -214,33 +214,33 @@
   <div id="edit-overlay" class="modal-overlay" onclick="if(event.target===this)closeEditModal()">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h2>Edit Transaction</h2>
+      <h2 data-i18n="edit_transaction">Edit Transaction</h2>
       <div class="form-group">
-        <label>Type</label>
+        <label data-i18n="type">Type</label>
         <div class="type-toggle">
-          <button type="button" id="edit-expense-btn" class="type-btn active-expense">Expense</button>
-          <button type="button" id="edit-income-btn"  class="type-btn">Income</button>
-          <button type="button" id="edit-savings-btn" class="type-btn">Savings</button>
+          <button type="button" id="edit-expense-btn" class="type-btn active-expense" data-i18n="t_expense">Expense</button>
+          <button type="button" id="edit-income-btn"  class="type-btn" data-i18n="t_income">Income</button>
+          <button type="button" id="edit-savings-btn" class="type-btn" data-i18n="t_savings">Savings</button>
         </div>
       </div>
       <div class="form-group">
-        <label>Amount</label>
+        <label data-i18n="amount">Amount</label>
         <input id="edit-amount" type="text" inputmode="numeric" placeholder="$0.00" autocomplete="off" autocorrect="off" spellcheck="false" />
       </div>
       <div class="form-group">
-        <label>Category</label>
+        <label data-i18n="category">Category</label>
         <select id="edit-category"></select>
       </div>
       <div class="form-group">
-        <label>Date</label>
+        <label data-i18n="date">Date</label>
         <input id="edit-date" type="date" />
       </div>
       <div class="form-group">
-        <label>Notes (optional)</label>
-        <textarea id="edit-notes" placeholder="Add a note…"></textarea>
+        <label data-i18n="notes_optional">Notes (optional)</label>
+        <textarea id="edit-notes" placeholder="Add a note…" data-i18n-ph="ph_note"></textarea>
       </div>
-      <button class="btn" onclick="submitEditTx()">Save Changes</button>
-      <button class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+      <button class="btn" onclick="submitEditTx()" data-i18n="save_changes">Save Changes</button>
+      <button class="btn btn-outline" onclick="closeEditModal()" data-i18n="cancel">Cancel</button>
     </div>
   </div>
 
@@ -248,10 +248,10 @@
   <div id="sheet-cat" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-cat')">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h2>New category</h2>
+      <h2 data-i18n="new_category">New category</h2>
       <form id="cat-form">
         <div class="form-group">
-          <label>Emoji</label>
+          <label data-i18n="emoji">Emoji</label>
           <div class="emoji-picker" id="cat-emoji-picker">
             <button type="button" class="emoji-btn active" data-emoji="📦">📦</button>
             <button type="button" class="emoji-btn" data-emoji="🐾">🐾</button>
@@ -272,22 +272,22 @@
           <input type="hidden" id="cat-emoji" value="📦" />
         </div>
         <div class="form-group">
-          <label>Name</label>
-          <input id="cat-name" type="text" placeholder="Pet Care" required />
+          <label data-i18n="name">Name</label>
+          <input id="cat-name" type="text" placeholder="Pet Care" data-i18n-ph="ph_cat" required />
         </div>
-        <button type="submit" class="btn">Add Category</button>
+        <button type="submit" class="btn" data-i18n="add_category">Add Category</button>
       </form>
-      <button class="btn btn-outline" onclick="closeSheet('sheet-cat')">Cancel</button>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-cat')" data-i18n="cancel">Cancel</button>
     </div>
   </div>
 
   <div id="sheet-goal" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-goal')">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h2>New goal</h2>
+      <h2 data-i18n="new_goal">New goal</h2>
       <form id="goal-form">
         <div class="form-group">
-          <label>Emoji</label>
+          <label data-i18n="emoji">Emoji</label>
           <div class="emoji-picker" id="goal-emoji-picker">
             <button type="button" class="emoji-btn active" data-emoji="🎯">🎯</button>
             <button type="button" class="emoji-btn" data-emoji="✈️">✈️</button>
@@ -308,26 +308,26 @@
           <input type="hidden" id="goal-emoji" value="🎯" />
         </div>
         <div class="form-group">
-          <label>Name</label>
-          <input id="goal-name" type="text" placeholder="Trip to Europe" required />
+          <label data-i18n="name">Name</label>
+          <input id="goal-name" type="text" placeholder="Trip to Europe" data-i18n-ph="ph_goal" required />
         </div>
         <div class="form-group">
-          <label>Target Amount</label>
+          <label data-i18n="target_amount">Target Amount</label>
           <input id="goal-amount" type="text" inputmode="numeric" placeholder="$0.00" required autocomplete="off" autocorrect="off" spellcheck="false" />
         </div>
-        <button type="submit" class="btn">Create Goal</button>
+        <button type="submit" class="btn" data-i18n="create_goal">Create Goal</button>
       </form>
-      <button class="btn btn-outline" onclick="closeSheet('sheet-goal')">Cancel</button>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-goal')" data-i18n="cancel">Cancel</button>
     </div>
   </div>
 
   <div id="sheet-rec" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-rec')">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h2>Add subscription</h2>
+      <h2 data-i18n="add_subscription_title">Add subscription</h2>
       <form id="recurring-form">
         <div class="form-group">
-          <label>Emoji</label>
+          <label data-i18n="emoji">Emoji</label>
           <div class="emoji-picker" id="rec-emoji-picker">
             <button type="button" class="emoji-btn active" data-emoji="💳">💳</button>
             <button type="button" class="emoji-btn" data-emoji="🎬">🎬</button>
@@ -348,43 +348,43 @@
           <input type="hidden" id="rec-emoji" value="💳" />
         </div>
         <div class="form-group">
-          <label>Name</label>
+          <label data-i18n="name">Name</label>
           <input id="rec-name" type="text" placeholder="Netflix" required />
         </div>
         <div class="form-group">
-          <label>Monthly Amount</label>
+          <label data-i18n="monthly_amount">Monthly Amount</label>
           <input id="rec-amount" type="text" inputmode="numeric" placeholder="$0.00" required autocomplete="off" autocorrect="off" spellcheck="false" />
         </div>
         <div class="form-group">
-          <label>Category</label>
+          <label data-i18n="category">Category</label>
           <select id="rec-category"></select>
         </div>
         <div class="form-group">
-          <label>Billing Day (1–31)</label>
+          <label data-i18n="billing_day">Billing Day (1–31)</label>
           <input id="rec-day" type="number" min="1" max="31" placeholder="15" required />
         </div>
-        <button type="submit" class="btn">Add Subscription</button>
+        <button type="submit" class="btn" data-i18n="add_subscription">Add Subscription</button>
       </form>
-      <button class="btn btn-outline" onclick="closeSheet('sheet-rec')">Cancel</button>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-rec')" data-i18n="cancel">Cancel</button>
     </div>
   </div>
 
   <div id="sheet-budget" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-budget')">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h2>Add budget</h2>
+      <h2 data-i18n="add_budget_title">Add budget</h2>
       <form id="budget-form">
         <div class="form-group">
-          <label>Category</label>
+          <label data-i18n="category">Category</label>
           <select id="budget-category"></select>
         </div>
         <div class="form-group">
-          <label>Monthly Limit</label>
+          <label data-i18n="monthly_limit">Monthly Limit</label>
           <input id="budget-amount" type="number" min="1" step="1" placeholder="0.00" required />
         </div>
-        <button type="submit" id="budget-submit" class="btn">Set Budget</button>
+        <button type="submit" id="budget-submit" class="btn" data-i18n="set_budget">Set Budget</button>
       </form>
-      <button class="btn btn-outline" onclick="closeSheet('sheet-budget')">Cancel</button>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-budget')" data-i18n="cancel">Cancel</button>
     </div>
   </div>
 
@@ -392,13 +392,20 @@
   <div id="sheet-settings" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-settings')">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h2>Settings</h2>
+      <h2 data-i18n="settings">Settings</h2>
       <div class="form-group">
-        <label>Currency</label>
+        <label data-i18n="language">Language</label>
+        <select id="setting-language">
+          <option value="en">English</option>
+          <option value="pt">Português (BR)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label data-i18n="currency">Currency</label>
         <select id="setting-currency"></select>
       </div>
-      <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5">Changes how amounts are displayed. Your existing amounts aren't converted.</p>
-      <button class="btn" onclick="closeSheet('sheet-settings')">Done</button>
+      <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="currency_note">Changes how amounts are displayed. Your existing amounts aren't converted.</p>
+      <button class="btn" onclick="closeSheet('sheet-settings')" data-i18n="done">Done</button>
     </div>
   </div>
 
@@ -406,33 +413,33 @@
   <div id="sheet-about" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-about')">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h2>About</h2>
+      <h2 data-i18n="about">About</h2>
       <p style="font-weight:600;margin-bottom:6px">Finance Tracker · v3.1</p>
-      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:16px">Your money, your data — everything stays on your device. No accounts, no tracking.</p>
-      <button class="btn btn-outline" onclick="closeSheet('sheet-about')">Close</button>
+      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:16px" data-i18n="about_text">Your money, your data — everything stays on your device. No accounts, no tracking.</p>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-about')" data-i18n="close">Close</button>
     </div>
   </div>
 
   <!-- ── ONBOARDING ── -->
   <div id="onboarding-overlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:500;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center">
     <div style="font-size:64px;margin-bottom:16px">💰</div>
-    <h1 style="font-size:26px;font-weight:800;margin-bottom:8px">Finance Tracker</h1>
-    <p style="color:var(--muted);font-size:15px;margin-bottom:32px;line-height:1.6">Your money, your data.<br>Everything stays on your device.</p>
+    <h1 style="font-size:26px;font-weight:800;margin-bottom:8px" data-i18n="app_name">Finance Tracker</h1>
+    <p style="color:var(--muted);font-size:15px;margin-bottom:32px;line-height:1.6" data-i18n-html="onb_sub">Your money, your data.<br>Everything stays on your device.</p>
     <div style="width:100%;max-width:320px;text-align:left;margin-bottom:32px;display:flex;flex-direction:column;gap:20px">
       <div style="display:flex;align-items:center;gap:14px">
         <span style="font-size:28px">➕</span>
-        <div><div style="font-weight:600;font-size:14px">Add transactions instantly</div><div style="color:var(--muted);font-size:13px">Income, expenses & savings in one tap</div></div>
+        <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f1_t">Add transactions instantly</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f1_s">Income, expenses & savings in one tap</div></div>
       </div>
       <div style="display:flex;align-items:center;gap:14px">
         <span style="font-size:28px">📋</span>
-        <div><div style="font-weight:600;font-size:14px">Plan with goals & budgets</div><div style="color:var(--muted);font-size:13px">Set targets and track subscriptions</div></div>
+        <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f2_t">Plan with goals & budgets</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f2_s">Set targets and track subscriptions</div></div>
       </div>
       <div style="display:flex;align-items:center;gap:14px">
         <span style="font-size:28px">📊</span>
-        <div><div style="font-weight:600;font-size:14px">Visualize your money</div><div style="color:var(--muted);font-size:13px">Charts & spending insights every month</div></div>
+        <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f3_t">Visualize your money</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f3_s">Charts & spending insights every month</div></div>
       </div>
     </div>
-    <button onclick="dismissOnboarding()" class="btn" style="width:100%;max-width:320px;font-size:17px">Get Started →</button>
+    <button onclick="dismissOnboarding()" class="btn" style="width:100%;max-width:320px;font-size:17px" data-i18n="get_started">Get Started →</button>
   </div>
 
   <!-- ── UTILITY DRAWER ── -->
@@ -443,16 +450,16 @@
   <div id="drawer-overlay" class="drawer-overlay" onclick="if(event.target===this)closeDrawer()">
     <aside class="drawer">
       <div class="drawer-head">
-        <span class="drawer-title">Finance Tracker</span>
+        <span class="drawer-title" data-i18n="app_name">Finance Tracker</span>
         <span class="drawer-ver">v3.1</span>
       </div>
-      <div class="drawer-section">Data</div>
-      <button class="drawer-item" onclick="exportCSV();closeDrawer()"><span>⬇</span> Export to CSV</button>
-      <button class="drawer-item" onclick="exportBackup();closeDrawer()"><span>📦</span> Export backup</button>
-      <button class="drawer-item" onclick="document.getElementById('restore-file').click();closeDrawer()"><span>📥</span> Import backup</button>
-      <div class="drawer-section">Preferences</div>
-      <button class="drawer-item" onclick="closeDrawer();openSheet('sheet-settings')"><span>⚙️</span> Settings</button>
-      <button class="drawer-item" onclick="closeDrawer();openSheet('sheet-about')"><span>ℹ️</span> About</button>
+      <div class="drawer-section" data-i18n="drawer_data">Data</div>
+      <button class="drawer-item" onclick="exportCSV();closeDrawer()"><span>⬇</span> <span data-i18n="export_csv">Export to CSV</span></button>
+      <button class="drawer-item" onclick="exportBackup();closeDrawer()"><span>📦</span> <span data-i18n="export_backup">Export backup</span></button>
+      <button class="drawer-item" onclick="document.getElementById('restore-file').click();closeDrawer()"><span>📥</span> <span data-i18n="import_backup">Import backup</span></button>
+      <div class="drawer-section" data-i18n="drawer_prefs">Preferences</div>
+      <button class="drawer-item" onclick="closeDrawer();openSheet('sheet-settings')"><span>⚙️</span> <span data-i18n="settings">Settings</span></button>
+      <button class="drawer-item" onclick="closeDrawer();openSheet('sheet-about')"><span>ℹ️</span> <span data-i18n="about">About</span></button>
     </aside>
   </div>
 
@@ -467,19 +474,19 @@
   <nav>
     <button data-page="dashboard">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      Home
+      <span data-i18n="nav_home">Home</span>
     </button>
     <button data-page="transactions">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg>
-      History
+      <span data-i18n="nav_history">History</span>
     </button>
     <button data-page="budgets">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
-      Plan
+      <span data-i18n="nav_plan">Plan</span>
     </button>
     <button data-page="charts">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-      Charts
+      <span data-i18n="nav_charts">Charts</span>
     </button>
   </nav>
 </div>
