@@ -61,6 +61,7 @@ const I18N = {
     ph_cat: 'Pet Care', ph_goal: 'Trip to Europe', ph_sub: 'Netflix',
     add_category: 'Add Category', create_goal: 'Create Goal', add_subscription: 'Add Subscription', set_budget: 'Set Budget',
     settings: 'Settings', about: 'About', currency: 'Currency', language: 'Language', done: 'Done', close: 'Close',
+    theme: 'Theme', theme_light: 'Light', theme_dark: 'Dark', theme_system: 'System', accent: 'Accent',
     currency_note: "Changes how amounts are displayed. Your existing amounts aren't converted.",
     about_text: 'Your money, your data — everything stays on your device. No accounts, no tracking.',
     drawer_data: 'Data', drawer_prefs: 'Preferences', export_csv: 'Export to CSV', export_backup: 'Export backup', import_backup: 'Import backup',
@@ -110,6 +111,7 @@ const I18N = {
     ph_cat: 'Cuidados com Pet', ph_goal: 'Viagem à Europa', ph_sub: 'Netflix',
     add_category: 'Adicionar Categoria', create_goal: 'Criar Meta', add_subscription: 'Adicionar Assinatura', set_budget: 'Definir Orçamento',
     settings: 'Configurações', about: 'Sobre', currency: 'Moeda', language: 'Idioma', done: 'Concluído', close: 'Fechar',
+    theme: 'Tema', theme_light: 'Claro', theme_dark: 'Escuro', theme_system: 'Sistema', accent: 'Cor de destaque',
     currency_note: 'Altera como os valores são exibidos. Seus valores não são convertidos.',
     about_text: 'Seu dinheiro, seus dados — tudo fica no seu dispositivo. Sem contas, sem rastreamento.',
     drawer_data: 'Dados', drawer_prefs: 'Preferências', export_csv: 'Exportar CSV', export_backup: 'Exportar backup', import_backup: 'Importar backup',
@@ -228,6 +230,26 @@ function setCurrency(code) {
   renderPage(currentPage);
   renderDashboard();
 }
+
+// ── Theme & accent ───────────────────────────────────────
+let appTheme  = localStorage.getItem('ft_theme')  || 'system';
+let appAccent = localStorage.getItem('ft_accent') || 'indigo';
+
+function resolveTheme() {
+  return appTheme === 'system'
+    ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+    : appTheme;
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme  = resolveTheme();
+  document.documentElement.dataset.accent = appAccent;
+  document.querySelectorAll('#theme-seg button').forEach(b => b.classList.toggle('active', b.dataset.themeMode === appTheme));
+  document.querySelectorAll('.accent-dot').forEach(d => d.classList.toggle('active', d.dataset.a === appAccent));
+}
+
+function setTheme(mode) { appTheme = mode;  localStorage.setItem('ft_theme', mode); applyTheme(); }
+function setAccent(a)   { appAccent = a;    localStorage.setItem('ft_accent', a);   applyTheme(); }
 
 // ── Helpers ──────────────────────────────────────────────
 function fmt(n) {
@@ -1551,6 +1573,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if ('caches' in window) {
     caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
   }
+
+  applyTheme();
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (appTheme === 'system') applyTheme(); });
 
   applyStaticI18n();
   checkOnboarding();

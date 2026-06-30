@@ -8,6 +8,18 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Finance Tracker</title>
   <link rel="manifest" href="manifest.json" />
+  <script>
+    (function () {
+      try {
+        var th = localStorage.getItem('ft_theme') || 'system';
+        var resolved = th === 'system'
+          ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+          : th;
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.dataset.accent = localStorage.getItem('ft_accent') || 'indigo';
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -393,6 +405,23 @@
     <div class="modal">
       <div class="modal-handle"></div>
       <h2 data-i18n="settings">Settings</h2>
+      <div class="form-group">
+        <label data-i18n="theme">Theme</label>
+        <div class="theme-seg" id="theme-seg">
+          <button type="button" data-theme-mode="light" onclick="setTheme('light')" data-i18n="theme_light">Light</button>
+          <button type="button" data-theme-mode="dark" onclick="setTheme('dark')" data-i18n="theme_dark">Dark</button>
+          <button type="button" data-theme-mode="system" onclick="setTheme('system')" data-i18n="theme_system">System</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="accent">Accent</label>
+        <div class="accent-row" id="accent-row">
+          <button type="button" class="accent-dot" data-a="indigo" onclick="setAccent('indigo')" aria-label="Indigo"></button>
+          <button type="button" class="accent-dot" data-a="emerald" onclick="setAccent('emerald')" aria-label="Emerald"></button>
+          <button type="button" class="accent-dot" data-a="rose" onclick="setAccent('rose')" aria-label="Rose"></button>
+          <button type="button" class="accent-dot" data-a="amber" onclick="setAccent('amber')" aria-label="Amber"></button>
+        </div>
+      </div>
       <div class="form-group">
         <label data-i18n="language">Language</label>
         <select id="setting-language">
