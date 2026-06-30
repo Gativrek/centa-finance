@@ -43,14 +43,12 @@
       </div>
     </div>
 
-    <div id="dash-goals"></div>
-
-    <div id="dash-insights"></div>
-
-    <div id="dash-recurring"></div>
+    <div id="dash-donuts" class="donut-row"></div>
 
     <div class="section-title">Budget Overview</div>
     <div class="card card-sm" id="dash-budgets"></div>
+
+    <div id="dash-recurring"></div>
 
     <div class="section-title">Recent Transactions</div>
     <div class="card" style="padding:0;overflow:hidden" id="dash-recent"></div>
@@ -109,12 +107,12 @@
     </div>
 
     <div class="view-tabs">
-      <button class="view-tab active" id="view-list-btn">≡ List</button>
-      <button class="view-tab" id="view-cal-btn">📅 Calendar</button>
+      <button class="view-tab active" id="view-cal-btn">📅 Calendar</button>
+      <button class="view-tab" id="view-list-btn">≡ List</button>
     </div>
 
     <!-- List view -->
-    <div id="tx-list-view">
+    <div id="tx-list-view" style="display:none">
       <div class="filter-row">
         <button class="filter-chip active" data-filter="all">All</button>
         <button class="filter-chip" data-filter="expense">Expenses</button>
@@ -125,7 +123,7 @@
     </div>
 
     <!-- Calendar view -->
-    <div id="tx-cal-view" style="display:none">
+    <div id="tx-cal-view">
       <div class="card" style="padding:12px 8px">
         <div class="cal-header">
           <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
@@ -135,12 +133,6 @@
       <div id="cal-detail"></div>
     </div>
 
-    <div style="padding:0 16px;margin-top:8px;display:flex;flex-direction:column;gap:8px">
-      <button id="export-btn" class="btn btn-outline">⬇ Export to CSV</button>
-      <button id="backup-btn" class="btn btn-outline">📦 Export Backup</button>
-      <button id="restore-btn" class="btn btn-outline">📥 Import Backup</button>
-      <input type="file" id="restore-file" accept=".json" style="display:none" />
-    </div>
   </div>
 
   <!-- ── PLAN ── -->
@@ -149,140 +141,41 @@
       <h1>Plan</h1>
     </div>
 
-    <!-- Categories -->
-    <div class="section-title">Categories</div>
-    <div class="view-tabs" style="margin-bottom:8px">
-      <button class="view-tab active" id="cat-tab-expense" onclick="setCatTab('expense')">💸 Expense</button>
-      <button class="view-tab" id="cat-tab-income" onclick="setCatTab('income')">💰 Income</button>
+    <!-- Sub-tabs -->
+    <div class="plan-tabs">
+      <button class="plan-tab active" data-plan="categories" onclick="setPlanTab('categories')">Categories</button>
+      <button class="plan-tab" data-plan="goals" onclick="setPlanTab('goals')">Goals</button>
+      <button class="plan-tab" data-plan="subs" onclick="setPlanTab('subs')">Subs</button>
+      <button class="plan-tab" data-plan="budgets" onclick="setPlanTab('budgets')">Budgets</button>
     </div>
-    <div id="cat-list-wrap"></div>
-    <div class="section-title" style="margin-top:4px">New Category</div>
-    <form id="cat-form" class="card">
-      <div class="form-group">
-        <label>Emoji</label>
-        <div class="emoji-picker" id="cat-emoji-picker">
-          <button type="button" class="emoji-btn active" data-emoji="📦">📦</button>
-          <button type="button" class="emoji-btn" data-emoji="🐾">🐾</button>
-          <button type="button" class="emoji-btn" data-emoji="💄">💄</button>
-          <button type="button" class="emoji-btn" data-emoji="✂️">✂️</button>
-          <button type="button" class="emoji-btn" data-emoji="🍺">🍺</button>
-          <button type="button" class="emoji-btn" data-emoji="🎸">🎸</button>
-          <button type="button" class="emoji-btn" data-emoji="🎨">🎨</button>
-          <button type="button" class="emoji-btn" data-emoji="🏆">🏆</button>
-          <button type="button" class="emoji-btn" data-emoji="🌿">🌿</button>
-          <button type="button" class="emoji-btn" data-emoji="🧘">🧘</button>
-          <button type="button" class="emoji-btn" data-emoji="⚽">⚽</button>
-          <button type="button" class="emoji-btn" data-emoji="🎂">🎂</button>
-          <button type="button" class="emoji-btn" data-emoji="👶">👶</button>
-          <button type="button" class="emoji-btn" data-emoji="🔧">🔧</button>
-          <button type="button" class="emoji-btn" data-emoji="🏠">🏠</button>
-        </div>
-        <input type="hidden" id="cat-emoji" value="📦" />
-      </div>
-      <div class="form-group">
-        <label>Name</label>
-        <input id="cat-name" type="text" placeholder="Pet Care" required />
-      </div>
-      <button type="submit" class="btn">Add Category</button>
-    </form>
 
-    <!-- Savings Goals -->
-    <div class="section-title" style="margin-top:8px">Savings Goals</div>
-    <div id="goal-list-wrap"></div>
-    <div class="section-title" style="margin-top:4px">New Goal</div>
-    <form id="goal-form" class="card">
-      <div class="form-group">
-        <label>Emoji</label>
-        <div class="emoji-picker" id="goal-emoji-picker">
-          <button type="button" class="emoji-btn active" data-emoji="🎯">🎯</button>
-          <button type="button" class="emoji-btn" data-emoji="✈️">✈️</button>
-          <button type="button" class="emoji-btn" data-emoji="🏠">🏠</button>
-          <button type="button" class="emoji-btn" data-emoji="🚗">🚗</button>
-          <button type="button" class="emoji-btn" data-emoji="💍">💍</button>
-          <button type="button" class="emoji-btn" data-emoji="🎓">🎓</button>
-          <button type="button" class="emoji-btn" data-emoji="🏖️">🏖️</button>
-          <button type="button" class="emoji-btn" data-emoji="💰">💰</button>
-          <button type="button" class="emoji-btn" data-emoji="📱">📱</button>
-          <button type="button" class="emoji-btn" data-emoji="💻">💻</button>
-          <button type="button" class="emoji-btn" data-emoji="🎁">🎁</button>
-          <button type="button" class="emoji-btn" data-emoji="🏋️">🏋️</button>
-          <button type="button" class="emoji-btn" data-emoji="🌎">🌎</button>
-          <button type="button" class="emoji-btn" data-emoji="🏥">🏥</button>
-          <button type="button" class="emoji-btn" data-emoji="🎨">🎨</button>
-        </div>
-        <input type="hidden" id="goal-emoji" value="🎯" />
+    <!-- Categories panel -->
+    <div class="plan-panel active" id="plan-categories">
+      <div class="view-tabs" style="margin-bottom:8px">
+        <button class="view-tab active" id="cat-tab-expense" onclick="setCatTab('expense')">💸 Expense</button>
+        <button class="view-tab" id="cat-tab-income" onclick="setCatTab('income')">💰 Income</button>
       </div>
-      <div class="form-group">
-        <label>Name</label>
-        <input id="goal-name" type="text" placeholder="Trip to Europe" required />
-      </div>
-      <div class="form-group">
-        <label>Target Amount</label>
-        <input id="goal-amount" type="text" inputmode="numeric" placeholder="$0.00" required autocomplete="off" autocorrect="off" spellcheck="false" />
-      </div>
-      <button type="submit" class="btn">Create Goal</button>
-    </form>
+      <div id="cat-list-wrap"></div>
+      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-cat')">+ Add category</button>
+    </div>
 
-    <!-- Subscriptions -->
-    <div class="section-title" style="margin-top:8px">Subscriptions</div>
-    <div class="card card-sm" id="recurring-list"></div>
-    <div class="section-title" style="margin-top:4px">Add Subscription</div>
-    <form id="recurring-form" class="card">
-      <div class="form-group">
-        <label>Emoji</label>
-        <div class="emoji-picker" id="rec-emoji-picker">
-          <button type="button" class="emoji-btn active" data-emoji="💳">💳</button>
-          <button type="button" class="emoji-btn" data-emoji="🎬">🎬</button>
-          <button type="button" class="emoji-btn" data-emoji="🎵">🎵</button>
-          <button type="button" class="emoji-btn" data-emoji="📺">📺</button>
-          <button type="button" class="emoji-btn" data-emoji="🎮">🎮</button>
-          <button type="button" class="emoji-btn" data-emoji="💻">💻</button>
-          <button type="button" class="emoji-btn" data-emoji="📚">📚</button>
-          <button type="button" class="emoji-btn" data-emoji="🤖">🤖</button>
-          <button type="button" class="emoji-btn" data-emoji="☁️">☁️</button>
-          <button type="button" class="emoji-btn" data-emoji="📱">📱</button>
-          <button type="button" class="emoji-btn" data-emoji="🏋️">🏋️</button>
-          <button type="button" class="emoji-btn" data-emoji="🎓">🎓</button>
-          <button type="button" class="emoji-btn" data-emoji="🛒">🛒</button>
-          <button type="button" class="emoji-btn" data-emoji="📰">📰</button>
-          <button type="button" class="emoji-btn" data-emoji="🔐">🔐</button>
-        </div>
-        <input type="hidden" id="rec-emoji" value="💳" />
-      </div>
-      <div class="form-group">
-        <label>Name</label>
-        <input id="rec-name" type="text" placeholder="Netflix" required />
-      </div>
-      <div class="form-group">
-        <label>Monthly Amount</label>
-        <input id="rec-amount" type="text" inputmode="numeric" placeholder="$0.00" required autocomplete="off" autocorrect="off" spellcheck="false" />
-      </div>
-      <div class="form-group">
-        <label>Category</label>
-        <select id="rec-category"></select>
-      </div>
-      <div class="form-group">
-        <label>Billing Day (1–31)</label>
-        <input id="rec-day" type="number" min="1" max="31" placeholder="15" required />
-      </div>
-      <button type="submit" class="btn">Add Subscription</button>
-    </form>
+    <!-- Goals panel -->
+    <div class="plan-panel" id="plan-goals">
+      <div id="goal-list-wrap"></div>
+      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-goal')">+ New goal</button>
+    </div>
 
-    <!-- Expense Budgets -->
-    <div class="section-title" style="margin-top:8px">Expense Budgets</div>
-    <div class="card card-sm" id="budget-list"></div>
-    <div class="section-title" style="margin-top:4px">Add Budget</div>
-    <form id="budget-form" class="card">
-      <div class="form-group">
-        <label>Category</label>
-        <select id="budget-category"></select>
-      </div>
-      <div class="form-group">
-        <label>Monthly Limit</label>
-        <input id="budget-amount" type="number" min="1" step="1" placeholder="0.00" required />
-      </div>
-      <button type="submit" id="budget-submit" class="btn">Set Budget</button>
-    </form>
+    <!-- Subscriptions panel -->
+    <div class="plan-panel" id="plan-subs">
+      <div class="card card-sm" id="recurring-list"></div>
+      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-rec')">+ Add subscription</button>
+    </div>
+
+    <!-- Budgets panel -->
+    <div class="plan-panel" id="plan-budgets">
+      <div class="card card-sm" id="budget-list"></div>
+      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-budget')">+ Add budget</button>
+    </div>
   </div>
 
   <!-- ── CHARTS ── -->
@@ -299,22 +192,14 @@
 
     <div class="section-title">Expenses by Category</div>
     <div class="card">
-      <div class="chart-wrap" style="position:relative">
-        <canvas id="pie-chart"></canvas>
-        <div id="pie-empty" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;color:var(--muted);font-size:14px;flex-direction:column;gap:8px">
-          <div style="font-size:36px">📊</div>No expense data
-        </div>
-      </div>
+      <div class="donut-chart-row" id="expense-chart"></div>
     </div>
+
+    <div id="charts-insights"></div>
 
     <div class="section-title">Savings Breakdown</div>
     <div class="card">
-      <div class="chart-wrap" style="position:relative">
-        <canvas id="savings-pie-chart"></canvas>
-        <div id="savings-pie-empty" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;color:var(--muted);font-size:14px;flex-direction:column;gap:8px">
-          <div style="font-size:36px">🏦</div>No savings this month
-        </div>
-      </div>
+      <div class="donut-chart-row" id="savings-chart"></div>
     </div>
 
     <div class="section-title">Income vs Expenses vs Savings — Last 6 Months</div>
@@ -359,6 +244,175 @@
     </div>
   </div>
 
+  <!-- ── PLAN ADD SHEETS ── -->
+  <div id="sheet-cat" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-cat')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2>New category</h2>
+      <form id="cat-form">
+        <div class="form-group">
+          <label>Emoji</label>
+          <div class="emoji-picker" id="cat-emoji-picker">
+            <button type="button" class="emoji-btn active" data-emoji="📦">📦</button>
+            <button type="button" class="emoji-btn" data-emoji="🐾">🐾</button>
+            <button type="button" class="emoji-btn" data-emoji="💄">💄</button>
+            <button type="button" class="emoji-btn" data-emoji="✂️">✂️</button>
+            <button type="button" class="emoji-btn" data-emoji="🍺">🍺</button>
+            <button type="button" class="emoji-btn" data-emoji="🎸">🎸</button>
+            <button type="button" class="emoji-btn" data-emoji="🎨">🎨</button>
+            <button type="button" class="emoji-btn" data-emoji="🏆">🏆</button>
+            <button type="button" class="emoji-btn" data-emoji="🌿">🌿</button>
+            <button type="button" class="emoji-btn" data-emoji="🧘">🧘</button>
+            <button type="button" class="emoji-btn" data-emoji="⚽">⚽</button>
+            <button type="button" class="emoji-btn" data-emoji="🎂">🎂</button>
+            <button type="button" class="emoji-btn" data-emoji="👶">👶</button>
+            <button type="button" class="emoji-btn" data-emoji="🔧">🔧</button>
+            <button type="button" class="emoji-btn" data-emoji="🏠">🏠</button>
+          </div>
+          <input type="hidden" id="cat-emoji" value="📦" />
+        </div>
+        <div class="form-group">
+          <label>Name</label>
+          <input id="cat-name" type="text" placeholder="Pet Care" required />
+        </div>
+        <button type="submit" class="btn">Add Category</button>
+      </form>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-cat')">Cancel</button>
+    </div>
+  </div>
+
+  <div id="sheet-goal" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-goal')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2>New goal</h2>
+      <form id="goal-form">
+        <div class="form-group">
+          <label>Emoji</label>
+          <div class="emoji-picker" id="goal-emoji-picker">
+            <button type="button" class="emoji-btn active" data-emoji="🎯">🎯</button>
+            <button type="button" class="emoji-btn" data-emoji="✈️">✈️</button>
+            <button type="button" class="emoji-btn" data-emoji="🏠">🏠</button>
+            <button type="button" class="emoji-btn" data-emoji="🚗">🚗</button>
+            <button type="button" class="emoji-btn" data-emoji="💍">💍</button>
+            <button type="button" class="emoji-btn" data-emoji="🎓">🎓</button>
+            <button type="button" class="emoji-btn" data-emoji="🏖️">🏖️</button>
+            <button type="button" class="emoji-btn" data-emoji="💰">💰</button>
+            <button type="button" class="emoji-btn" data-emoji="📱">📱</button>
+            <button type="button" class="emoji-btn" data-emoji="💻">💻</button>
+            <button type="button" class="emoji-btn" data-emoji="🎁">🎁</button>
+            <button type="button" class="emoji-btn" data-emoji="🏋️">🏋️</button>
+            <button type="button" class="emoji-btn" data-emoji="🌎">🌎</button>
+            <button type="button" class="emoji-btn" data-emoji="🏥">🏥</button>
+            <button type="button" class="emoji-btn" data-emoji="🎨">🎨</button>
+          </div>
+          <input type="hidden" id="goal-emoji" value="🎯" />
+        </div>
+        <div class="form-group">
+          <label>Name</label>
+          <input id="goal-name" type="text" placeholder="Trip to Europe" required />
+        </div>
+        <div class="form-group">
+          <label>Target Amount</label>
+          <input id="goal-amount" type="text" inputmode="numeric" placeholder="$0.00" required autocomplete="off" autocorrect="off" spellcheck="false" />
+        </div>
+        <button type="submit" class="btn">Create Goal</button>
+      </form>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-goal')">Cancel</button>
+    </div>
+  </div>
+
+  <div id="sheet-rec" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-rec')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2>Add subscription</h2>
+      <form id="recurring-form">
+        <div class="form-group">
+          <label>Emoji</label>
+          <div class="emoji-picker" id="rec-emoji-picker">
+            <button type="button" class="emoji-btn active" data-emoji="💳">💳</button>
+            <button type="button" class="emoji-btn" data-emoji="🎬">🎬</button>
+            <button type="button" class="emoji-btn" data-emoji="🎵">🎵</button>
+            <button type="button" class="emoji-btn" data-emoji="📺">📺</button>
+            <button type="button" class="emoji-btn" data-emoji="🎮">🎮</button>
+            <button type="button" class="emoji-btn" data-emoji="💻">💻</button>
+            <button type="button" class="emoji-btn" data-emoji="📚">📚</button>
+            <button type="button" class="emoji-btn" data-emoji="🤖">🤖</button>
+            <button type="button" class="emoji-btn" data-emoji="☁️">☁️</button>
+            <button type="button" class="emoji-btn" data-emoji="📱">📱</button>
+            <button type="button" class="emoji-btn" data-emoji="🏋️">🏋️</button>
+            <button type="button" class="emoji-btn" data-emoji="🎓">🎓</button>
+            <button type="button" class="emoji-btn" data-emoji="🛒">🛒</button>
+            <button type="button" class="emoji-btn" data-emoji="📰">📰</button>
+            <button type="button" class="emoji-btn" data-emoji="🔐">🔐</button>
+          </div>
+          <input type="hidden" id="rec-emoji" value="💳" />
+        </div>
+        <div class="form-group">
+          <label>Name</label>
+          <input id="rec-name" type="text" placeholder="Netflix" required />
+        </div>
+        <div class="form-group">
+          <label>Monthly Amount</label>
+          <input id="rec-amount" type="text" inputmode="numeric" placeholder="$0.00" required autocomplete="off" autocorrect="off" spellcheck="false" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="rec-category"></select>
+        </div>
+        <div class="form-group">
+          <label>Billing Day (1–31)</label>
+          <input id="rec-day" type="number" min="1" max="31" placeholder="15" required />
+        </div>
+        <button type="submit" class="btn">Add Subscription</button>
+      </form>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-rec')">Cancel</button>
+    </div>
+  </div>
+
+  <div id="sheet-budget" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-budget')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2>Add budget</h2>
+      <form id="budget-form">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="budget-category"></select>
+        </div>
+        <div class="form-group">
+          <label>Monthly Limit</label>
+          <input id="budget-amount" type="number" min="1" step="1" placeholder="0.00" required />
+        </div>
+        <button type="submit" id="budget-submit" class="btn">Set Budget</button>
+      </form>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-budget')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS SHEET ── -->
+  <div id="sheet-settings" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-settings')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2>Settings</h2>
+      <div class="form-group">
+        <label>Currency</label>
+        <select id="setting-currency"></select>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5">Changes how amounts are displayed. Your existing amounts aren't converted.</p>
+      <button class="btn" onclick="closeSheet('sheet-settings')">Done</button>
+    </div>
+  </div>
+
+  <!-- ── ABOUT SHEET ── -->
+  <div id="sheet-about" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-about')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2>About</h2>
+      <p style="font-weight:600;margin-bottom:6px">Finance Tracker · v3.1</p>
+      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:16px">Your money, your data — everything stays on your device. No accounts, no tracking.</p>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-about')">Close</button>
+    </div>
+  </div>
+
   <!-- ── ONBOARDING ── -->
   <div id="onboarding-overlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:500;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center">
     <div style="font-size:64px;margin-bottom:16px">💰</div>
@@ -381,15 +435,39 @@
     <button onclick="dismissOnboarding()" class="btn" style="width:100%;max-width:320px;font-size:17px">Get Started →</button>
   </div>
 
+  <!-- ── UTILITY DRAWER ── -->
+  <button class="drawer-btn" aria-label="Open menu" onclick="openDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <input type="file" id="restore-file" accept=".json" style="display:none" />
+  <div id="drawer-overlay" class="drawer-overlay" onclick="if(event.target===this)closeDrawer()">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <span class="drawer-title">Finance Tracker</span>
+        <span class="drawer-ver">v3.1</span>
+      </div>
+      <div class="drawer-section">Data</div>
+      <button class="drawer-item" onclick="exportCSV();closeDrawer()"><span>⬇</span> Export to CSV</button>
+      <button class="drawer-item" onclick="exportBackup();closeDrawer()"><span>📦</span> Export backup</button>
+      <button class="drawer-item" onclick="document.getElementById('restore-file').click();closeDrawer()"><span>📥</span> Import backup</button>
+      <div class="drawer-section">Preferences</div>
+      <button class="drawer-item" onclick="closeDrawer();openSheet('sheet-settings')"><span>⚙️</span> Settings</button>
+      <button class="drawer-item" onclick="closeDrawer();openSheet('sheet-about')"><span>ℹ️</span> About</button>
+    </aside>
+  </div>
+
+  <!-- ── FLOATING ADD BUTTON ── -->
+  <div class="fab-wrap">
+    <button class="fab" aria-label="Add transaction">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </div>
+
   <!-- ── NAV ── -->
   <nav>
     <button data-page="dashboard">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
       Home
-    </button>
-    <button data-page="add">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-      Add
     </button>
     <button data-page="transactions">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg>

@@ -72,9 +72,30 @@ function load() {
   state.customCategories  = JSON.parse(localStorage.getItem('ft_customCategories') || '{"expense":[],"income":[]}');
 }
 
+// ── Currency ─────────────────────────────────────────────
+const CURRENCIES = [
+  { code: 'BRL', locale: 'pt-BR', symbol: 'R$', label: 'Brazilian Real — R$' },
+  { code: 'USD', locale: 'en-US', symbol: '$',  label: 'US Dollar — $' },
+  { code: 'EUR', locale: 'en-IE', symbol: '€',  label: 'Euro — €' },
+  { code: 'GBP', locale: 'en-GB', symbol: '£',  label: 'British Pound — £' },
+  { code: 'CAD', locale: 'en-CA', symbol: 'C$', label: 'Canadian Dollar — C$' },
+  { code: 'AUD', locale: 'en-AU', symbol: 'A$', label: 'Australian Dollar — A$' },
+  { code: 'JPY', locale: 'ja-JP', symbol: '¥',  label: 'Japanese Yen — ¥' },
+];
+let appCurrency = localStorage.getItem('ft_currency') || 'BRL';
+function currencyConf() { return CURRENCIES.find(c => c.code === appCurrency) || CURRENCIES[0]; }
+
+function setCurrency(code) {
+  appCurrency = code;
+  localStorage.setItem('ft_currency', code);
+  renderPage(currentPage);
+  renderDashboard();
+}
+
 // ── Helpers ──────────────────────────────────────────────
 function fmt(n) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n);
+  const c = currencyConf();
+  return new Intl.NumberFormat(c.locale, { style: 'currency', currency: c.code }).format(n);
 }
 
 // Sum of all transactions up to the last day of `ym` (YYYY-MM)
@@ -148,6 +169,8 @@ function showPage(id) {
   currentPage = id;
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+  const fab = document.querySelector('.fab-wrap');
+  if (fab) fab.style.display = id === 'add' ? 'none' : 'block';
   renderPage(id);
 }
 
@@ -175,11 +198,8 @@ function renderDashboard() {
   document.getElementById('dash-savings').textContent  = mask(fmt(savings));
   document.getElementById('dash-month-label').textContent = monthLabel(state.currentMonth);
 
-  // Goal carousel
-  renderGoalCarousel();
-
-  // Spending insights (income % breakdown)
-  renderInsights(txs, income);
+  // Spending + goal donuts (replaces goal carousel + insights list)
+  renderDashDonuts(txs);
 
   // Subscriptions widget
   renderRecurringDashboard();
@@ -223,23 +243,28 @@ function renderBudgetSummary(txs) {
   }).join('');
 }
 
-function renderInsights(txs, income) {
-  const wrap = document.getElementById('dash-insights');
-  if (income <= 0) { wrap.innerHTML = ''; return; }
+// Spending breakdown for the Charts page (moved off the dashboard).
+// With income, shows each expense category as a % of income with warn/over flags;
+// with no income for the month, falls back to plain amounts.
+function renderChartsInsights(txs) {
+  const wrap = document.getElementById('charts-insights');
+  if (!wrap) return;
 
+  const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
   const spent = {};
   txs.filter(t => t.type === 'expense').forEach(t => {
     spent[t.category] = (spent[t.category] || 0) + t.amount;
   });
 
   const items = Object.entries(spent)
-    .map(([cat, amt]) => ({ cat, amt, pct: (amt / income) * 100 }))
-    .sort((a, b) => b.pct - a.pct);
+    .map(([cat, amt]) => ({ cat, amt, pct: income > 0 ? (amt / income) * 100 : 0 }))
+    .sort((a, b) => b.amt - a.amt);
 
   if (!items.length) { wrap.innerHTML = ''; return; }
 
+  const hasIncome = income > 0;
   wrap.innerHTML = `
-    <div class="section-title">Spending Insights</div>
+    <div class="section-title">Spending Insights${hasIncome ? ' (% of income)' : ''}</div>
     <div class="card card-sm">
       ${items.map(x => {
         const c = catInfo(x.cat);
@@ -247,12 +272,98 @@ function renderInsights(txs, income) {
         const over = x.pct >= 100;
         const color = over ? 'var(--red)' : warn ? 'var(--yellow)' : 'var(--muted)';
         const flag  = over ? '🔴 ' : warn ? '⚠️ ' : '';
+        const right = hasIncome ? `${flag}${Math.round(x.pct)}% of income` : fmt(x.amt);
         return `<div class="insight-row">
           <span class="insight-cat">${c.emoji} ${c.label}</span>
-          <span class="insight-pct" style="color:${color}">${flag}${Math.round(x.pct)}% of income</span>
+          <span class="insight-pct" style="color:${color}">${right}</span>
         </div>`;
       }).join('')}
     </div>`;
+}
+
+// ── Dashboard donuts (spending + goal) ───────────────────
+const DONUT_COLORS = ['#6366f1','#ef4444','#f59e0b','#06b6d4','#22c55e','#a855f7','#f97316','#ec4899','#14b8a6','#94a3b8'];
+let dashGoalId = localStorage.getItem('ft_dashGoalId') || null;
+
+// segments: [{ frac, color, emoji? }] — frac is 0..1; arcs drawn clockwise from 12 o'clock.
+// opts.labels: place each segment's emoji on the ring band (skips slivers too small to fit).
+function donutRing(segments, opts = {}) {
+  const r = 42, C = 2 * Math.PI * r;
+  const cap = opts.rounded ? ' stroke-linecap="round"' : '';
+  let off = 0;
+  const arcs = [], labels = [];
+  segments.forEach(s => {
+    const len = Math.max(s.frac, 0) * C;
+    arcs.push(`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${s.color}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"${cap}/>`);
+    if (opts.labels && s.emoji && s.frac >= 0.08) {
+      const ang = (off + len / 2) / C * 2 * Math.PI - Math.PI / 2; // mid-angle, 0 = 12 o'clock
+      const lx = 50 + r * Math.cos(ang);
+      const ly = 50 + r * Math.sin(ang);
+      labels.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="11" text-anchor="middle" dominant-baseline="central">${s.emoji}</text>`);
+    }
+    off += len;
+  });
+  return `<svg viewBox="0 0 100 100" width="96" height="96"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(148,163,184,.18)" stroke-width="14"/>${arcs.join('')}${labels.join('')}</svg>`;
+}
+
+function renderDashDonuts(txs) {
+  const wrap = document.getElementById('dash-donuts');
+  if (!wrap) return;
+  const mask = v => balanceHidden ? '••••••' : v;
+
+  // ── Spending tile: expenses by category → tap into Charts ──
+  const spent = {};
+  txs.filter(t => t.type === 'expense').forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
+  const total = Object.values(spent).reduce((a, b) => a + b, 0);
+  const segs = Object.entries(spent).sort((a, b) => b[1] - a[1])
+    .map(([cat, amt], i) => ({ frac: total ? amt / total : 0, color: DONUT_COLORS[i % DONUT_COLORS.length], emoji: catInfo(cat).emoji }));
+  const spendCenter = total > 0
+    ? ''
+    : `<div class="donut-center"><div class="dc-sub" style="font-size:11px">No expenses</div></div>`;
+  const spendTile = `<div class="donut-tile" onclick="showPage('charts')">
+    <div class="dt-label">Spending</div>
+    <div class="donut-svg-wrap">${donutRing(segs, { labels: true })}${spendCenter}</div>
+    <div class="dt-cap">Tap for breakdown ›</div>
+  </div>`;
+
+  // ── Goal tile: selected goal, cycles on tap, selection persisted ──
+  const active = state.goals.filter(g => !g.archived);
+  let goalTile;
+  if (!active.length) {
+    goalTile = `<div class="donut-tile" onclick="showPage('budgets')">
+      <div class="dt-label">Goals</div>
+      <div class="donut-svg-wrap">${donutRing([])}<div class="donut-center"><div class="dc-sub" style="font-size:11px">No goal yet</div></div></div>
+      <div class="dt-cap">Tap to add ›</div>
+    </div>`;
+  } else {
+    const goal = active.find(g => g.id === dashGoalId) || active[0];
+    dashGoalId = goal.id;
+    localStorage.setItem('ft_dashGoalId', dashGoalId);
+    const prog = goalProgress(goal.id);
+    const pct  = goal.target > 0 ? Math.min(prog / goal.target * 100, 100) : 0;
+    const rem  = Math.max(goal.target - prog, 0);
+    const done = prog >= goal.target;
+    const color = done ? 'var(--green)' : 'var(--savings)';
+    const center = `<div class="dc-main">${Math.round(pct)}%</div><div class="dc-sub">${done ? '🎉 done' : mask(fmt(rem))}</div>`;
+    const footer = active.length > 1
+      ? `<div class="donut-dots">${active.map(g => `<span class="dd${g.id === goal.id ? ' on' : ''}"></span>`).join('')}</div>`
+      : `<div class="dt-cap">Goal progress</div>`;
+    goalTile = `<div class="donut-tile" onclick="cycleDashGoal()">
+      <div class="dt-label">${goal.emoji || '🎯'} ${goal.name}</div>
+      <div class="donut-svg-wrap">${donutRing([{ frac: pct / 100, color }], { rounded: true })}<div class="donut-center">${center}</div></div>
+      ${footer}
+    </div>`;
+  }
+  wrap.innerHTML = spendTile + goalTile;
+}
+
+function cycleDashGoal() {
+  const active = state.goals.filter(g => !g.archived);
+  if (active.length <= 1) return; // single goal: nothing to cycle
+  const idx = Math.max(0, active.findIndex(g => g.id === dashGoalId));
+  dashGoalId = active[(idx + 1) % active.length].id;
+  localStorage.setItem('ft_dashGoalId', dashGoalId);
+  renderDashDonuts(txForMonth(state.currentMonth));
 }
 
 function txHtml(t, allowDelete = false) {
@@ -261,17 +372,21 @@ function txHtml(t, allowDelete = false) {
              : t.type === 'savings' ? 'rgba(6,182,212,.15)'
              :                        'rgba(239,68,68,.15)';
   const sign = t.type === 'income'  ? '+' : t.type === 'savings' ? '→' : '-';
-  const edit = allowDelete ? `<button class="tx-edit" onclick="openEditModal('${t.id}')">✏</button>` : '';
-  const del  = allowDelete ? `<button class="tx-delete" onclick="deleteTx('${t.id}')">Del</button>` : '';
+  const actions = allowDelete ? `<div class="tx-actions">
+      <button class="tx-edit" onclick="openEditModal('${t.id}')" aria-label="Edit">✏</button>
+      <button class="tx-delete" onclick="deleteTx('${t.id}')" aria-label="Delete">🗑</button>
+    </div>` : '';
   return `<div class="tx-item">
     <div class="tx-icon" style="background:${bg}">${c.emoji}</div>
     <div class="tx-info">
       <div class="tx-cat">${c.label}</div>
-      <div class="tx-note">${t.notes || '&nbsp;'}</div>
       <div class="tx-date">${new Date(t.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
+      ${t.notes ? `<div class="tx-note">${t.notes}</div>` : ''}
     </div>
-    <span class="tx-amount ${t.type}">${sign}${fmt(t.amount)}</span>
-    ${edit}${del}
+    <div class="tx-right">
+      <span class="tx-amount ${t.type}">${sign}${fmt(t.amount)}</span>
+      ${actions}
+    </div>
   </div>`;
 }
 
@@ -354,7 +469,7 @@ function submitAdd(e) {
 
 // ── Transactions Page ────────────────────────────────────
 let txFilter = 'all';
-let txView = 'list';
+let txView = 'calendar';
 let calSelectedDay = null;
 
 function setTxView(v) {
@@ -627,6 +742,7 @@ function addGoal(e) {
   document.getElementById('goal-amount').value = '';
   save();
   renderBudgets();
+  closeSheet('sheet-goal');
   showToast('Goal created!');
 }
 
@@ -649,6 +765,21 @@ function initGoalAmountInput() {
     input.value = goalRawCents > 0 ? fmt(goalRawCents / 100) : '';
   });
 }
+
+// ── Plan sub-tabs + add sheets ───────────────────────────
+let planTab = 'categories';
+
+function setPlanTab(tab) {
+  planTab = tab;
+  document.querySelectorAll('.plan-tab').forEach(b => b.classList.toggle('active', b.dataset.plan === tab));
+  document.querySelectorAll('.plan-panel').forEach(p => p.classList.toggle('active', p.id === 'plan-' + tab));
+}
+
+function openSheet(id)  { document.getElementById(id).classList.add('open'); }
+function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+
+function openDrawer()  { document.getElementById('drawer-overlay').classList.add('open'); }
+function closeDrawer() { document.getElementById('drawer-overlay').classList.remove('open'); }
 
 // ── Budgets Page ─────────────────────────────────────────
 function renderBudgets() {
@@ -705,6 +836,7 @@ function addBudget(e) {
   document.getElementById('budget-amount').value = '';
   renderBudgets();
   renderPage('dashboard');
+  closeSheet('sheet-budget');
 }
 
 function removeBudget(cat) {
@@ -752,6 +884,7 @@ function addCategory(e) {
   renderCategoryList();
   rebuildRecCategory();
   renderBudgets();
+  closeSheet('sheet-cat');
   showToast('Category added!');
 }
 
@@ -776,70 +909,63 @@ function rebuildRecCategory() {
 }
 
 // ── Charts ───────────────────────────────────────────────
-let pieChart = null, savingsPieChart = null, barChart = null;
+let barChart = null;
 
-const PIE_COLORS = ['#6366f1','#f59e0b','#ef4444','#a855f7','#f43f5e','#84cc16','#fb923c','#e879f9','#facc15'];
-const SAVE_COLORS = ['#06b6d4','#0ea5e9','#38bdf8','#67e8f9'];
-
-const CHART_OPTS = {
-  plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 }, padding: 10, boxWidth: 12 } } },
-  cutout: '65%',
-};
+// Expense palette matches the dashboard donut so slice colors are consistent Home ↔ Charts.
+const EXPENSE_COLORS = ['#6366f1','#ef4444','#f59e0b','#06b6d4','#22c55e','#a855f7','#f97316','#ec4899','#14b8a6','#94a3b8'];
+const SAVE_COLORS    = ['#06b6d4','#0ea5e9','#38bdf8','#67e8f9','#22d3ee','#7dd3fc'];
 
 function renderCharts() {
   const txs = txForMonth(state.currentMonth);
   document.getElementById('charts-month-label').textContent = monthLabel(state.currentMonth);
   renderExpensePie(txs);
+  renderChartsInsights(txs);
   renderSavingsPie(txs);
   renderBar();
 }
 
-function renderExpensePie(txs) {
-  const bycat = {};
-  txs.filter(t => t.type === 'expense').forEach(t => { bycat[t.category] = (bycat[t.category] || 0) + t.amount; });
-  const labels = Object.keys(bycat).map(id => catInfo(id).label);
-  const data   = Object.values(bycat);
+// Two-column category donut: SVG ring with emoji segments (left) + legend with % (right).
+function renderCategoryDonut(containerId, byCat, colors, emptyIcon, emptyMsg) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  const ids   = Object.keys(byCat);
+  const total = ids.reduce((s, id) => s + byCat[id], 0);
 
-  const ctx = document.getElementById('pie-chart').getContext('2d');
-  if (pieChart) pieChart.destroy();
-
-  if (!data.length) {
-    document.getElementById('pie-empty').style.display = 'flex';
-    document.getElementById('pie-chart').style.display = 'none';
+  if (!total) {
+    wrap.innerHTML = `<div class="donut-empty"><div style="font-size:36px">${emptyIcon}</div>${emptyMsg}</div>`;
     return;
   }
-  document.getElementById('pie-empty').style.display = 'none';
-  document.getElementById('pie-chart').style.display = 'block';
 
-  pieChart = new Chart(ctx, {
-    type: 'doughnut',
-    data: { labels, datasets: [{ data, backgroundColor: PIE_COLORS.slice(0, data.length), borderWidth: 0 }] },
-    options: CHART_OPTS,
-  });
+  const mask = v => balanceHidden ? '••••••' : v;
+  const segs = ids.map(id => ({ amt: byCat[id], emoji: catInfo(id).emoji, label: catInfo(id).label }));
+  segs.sort((a, b) => b.amt - a.amt);
+  segs.forEach((s, i) => { s.frac = s.amt / total; s.color = colors[i % colors.length]; });
+
+  const ring = donutRing(segs.map(s => ({ frac: s.frac, color: s.color, emoji: s.emoji })), { labels: true });
+  const legend = segs.map(s => `<div class="donut-legend-item">
+      <span class="dl-dot" style="background:${s.color}"></span>
+      <span class="dl-label">${s.label}</span>
+      <span class="dl-amt">${mask(fmt(s.amt))}</span>
+    </div>`).join('')
+    + `<div class="donut-legend-item dl-total">
+      <span class="dl-dot" style="background:transparent"></span>
+      <span class="dl-label">Total</span>
+      <span class="dl-amt">${mask(fmt(total))}</span>
+    </div>`;
+
+  wrap.innerHTML = `<div class="donut-chart-svg">${ring}</div><div class="donut-legend">${legend}</div>`;
+}
+
+function renderExpensePie(txs) {
+  const byCat = {};
+  txs.filter(t => t.type === 'expense').forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.amount; });
+  renderCategoryDonut('expense-chart', byCat, EXPENSE_COLORS, '📊', 'No expense data');
 }
 
 function renderSavingsPie(txs) {
-  const bycat = {};
-  txs.filter(t => t.type === 'savings').forEach(t => { bycat[t.category] = (bycat[t.category] || 0) + t.amount; });
-  const labels = Object.keys(bycat).map(id => catInfo(id).label);
-  const data   = Object.values(bycat);
-
-  const ctx = document.getElementById('savings-pie-chart').getContext('2d');
-  if (savingsPieChart) savingsPieChart.destroy();
-
-  if (!data.length) {
-    document.getElementById('savings-pie-empty').style.display = 'flex';
-    document.getElementById('savings-pie-chart').style.display = 'none';
-    return;
-  }
-  document.getElementById('savings-pie-empty').style.display = 'none';
-  document.getElementById('savings-pie-chart').style.display = 'block';
-
-  savingsPieChart = new Chart(ctx, {
-    type: 'doughnut',
-    data: { labels, datasets: [{ data, backgroundColor: SAVE_COLORS.slice(0, data.length), borderWidth: 0 }] },
-    options: CHART_OPTS,
-  });
+  const byCat = {};
+  txs.filter(t => t.type === 'savings').forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.amount; });
+  renderCategoryDonut('savings-chart', byCat, SAVE_COLORS, '🏦', 'No savings this month');
 }
 
 function renderBar() {
@@ -871,7 +997,7 @@ function renderBar() {
       plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
       scales: {
         x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,.05)' } },
-        y: { ticks: { color: '#94a3b8', callback: v => 'R$' + v }, grid: { color: 'rgba(255,255,255,.05)' } },
+        y: { ticks: { color: '#94a3b8', callback: v => currencyConf().symbol + v }, grid: { color: 'rgba(255,255,255,.05)' } },
       },
     },
   });
@@ -1085,6 +1211,7 @@ function addRecurring(e) {
   save();
   renderRecurringList();
   renderRecurringDashboard();
+  closeSheet('sheet-rec');
   showToast('Subscription added! 💳');
 }
 
@@ -1223,6 +1350,9 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => showPage(btn.dataset.page));
   });
 
+  // Floating add button
+  document.querySelector('.fab').addEventListener('click', () => showPage('add'));
+
   // View tabs (List / Calendar)
   document.getElementById('view-list-btn').addEventListener('click', () => setTxView('list'));
   document.getElementById('view-cal-btn').addEventListener('click',  () => setTxView('calendar'));
@@ -1261,11 +1391,14 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => changeMonth(+btn.dataset.monthDelta));
   });
 
-  // Export / Backup
-  document.getElementById('export-btn').addEventListener('click', exportCSV);
-  document.getElementById('backup-btn').addEventListener('click', exportBackup);
-  document.getElementById('restore-btn').addEventListener('click', () => document.getElementById('restore-file').click());
+  // Backup file input (export/backup/restore are triggered from the utility drawer)
   document.getElementById('restore-file').addEventListener('change', importBackup);
+
+  // Currency selector (in Settings sheet)
+  const curSel = document.getElementById('setting-currency');
+  curSel.innerHTML = CURRENCIES.map(c => `<option value="${c.code}">${c.label}</option>`).join('');
+  curSel.value = appCurrency;
+  curSel.addEventListener('change', () => setCurrency(curSel.value));
 
   // Nuke any stale service workers AND their caches (not needed in native APK)
   if ('serviceWorker' in navigator) {
