@@ -797,7 +797,41 @@ function deleteTx(id) {
   });
 }
 
-function exportCSV() {
+// Save a file so it works both in the native app (Share sheet → Drive/Files/
+// email) and in the browser (download). The old <a download> blob trick is a
+// silent no-op inside the Android WebView.
+let _capShare, _capFS;
+function nativeFileApi() {
+  if (!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.registerPlugin)) return null;
+  _capShare = _capShare || Capacitor.registerPlugin('Share');
+  _capFS    = _capFS    || Capacitor.registerPlugin('Filesystem');
+  return { Share: _capShare, Filesystem: _capFS };
+}
+
+async function saveFile(fileName, content, mime) {
+  const native = nativeFileApi();
+  if (native) {
+    try {
+      await native.Filesystem.writeFile({ path: fileName, data: content, directory: 'CACHE', encoding: 'utf8' });
+      const { uri } = await native.Filesystem.getUri({ path: fileName, directory: 'CACHE' });
+      await native.Share.share({ title: fileName, url: uri, dialogTitle: fileName });
+      return true;
+    } catch (e) {
+      const msg = (e && e.message ? e.message : '').toLowerCase();
+      if (msg.includes('cancel')) return true; // user dismissed the share sheet
+      console.error('Share/export failed', e);
+      return false;
+    }
+  }
+  const blob = new Blob([content], { type: mime });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = fileName; a.click();
+  URL.revokeObjectURL(url);
+  return true;
+}
+
+async function exportCSV() {
   const txs = txForMonth(state.currentMonth);
   if (!txs.length) { showToast(tr('toast_no_export')); return; }
   const rows = [[tr('csv_date'), tr('csv_type'), tr('csv_category'), tr('csv_amount'), tr('csv_notes')]];
@@ -806,13 +840,7 @@ function exportCSV() {
     rows.push([t.date, t.type, c.label, t.amount.toFixed(2), `"${(t.notes||'').replace(/"/g,'""')}"`]);
   });
   const csv = rows.map(r => r.join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href     = url;
-  a.download = `finance-${state.currentMonth}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  await saveFile(`finance-${state.currentMonth}.csv`, csv, 'text/csv');
 }
 
 // ── Savings Goals ─────────────────────────────────────────
@@ -1243,7 +1271,7 @@ function showToast(msg, undoFn) {
 }
 
 // ── Backup & Restore ─────────────────────────────────────
-function exportBackup() {
+async function exportBackup() {
   const data = {
     version: 3,
     exportedAt:       new Date().toISOString(),
@@ -1254,14 +1282,8 @@ function exportBackup() {
     recurringLog:     state.recurringLog,
     customCategories: state.customCategories,
   };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href     = url;
-  a.download = `finance-backup-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast(tr('toast_backup_exported'));
+  const ok = await saveFile(`finance-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json');
+  if (ok) showToast(tr('toast_backup_exported'));
 }
 
 function importBackup(e) {
