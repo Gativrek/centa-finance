@@ -425,6 +425,10 @@
           <button type="button" class="accent-dot" data-a="emerald" onclick="setAccent('emerald')" aria-label="Emerald"></button>
           <button type="button" class="accent-dot" data-a="rose" onclick="setAccent('rose')" aria-label="Rose"></button>
           <button type="button" class="accent-dot" data-a="amber" onclick="setAccent('amber')" aria-label="Amber"></button>
+          <button type="button" class="accent-dot" data-a="ocean" onclick="setAccent('ocean')" aria-label="Ocean"></button>
+          <button type="button" class="accent-dot" data-a="sunset" onclick="setAccent('sunset')" aria-label="Sunset"></button>
+          <button type="button" class="accent-dot" data-a="grape" onclick="setAccent('grape')" aria-label="Grape"></button>
+          <button type="button" class="accent-dot" data-a="sky" onclick="setAccent('sky')" aria-label="Sky"></button>
         </div>
       </div>
       <div class="form-group">
@@ -452,6 +456,54 @@
     </div>
   </div>
 
+  <!-- ── CENTA PRO SHEET ── -->
+  <div id="sheet-pro" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-pro')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="pro-hero">
+        <div style="font-size:44px">🌱</div>
+        <h2 data-i18n="pro_title">Centa Pro</h2>
+        <p class="pro-pitch" data-i18n="pro_pitch">Centa is free, with no ads or tracking. Pro is a way to support development — with a few extras as a thank-you.</p>
+      </div>
+      <div id="pro-unlocked-badge" class="pro-unlocked" style="display:none" data-i18n="pro_unlocked">Pro unlocked — thank you! 💚</div>
+      <div class="pro-feature" data-pro="themes" onclick="proThemesTap()">
+        <span class="pro-emoji">🎨</span>
+        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_themes_t">Premium accent colors</div><div class="pro-desc" data-i18n="pro_f_themes_s">Ocean, Sunset, Grape &amp; Sky</div></div>
+      </div>
+      <div class="pro-feature" data-pro="drive">
+        <span class="pro-emoji">☁️</span>
+        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_drive_t">Auto-backup to Google Drive</div><div class="pro-desc" data-i18n="pro_f_drive_s">Your own Drive — Centa still has no servers</div></div>
+        <span class="pro-chip" data-i18n="pro_soon_chip">Soon</span>
+      </div>
+      <div class="pro-feature" data-pro="pdf">
+        <span class="pro-emoji">📄</span>
+        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_pdf_t">PDF monthly report</div><div class="pro-desc" data-i18n="pro_f_pdf_s">A polished statement you can share</div></div>
+        <span class="pro-chip" data-i18n="pro_soon_chip">Soon</span>
+      </div>
+      <div class="pro-feature" data-pro="csvimport">
+        <span class="pro-emoji">📥</span>
+        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_csv_t">CSV import</div><div class="pro-desc" data-i18n="pro_f_csv_s">Bring history from your bank or spreadsheet</div></div>
+        <span class="pro-chip" data-i18n="pro_soon_chip">Soon</span>
+      </div>
+      <div class="pro-feature" data-pro="rollover">
+        <span class="pro-emoji">🔁</span>
+        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_roll_t">Budget rollover</div><div class="pro-desc" data-i18n="pro_f_roll_s">Unspent budget carries into next month</div></div>
+        <span class="pro-chip" data-i18n="pro_soon_chip">Soon</span>
+      </div>
+      <div class="pro-feature" data-pro="review">
+        <span class="pro-emoji">🎉</span>
+        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_review_t">Year in review</div><div class="pro-desc" data-i18n="pro_f_review_s">Your money story, wrapped up yearly</div></div>
+        <span class="pro-chip" data-i18n="pro_soon_chip">Soon</span>
+      </div>
+      <div id="pro-cta-wrap">
+        <button class="btn" onclick="buyPro()" data-i18n="pro_cta">Support &amp; unlock</button>
+        <button class="btn btn-outline" onclick="restorePro()" data-i18n="pro_restore">Restore purchase</button>
+      </div>
+      <p class="pro-free-note" data-i18n="pro_free_note">Everything you already use stays free, forever.</p>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-pro')" data-i18n="close">Close</button>
+    </div>
+  </div>
+
   <!-- ── PIN SETUP SHEET ── -->
   <div id="sheet-pin" class="modal-overlay" onclick="if(event.target===this)cancelPinFlow()">
     <div class="modal">
@@ -468,7 +520,7 @@
     <div class="modal">
       <div class="modal-handle"></div>
       <h2 data-i18n="about">About</h2>
-      <p style="font-weight:600;margin-bottom:6px">Centa · v3.1</p>
+      <p style="font-weight:600;margin-bottom:6px" onclick="devProTap()">Centa · v3.1</p>
       <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:16px" data-i18n="about_text">Your money, your data — everything stays on your device. No accounts, no tracking.</p>
       <button class="btn btn-outline" onclick="closeSheet('sheet-about')" data-i18n="close">Close</button>
     </div>
@@ -515,6 +567,7 @@
         <span class="drawer-title" data-i18n="app_name">Centa</span>
         <span class="drawer-ver">v3.1</span>
       </div>
+      <button class="drawer-item" onclick="closeDrawer();openProPanel()"><span>⭐</span> <span id="drawer-pro-label">Get Centa Pro</span></button>
       <div class="drawer-section" data-i18n="drawer_data">Data</div>
       <button class="drawer-item" onclick="exportCSV();closeDrawer()"><span>⬇</span> <span data-i18n="export_csv">Export to CSV</span></button>
       <button class="drawer-item" onclick="exportBackup();closeDrawer()"><span>📦</span> <span data-i18n="export_backup">Export backup</span></button>

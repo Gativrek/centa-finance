@@ -25,11 +25,21 @@
 :root[data-accent="rose"]    { --accent: #f43f5e; --accent2: #fb7185; --grad1: #e11d48; --grad2: #be123c; }
 :root[data-accent="amber"]   { --accent: #f59e0b; --accent2: #fbbf24; --grad1: #d97706; --grad2: #b45309; }
 
+/* Premium accents (Centa Pro) */
+:root[data-accent="ocean"]  { --accent: #14b8a6; --accent2: #2dd4bf; --grad1: #0d9488; --grad2: #0369a1; }
+:root[data-accent="sunset"] { --accent: #f97316; --accent2: #fb923c; --grad1: #ea580c; --grad2: #db2777; }
+:root[data-accent="grape"]  { --accent: #a855f7; --accent2: #c084fc; --grad1: #9333ea; --grad2: #6d28d9; }
+:root[data-accent="sky"]    { --accent: #0ea5e9; --accent2: #38bdf8; --grad1: #0284c7; --grad2: #4f46e5; }
+
 /* Dark-mode surfaces tinted toward the accent hue (indigo keeps the default slate).
    Light mode keeps the neutral surfaces. */
 :root[data-theme="dark"][data-accent="emerald"] { --bg: #0a1411; --surface: #14241e; --surface2: #20352c; --border: #20352c; }
 :root[data-theme="dark"][data-accent="rose"]    { --bg: #150c10; --surface: #26171f; --surface2: #39242f; --border: #39242f; }
 :root[data-theme="dark"][data-accent="amber"]   { --bg: #14100a; --surface: #251e11; --surface2: #392e1c; --border: #392e1c; }
+:root[data-theme="dark"][data-accent="ocean"]   { --bg: #0a1414; --surface: #132523; --surface2: #1e3733; --border: #1e3733; }
+:root[data-theme="dark"][data-accent="sunset"]  { --bg: #150e0a; --surface: #251813; --surface2: #3a251c; --border: #3a251c; }
+:root[data-theme="dark"][data-accent="grape"]   { --bg: #120d17; --surface: #201727; --surface2: #31243c; --border: #31243c; }
+:root[data-theme="dark"][data-accent="sky"]     { --bg: #0a1016; --surface: #14212b; --surface2: #1f3240; --border: #1f3240; }
 
 /* Light theme (JS resolves "system" to light/dark and sets data-theme explicitly) */
 :root[data-theme="light"] {
@@ -237,7 +247,7 @@ textarea { resize: none; height: 70px; }
 .theme-seg { display: flex; gap: 6px; }
 .theme-seg button { flex: 1; padding: 9px 4px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--muted); font-size: 13px; cursor: pointer; transition: all .15s; }
 .theme-seg button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-.accent-row { display: flex; gap: 14px; padding: 2px 0; }
+.accent-row { display: flex; flex-wrap: wrap; gap: 14px; padding: 2px 0; }
 .accent-dot { width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; position: relative; transition: transform .1s; }
 .accent-dot:active { transform: scale(.9); }
 .accent-dot.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px currentColor; }
@@ -245,6 +255,25 @@ textarea { resize: none; height: 70px; }
 .accent-dot[data-a="emerald"] { background: #10b981; color: #10b981; }
 .accent-dot[data-a="rose"]    { background: #f43f5e; color: #f43f5e; }
 .accent-dot[data-a="amber"]   { background: #f59e0b; color: #f59e0b; }
+.accent-dot[data-a="ocean"]   { background: #14b8a6; color: #14b8a6; }
+.accent-dot[data-a="sunset"]  { background: #f97316; color: #f97316; }
+.accent-dot[data-a="grape"]   { background: #a855f7; color: #a855f7; }
+.accent-dot[data-a="sky"]     { background: #0ea5e9; color: #0ea5e9; }
+.accent-dot.locked::after { content: '★'; position: absolute; top: -5px; right: -5px; font-size: 9px; line-height: 14px; width: 14px; height: 14px; text-align: center; border-radius: 50%; background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+
+/* ── Centa Pro panel ── */
+.pro-hero { text-align: center; margin-bottom: 12px; }
+.pro-hero h2 { margin-bottom: 6px; }
+.pro-pitch { font-size: 13px; color: var(--muted); line-height: 1.55; }
+.pro-unlocked { text-align: center; font-size: 13px; font-weight: 600; color: var(--green); background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; margin-bottom: 12px; }
+.pro-feature { display: flex; gap: 12px; align-items: center; padding: 11px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; }
+.pro-feature.hl { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.pro-feature .pro-emoji { font-size: 22px; flex-shrink: 0; }
+.pro-feature .pro-info { flex: 1; min-width: 0; }
+.pro-feature .pro-name { font-weight: 600; font-size: 14px; }
+.pro-feature .pro-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.pro-chip { flex-shrink: 0; font-size: 10px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 99px; }
+.pro-free-note { text-align: center; font-size: 12px; color: var(--muted); margin: 10px 0 2px; }
 
 /* ── App lock (PIN) ── */
 .lock-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; font-size: 14px; }

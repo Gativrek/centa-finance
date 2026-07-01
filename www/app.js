@@ -74,6 +74,18 @@ const I18N = {
     pin_set_title: 'Set a 4-digit PIN', pin_confirm_title: 'Confirm your PIN', pin_current_title: 'Enter your current PIN', pin_enter_title: 'Enter your PIN',
     pin_mismatch: "PINs didn't match — try again",
     toast_pin_set: 'App lock enabled 🔒', toast_pin_changed: 'PIN changed ✓', toast_lock_off: 'App lock disabled',
+    pro_title: 'Centa Pro', pro_get: 'Get Centa Pro', pro_manage: 'Centa Pro',
+    pro_pitch: 'Centa is free, with no ads or tracking. Pro is a way to support development — with a few extras as a thank-you.',
+    pro_unlocked: 'Pro unlocked — thank you! 💚', pro_cta: 'Support & unlock', pro_restore: 'Restore purchase',
+    pro_cta_soon: 'Purchases arrive with the Play Store release 🙂', pro_soon_chip: 'Soon',
+    pro_free_note: 'Everything you already use stays free, forever.',
+    pro_f_themes_t: 'Premium accent colors', pro_f_themes_s: 'Ocean, Sunset, Grape & Sky',
+    pro_f_drive_t: 'Auto-backup to Google Drive', pro_f_drive_s: 'Your own Drive — Centa still has no servers',
+    pro_f_pdf_t: 'PDF monthly report', pro_f_pdf_s: 'A polished statement you can share',
+    pro_f_csv_t: 'CSV import', pro_f_csv_s: 'Bring history from your bank or spreadsheet',
+    pro_f_roll_t: 'Budget rollover', pro_f_roll_s: 'Unspent budget carries into next month',
+    pro_f_review_t: 'Year in review', pro_f_review_s: 'Your money story, wrapped up yearly',
+    toast_pro_dev_on: 'Pro unlocked (dev) 🔓', toast_pro_dev_off: 'Pro locked (dev)',
     about_text: 'Your money, your data — everything stays on your device. No accounts, no tracking.',
     drawer_data: 'Data', drawer_prefs: 'Preferences', export_csv: 'Export to CSV', export_backup: 'Export backup', import_backup: 'Import backup',
     nav_home: 'Home', nav_history: 'History', nav_plan: 'Plan', nav_charts: 'Charts',
@@ -129,6 +141,18 @@ const I18N = {
     pin_set_title: 'Defina um PIN de 4 dígitos', pin_confirm_title: 'Confirme seu PIN', pin_current_title: 'Digite seu PIN atual', pin_enter_title: 'Digite seu PIN',
     pin_mismatch: 'Os PINs não coincidem — tente novamente',
     toast_pin_set: 'Bloqueio ativado 🔒', toast_pin_changed: 'PIN alterado ✓', toast_lock_off: 'Bloqueio desativado',
+    pro_title: 'Centa Pro', pro_get: 'Conheça o Centa Pro', pro_manage: 'Centa Pro',
+    pro_pitch: 'O Centa é gratuito, sem anúncios e sem rastreamento. O Pro é uma forma de apoiar o desenvolvimento — com alguns extras de agradecimento.',
+    pro_unlocked: 'Pro desbloqueado — obrigado! 💚', pro_cta: 'Apoiar e desbloquear', pro_restore: 'Restaurar compra',
+    pro_cta_soon: 'As compras chegam com o lançamento na Play Store 🙂', pro_soon_chip: 'Em breve',
+    pro_free_note: 'Tudo o que você já usa continua gratuito, para sempre.',
+    pro_f_themes_t: 'Cores premium', pro_f_themes_s: 'Oceano, Pôr do sol, Uva e Céu',
+    pro_f_drive_t: 'Backup automático no Google Drive', pro_f_drive_s: 'No seu próprio Drive — o Centa continua sem servidores',
+    pro_f_pdf_t: 'Relatório mensal em PDF', pro_f_pdf_s: 'Um extrato caprichado para compartilhar',
+    pro_f_csv_t: 'Importar CSV', pro_f_csv_s: 'Traga o histórico do seu banco ou planilha',
+    pro_f_roll_t: 'Orçamento acumulativo', pro_f_roll_s: 'O que sobrar do orçamento passa para o próximo mês',
+    pro_f_review_t: 'Retrospectiva do ano', pro_f_review_s: 'A história do seu dinheiro, todo ano',
+    toast_pro_dev_on: 'Pro desbloqueado (dev) 🔓', toast_pro_dev_off: 'Pro bloqueado (dev)',
     about_text: 'Seu dinheiro, seus dados — tudo fica no seu dispositivo. Sem contas, sem rastreamento.',
     drawer_data: 'Dados', drawer_prefs: 'Preferências', export_csv: 'Exportar CSV', export_backup: 'Exportar backup', import_backup: 'Importar backup',
     nav_home: 'Início', nav_history: 'Histórico', nav_plan: 'Plano', nav_charts: 'Gráficos',
@@ -185,6 +209,7 @@ function setLang(code) {
   const ls = document.getElementById('setting-language');
   if (ls) ls.value = code;
   applyStaticI18n();
+  syncProUI(); // drawer Pro label is set dynamically, not via data-i18n
   buildCategorySelect(addType);  // Add-page category dropdown
   rebuildRecCategory();          // Subscription category dropdown
   renderBudgets();               // Plan lists + budget-category dropdown
@@ -268,7 +293,71 @@ function applyTheme() {
 }
 
 function setTheme(mode) { appTheme = mode;  localStorage.setItem('ft_theme', mode); applyTheme(); }
-function setAccent(a)   { appAccent = a;    localStorage.setItem('ft_accent', a);   applyTheme(); }
+function setAccent(a) {
+  if (PRO_ACCENTS.includes(a) && !requirePro('themes')) return;
+  appAccent = a;
+  localStorage.setItem('ft_accent', a);
+  applyTheme();
+}
+
+// ── Centa Pro ────────────────────────────────────────────
+// Positioning: "donation with benefits" — no nag screens, no FOMO. The panel and
+// the single drawer entry are the only touchpoints (see docs/CENTA_PRO_SPEC.md).
+// Entitlement source of truth will be Play Billing (M4); ft_pro is the offline cache.
+const PRO_ACCENTS = ['ocean', 'sunset', 'grape', 'sky'];
+const DEV_UNLOCK = true; // strip (set false) for store builds — enables 7-tap toggle on the About version line
+
+function isPro() { return localStorage.getItem('ft_pro') === '1'; }
+
+function requirePro(featureKey) {
+  if (isPro()) return true;
+  openProPanel(featureKey);
+  return false;
+}
+
+function openProPanel(highlightKey) {
+  syncProUI();
+  document.querySelectorAll('.pro-feature').forEach(r => r.classList.toggle('hl', r.dataset.pro === highlightKey));
+  openSheet('sheet-pro');
+}
+
+function proThemesTap() {
+  if (!isPro()) return;
+  closeSheet('sheet-pro');
+  openSheet('sheet-settings');
+}
+
+// Placeholder CTAs until Play Billing lands (M4)
+function buyPro()     { showToast(tr('pro_cta_soon')); }
+function restorePro() { showToast(tr('pro_cta_soon')); }
+
+function syncProUI() {
+  const pro = isPro();
+  document.getElementById('drawer-pro-label').textContent = tr(pro ? 'pro_manage' : 'pro_get');
+  document.getElementById('pro-cta-wrap').style.display = pro ? 'none' : 'block';
+  document.getElementById('pro-unlocked-badge').style.display = pro ? 'block' : 'none';
+  document.querySelectorAll('.accent-dot').forEach(d => d.classList.toggle('locked', !pro && PRO_ACCENTS.includes(d.dataset.a)));
+  // If entitlement goes away while a premium accent is active, fall back gracefully
+  if (!pro && PRO_ACCENTS.includes(appAccent)) {
+    appAccent = 'indigo';
+    localStorage.setItem('ft_accent', 'indigo');
+    applyTheme();
+  }
+}
+
+let _devTapCount = 0, _devTapAt = 0;
+function devProTap() {
+  if (!DEV_UNLOCK) return;
+  const now = Date.now();
+  if (now - _devTapAt > 1500) _devTapCount = 0;
+  _devTapAt = now;
+  if (++_devTapCount < 7) return;
+  _devTapCount = 0;
+  const on = !isPro();
+  localStorage.setItem('ft_pro', on ? '1' : '0');
+  syncProUI();
+  showToast(tr(on ? 'toast_pro_dev_on' : 'toast_pro_dev_off'));
+}
 
 // ── App lock (PIN) ───────────────────────────────────────
 // PIN is stored as a salted SHA-256 hash (ft_pinHash + ft_pinSalt), never plaintext.
@@ -1810,6 +1899,7 @@ document.addEventListener('DOMContentLoaded', () => {
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (appTheme === 'system') applyTheme(); });
 
   applyStaticI18n();
+  syncProUI();
   initLock();
   checkOnboarding();
   syncEyeIcon();
