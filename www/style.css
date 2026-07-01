@@ -246,6 +246,24 @@ textarea { resize: none; height: 70px; }
 .accent-dot[data-a="rose"]    { background: #f43f5e; color: #f43f5e; }
 .accent-dot[data-a="amber"]   { background: #f59e0b; color: #f59e0b; }
 
+/* ── App lock (PIN) ── */
+.lock-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; font-size: 14px; }
+.switch { flex-shrink: 0; width: 46px; height: 26px; border-radius: 13px; background: var(--border); border: none; position: relative; cursor: pointer; transition: background .2s; padding: 0; }
+.switch .knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"] .knob { left: 23px; }
+.pin-dots { display: flex; gap: 14px; justify-content: center; margin: 18px 0 22px; }
+.pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); }
+.pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+.pin-dots.shake { animation: pinshake .4s; }
+@keyframes pinshake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 260px; margin: 0 auto 16px; }
+.pin-pad button { padding: 15px 0; font-size: 20px; font-weight: 600; font-family: inherit; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); cursor: pointer; }
+.pin-pad button:active { background: var(--accent); border-color: var(--accent); color: #fff; }
+#lock-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 600; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; text-align: center; }
+html.locked #lock-overlay { display: flex; }
+@media (prefers-reduced-motion: reduce) { .pin-dots.shake { animation: none; } }
+
 /* ── Dashboard donuts ── */
 .donut-row { display: flex; gap: 12px; align-items: stretch; margin: 0 16px 12px; }
 .donut-tile { flex: 1; min-width: 0; background: var(--surface); border-radius: 14px; padding: 12px 8px 10px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: transform .08s; }
