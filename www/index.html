@@ -25,6 +25,7 @@
     })();
   </script>
   <link rel="stylesheet" href="style.css" />
+  <script src="vendor/jspdf.umd.min.js" defer></script>
 </head>
 <body>
 <div id="app">
@@ -475,10 +476,9 @@
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_drive_t">Auto-backup to Google Drive</div><div class="pro-desc" data-i18n="pro_f_drive_s">Your own Drive — Centa still has no servers</div></div>
         <span class="pro-chip" data-i18n="pro_soon_chip">Soon</span>
       </div>
-      <div class="pro-feature" data-pro="pdf">
+      <div class="pro-feature" data-pro="pdf" onclick="proPdfTap()">
         <span class="pro-emoji">📄</span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_pdf_t">PDF monthly report</div><div class="pro-desc" data-i18n="pro_f_pdf_s">A polished statement you can share</div></div>
-        <span class="pro-chip" data-i18n="pro_soon_chip">Soon</span>
       </div>
       <div class="pro-feature" data-pro="csvimport">
         <span class="pro-emoji">📥</span>
@@ -570,6 +570,7 @@
       <button class="drawer-item" onclick="closeDrawer();openProPanel()"><span>⭐</span> <span id="drawer-pro-label">Get Centa Pro</span></button>
       <div class="drawer-section" data-i18n="drawer_data">Data</div>
       <button class="drawer-item" onclick="exportCSV();closeDrawer()"><span>⬇</span> <span data-i18n="export_csv">Export to CSV</span></button>
+      <button class="drawer-item" onclick="closeDrawer();exportPDF()"><span>📄</span> <span data-i18n="pdf_report">Export PDF report</span></button>
       <button class="drawer-item" onclick="exportBackup();closeDrawer()"><span>📦</span> <span data-i18n="export_backup">Export backup</span></button>
       <button class="drawer-item" onclick="document.getElementById('restore-file').click();closeDrawer()"><span>📥</span> <span data-i18n="import_backup">Import backup</span></button>
       <div class="drawer-section" data-i18n="drawer_prefs">Preferences</div>
