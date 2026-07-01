@@ -42,7 +42,7 @@ function dateLocale() { return LANG_LOCALE[appLang] || 'en-US'; }
 
 const I18N = {
   en: {
-    app_name: 'Finance Tracker',
+    app_name: 'Centa',
     running_balance: 'Running Balance', s_income: '↑ Income', s_expenses: '↓ Expenses', s_savings: '🏦 Savings',
     budget_overview: 'Budget Overview', recent_tx: 'Recent Transactions',
     add_transaction: 'Add Transaction', history: 'Transactions', plan: 'Plan', charts: 'Charts',
@@ -92,7 +92,7 @@ const I18N = {
     csv_date: 'Date', csv_type: 'Type', csv_category: 'Category', csv_amount: 'Amount', csv_notes: 'Notes',
   },
   pt: {
-    app_name: 'Controle Financeiro',
+    app_name: 'Centa',
     running_balance: 'Saldo Total', s_income: '↑ Receita', s_expenses: '↓ Despesas', s_savings: '🏦 Poupança',
     budget_overview: 'Visão Geral do Orçamento', recent_tx: 'Transações Recentes',
     add_transaction: 'Adicionar Transação', history: 'Histórico', plan: 'Plano', charts: 'Gráficos',

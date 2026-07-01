@@ -1,7 +1,7 @@
 {
-  "name": "Finance Tracker",
-  "short_name": "Finance",
-  "description": "Personal finance tracking app",
+  "name": "Centa",
+  "short_name": "Centa",
+  "description": "Private, on-device personal finance tracker",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",

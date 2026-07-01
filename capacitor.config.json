@@ -1,6 +1,6 @@
 {
   "appId": "com.yourname.financetracker",
-  "appName": "Finance Tracker",
+  "appName": "Centa",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
