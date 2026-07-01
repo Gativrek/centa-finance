@@ -88,7 +88,7 @@ const I18N = {
     over_budget: 'Over budget!', pct_used: '{pct}% used', no_budgets: 'No budgets set yet.<br>Add one below.',
     no_custom_exp: 'No custom expense categories yet — add one below.', no_custom_inc: 'No custom income categories yet — add one below.',
     no_goals_yet: 'No goals yet — add one below.', no_subs: 'No subscriptions added yet', no_tx_month: 'No transactions this month', no_tx_found: 'No transactions found',
-    no_budgets_set: 'No budgets set', no_transactions: 'No transactions', monthly_subscriptions: 'Monthly Subscriptions',
+    no_budgets_set: 'No budgets set', no_transactions: 'No transactions', monthly_subscriptions: 'Monthly Subscriptions', all_budgeted: 'All categories have budgets',
     csv_date: 'Date', csv_type: 'Type', csv_category: 'Category', csv_amount: 'Amount', csv_notes: 'Notes',
   },
   pt: {
@@ -138,7 +138,7 @@ const I18N = {
     over_budget: 'Orçamento estourado!', pct_used: '{pct}% utilizado', no_budgets: 'Nenhum orçamento definido.<br>Adicione um abaixo.',
     no_custom_exp: 'Nenhuma categoria de despesa personalizada — adicione uma abaixo.', no_custom_inc: 'Nenhuma categoria de receita personalizada — adicione uma abaixo.',
     no_goals_yet: 'Nenhuma meta ainda — adicione uma abaixo.', no_subs: 'Nenhuma assinatura adicionada', no_tx_month: 'Nenhuma transação neste mês', no_tx_found: 'Nenhuma transação encontrada',
-    no_budgets_set: 'Nenhum orçamento definido', no_transactions: 'Nenhuma transação', monthly_subscriptions: 'Assinaturas Mensais',
+    no_budgets_set: 'Nenhum orçamento definido', no_transactions: 'Nenhuma transação', monthly_subscriptions: 'Assinaturas Mensais', all_budgeted: 'Todas as categorias têm orçamento',
     csv_date: 'Data', csv_type: 'Tipo', csv_category: 'Categoria', csv_amount: 'Valor', csv_notes: 'Observações',
   },
 };
@@ -169,13 +169,16 @@ function setLang(code) {
   const ls = document.getElementById('setting-language');
   if (ls) ls.value = code;
   applyStaticI18n();
-  rebuildRecCategory();
-  renderPage(currentPage);
+  buildCategorySelect(addType);  // Add-page category dropdown
+  rebuildRecCategory();          // Subscription category dropdown
+  renderBudgets();               // Plan lists + budget-category dropdown
   renderDashboard();
+  renderPage(currentPage);
 }
 
 function allCats(type) {
-  const base   = CATEGORIES[type] || [];
+  // Built-in labels are translated per language; custom categories keep the user's text.
+  const base   = (CATEGORIES[type] || []).map(c => ({ id: c.id, emoji: c.emoji, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][c.id]) || c.label }));
   const custom = (state.customCategories && state.customCategories[type]) || [];
   return [...base, ...custom];
 }
@@ -1053,7 +1056,7 @@ function renderBudgets() {
   const available = allCats('expense').filter(c => !state.budgets[c.id]);
   sel.innerHTML = available.length
     ? available.map(c => `<option value="${c.id}">${c.emoji} ${c.label}</option>`).join('')
-    : '<option value="">All categories have budgets</option>';
+    : `<option value="">${tr('all_budgeted')}</option>`;
   document.getElementById('budget-submit').disabled = available.length === 0;
 
   // Keep subscription category dropdown in sync
