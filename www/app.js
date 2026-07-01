@@ -358,6 +358,34 @@ function animateValue(el, to, fmtFn, dur = 420) {
   requestAnimationFrame(frame);
 }
 
+// Faint trend line of the running balance over the last 6 months, drawn on the
+// hero card. Hidden when balances are hidden.
+function renderBalanceSparkline() {
+  const wrap = document.getElementById('balance-spark');
+  if (!wrap) return;
+  if (balanceHidden) { wrap.innerHTML = ''; return; }
+
+  const months = [];
+  let ym = state.currentMonth;
+  for (let i = 0; i < 6; i++) { months.unshift(ym); ym = prevMonth(ym); }
+  const vals = months.map(m => cumulativeBalance(m));
+
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const range = (max - min) || 1;
+  const W = 100, H = 30, pad = 3;
+  const pts = vals.map((v, i) => [
+    pad + (i / (vals.length - 1)) * (W - 2 * pad),
+    pad + (1 - (v - min) / range) * (H - 2 * pad),
+  ]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = `M${pts[0][0].toFixed(1)} ${H} ` + pts.map(p => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ') + ` L${pts[pts.length - 1][0].toFixed(1)} ${H} Z`;
+
+  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}">
+    <path d="${area}" fill="rgba(255,255,255,.13)"/>
+    <path d="${line}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;
+}
+
 // ── Dashboard ────────────────────────────────────────────
 function renderDashboard() {
   const txs = txForMonth(state.currentMonth);
@@ -374,6 +402,7 @@ function renderDashboard() {
   document.getElementById('dash-expense').textContent  = mask(fmt(expense));
   document.getElementById('dash-savings').textContent  = mask(fmt(savings));
   document.getElementById('dash-month-label').textContent = monthLabel(state.currentMonth);
+  renderBalanceSparkline();
 
   // Spending + goal donuts (replaces goal carousel + insights list)
   renderDashDonuts(txs);
