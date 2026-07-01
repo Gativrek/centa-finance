@@ -36,7 +36,13 @@ const CATEGORIES = {
 };
 
 // ── i18n ─────────────────────────────────────────────────
-let appLang = localStorage.getItem('ft_lang') || 'en';
+// On first launch, default to the device language (Portuguese phones → 'pt',
+// everything else → 'en'). Once the user picks a language it's saved in ft_lang.
+function detectLang() {
+  const nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+  return /^pt/i.test(nav) ? 'pt' : 'en';
+}
+let appLang = localStorage.getItem('ft_lang') || detectLang();
 const LANG_LOCALE = { en: 'en-US', pt: 'pt-BR' };
 function dateLocale() { return LANG_LOCALE[appLang] || 'en-US'; }
 
