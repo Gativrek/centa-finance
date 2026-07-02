@@ -71,6 +71,8 @@ const I18N = {
     settings: 'Settings', about: 'About', currency: 'Currency', language: 'Language', done: 'Done', close: 'Close',
     export_dest: 'Export files', export_share: 'Share sheet', export_device: 'Save to device (choose folder)',
     export_note: 'Applies to CSV, backup and PDF exports.',
+    second_currency: 'Also show in', second_off: 'Off',
+    second_currency_note: "Shows your balance converted at today's rate. Needs internet to update.",
     theme: 'Theme', theme_light: 'Light', theme_dark: 'Dark', theme_system: 'System', accent: 'Accent',
     currency_note: "Changes how amounts are displayed. Your existing amounts aren't converted.",
     security: 'Security', app_lock: 'App lock (PIN)', change_pin: 'Change PIN',
@@ -182,6 +184,8 @@ const I18N = {
     settings: 'Configurações', about: 'Sobre', currency: 'Moeda', language: 'Idioma', done: 'Concluído', close: 'Fechar',
     export_dest: 'Exportar arquivos', export_share: 'Menu de compartilhamento', export_device: 'Salvar no dispositivo (escolher pasta)',
     export_note: 'Vale para exportações de CSV, backup e PDF.',
+    second_currency: 'Mostrar também em', second_off: 'Desativado',
+    second_currency_note: 'Mostra seu saldo convertido pela cotação de hoje. Precisa de internet para atualizar.',
     theme: 'Tema', theme_light: 'Claro', theme_dark: 'Escuro', theme_system: 'Sistema', accent: 'Cor de destaque',
     currency_note: 'Altera como os valores são exibidos. Seus valores não são convertidos.',
     security: 'Segurança', app_lock: 'Bloqueio do app (PIN)', change_pin: 'Alterar PIN',
@@ -385,8 +389,56 @@ function currencyConf() { return CURRENCIES.find(c => c.code === appCurrency) ||
 function setCurrency(code) {
   appCurrency = code;
   localStorage.setItem('ft_currency', code);
+  refreshRates(); // base changed → refetch
   renderPage(currentPage);
   renderDashboard();
+}
+
+// ── Secondary currency at live rates (Centa Pro) ─────────
+// Shows an "≈ $X" line on the balance card. The only network call: fetching a
+// public rate for the currency pair — no financial data ever leaves the device.
+// Cached daily; works offline on the last fetched rate.
+function secondaryCurrency() { return isPro() ? (localStorage.getItem('ft_secondaryCurrency') || '') : ''; }
+function cachedRates() { try { return JSON.parse(localStorage.getItem('ft_rateCache') || 'null'); } catch { return null; } }
+
+async function refreshRates() {
+  if (!secondaryCurrency()) return;
+  const base = appCurrency;
+  const c = cachedRates();
+  if (c && c.base === base && Date.now() - c.fetchedAt < 24 * 3600 * 1000) return; // fresh
+  try {
+    const r = await fetch(`https://open.er-api.com/v6/latest/${base}`);
+    if (!r.ok) throw new Error('rate-' + r.status);
+    const d = await r.json();
+    if (d.result !== 'success' || !d.rates) throw new Error('rate-bad');
+    localStorage.setItem('ft_rateCache', JSON.stringify({ base, rates: d.rates, fetchedAt: Date.now() }));
+    renderDashboard();
+  } catch (e) { console.error('rate fetch failed', e); } // silent: keep last cache / no secondary line
+}
+
+function fmtSecondary(amount) {
+  const sec = secondaryCurrency();
+  if (!sec) return '';
+  const c = cachedRates();
+  if (!c || c.base !== appCurrency || !c.rates[sec]) return '';
+  const cc = CURRENCIES.find(x => x.code === sec) || { locale: 'en-US', code: sec };
+  return '≈ ' + new Intl.NumberFormat(cc.locale, { style: 'currency', currency: cc.code }).format(amount * c.rates[sec]);
+}
+
+function setSecondaryCurrency(code) {
+  localStorage.setItem('ft_secondaryCurrency', code);
+  refreshRates();
+  renderDashboard();
+}
+
+function syncSecondaryCurrencyUI() {
+  const sel = document.getElementById('setting-second-currency');
+  if (!sel) return;
+  sel.innerHTML = `<option value="">${tr('second_off')}</option>` +
+    CURRENCIES.filter(c => c.code !== appCurrency).map(c => `<option value="${c.code}">${c.label}</option>`).join('');
+  sel.value = isPro() ? (localStorage.getItem('ft_secondaryCurrency') || '') : '';
+  const tag = document.getElementById('second-currency-pro-tag');
+  if (tag) tag.classList.toggle('hide', isPro());
 }
 
 // ── Theme & accent ───────────────────────────────────────
@@ -466,6 +518,7 @@ function syncProUI() {
   syncRolloverUI();
   renderPaymentMethods();
   rebuildMethodSelects();
+  syncSecondaryCurrencyUI();
 }
 
 let _devTapCount = 0, _devTapAt = 0;
@@ -779,6 +832,8 @@ function renderDashboard() {
   document.getElementById('dash-expense').textContent  = mask(fmt(expense));
   document.getElementById('dash-savings').textContent  = mask(fmt(savings));
   document.getElementById('dash-month-label').textContent = monthLabel(state.currentMonth);
+  const secEl = document.getElementById('dash-balance-secondary');
+  if (secEl) secEl.textContent = balanceHidden ? '' : fmtSecondary(balance);
   renderBalanceSparkline();
 
   // Spending + goal donuts (replaces goal carousel + insights list)
@@ -2992,7 +3047,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const curSel = document.getElementById('setting-currency');
   curSel.innerHTML = CURRENCIES.map(c => `<option value="${c.code}">${c.label}</option>`).join('');
   curSel.value = appCurrency;
-  curSel.addEventListener('change', () => setCurrency(curSel.value));
+  curSel.addEventListener('change', () => { setCurrency(curSel.value); syncSecondaryCurrencyUI(); });
+
+  // Secondary currency selector (Pro — live-rate display)
+  const secSel = document.getElementById('setting-second-currency');
+  syncSecondaryCurrencyUI();
+  secSel.addEventListener('change', () => {
+    if (!isPro()) { secSel.value = ''; requirePro('currency'); return; }
+    setSecondaryCurrency(secSel.value);
+  });
+  refreshRates(); // warm the cache on boot if enabled
 
   // Language selector (in Settings sheet)
   const langSel = document.getElementById('setting-language');

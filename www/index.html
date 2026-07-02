@@ -53,6 +53,7 @@
           </svg>
         </button>
       </div>
+      <div id="dash-balance-secondary" class="balance-secondary"></div>
       <div id="balance-spark" class="balance-spark"></div>
       <div class="sub">
         <div><div class="s-label" data-i18n="s_income">↑ Income</div><div class="s-val" id="dash-income">$0.00</div></div>
@@ -471,6 +472,11 @@
         <select id="setting-currency"></select>
       </div>
       <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="currency_note">Changes how amounts are displayed. Your existing amounts aren't converted.</p>
+      <div class="form-group">
+        <label><span data-i18n="second_currency">Also show in</span> <span class="pro-tag" id="second-currency-pro-tag">PRO</span></label>
+        <select id="setting-second-currency"></select>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="second_currency_note">Shows your balance converted at today's rate. Needs internet to update.</p>
       <div class="form-group">
         <label data-i18n="export_dest">Export files</label>
         <select id="setting-export">
