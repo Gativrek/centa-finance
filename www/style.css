@@ -295,6 +295,19 @@ textarea { resize: none; height: 70px; }
 .csv-summary { font-size: 12px; color: var(--muted); margin-top: 8px; }
 .csv-summary.bad { color: var(--red); }
 
+/* ── Year in Review ── */
+#review-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 550; display: none; flex-direction: column; }
+#review-overlay.open { display: flex; }
+.review-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 4px; }
+.review-x { background: none; border: none; color: var(--text); font-size: 20px; width: 32px; cursor: pointer; }
+.review-yearnav { display: flex; align-items: center; gap: 14px; font-size: 16px; font-weight: 700; }
+.review-yearnav button { background: none; border: none; color: var(--text); font-size: 22px; cursor: pointer; padding: 0 4px; }
+.review-card-wrap { flex: 1; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start; padding: 8px 16px 16px; }
+#review-card { width: 100%; max-width: 360px; }
+#review-card svg { width: 100%; height: auto; display: block; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.review-actions { padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); }
+.review-actions .btn { max-width: 360px; margin: 0 auto; }
+
 /* ── App lock (PIN) ── */
 .lock-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; font-size: 14px; }
 .switch { flex-shrink: 0; width: 46px; height: 26px; border-radius: 13px; background: var(--border); border: none; position: relative; cursor: pointer; transition: background .2s; padding: 0; }

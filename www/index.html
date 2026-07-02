@@ -489,10 +489,9 @@
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_roll_t">Budget rollover</div><div class="pro-desc" data-i18n="pro_f_roll_s">Unspent budget carries into next month</div></div>
         <span class="pro-chip" data-i18n="pro_soon_chip">Soon</span>
       </div>
-      <div class="pro-feature" data-pro="review">
+      <div class="pro-feature" data-pro="review" onclick="proReviewTap()">
         <span class="pro-emoji">🎉</span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_review_t">Year in review</div><div class="pro-desc" data-i18n="pro_f_review_s">Your money story, wrapped up yearly</div></div>
-        <span class="pro-chip" data-i18n="pro_soon_chip">Soon</span>
       </div>
       <div id="pro-cta-wrap">
         <button class="btn" onclick="buyPro()" data-i18n="pro_cta">Support &amp; unlock</button>
@@ -589,6 +588,23 @@
     <div class="pin-pad" id="lock-pad"></div>
   </div>
 
+  <!-- ── YEAR IN REVIEW ── -->
+  <div id="review-overlay">
+    <div class="review-top">
+      <button class="review-x" onclick="closeReview()" aria-label="Close">✕</button>
+      <div class="review-yearnav">
+        <button onclick="reviewYear(-1)" aria-label="Previous year">‹</button>
+        <span id="review-year-label"></span>
+        <button onclick="reviewYear(1)" aria-label="Next year">›</button>
+      </div>
+      <span style="width:32px"></span>
+    </div>
+    <div class="review-card-wrap"><div id="review-card"></div></div>
+    <div class="review-actions">
+      <button class="btn" onclick="shareReview()"><span data-i18n="review_share">Share</span></button>
+    </div>
+  </div>
+
   <!-- ── ONBOARDING ── -->
   <div id="onboarding-overlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:500;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center">
     <div style="font-size:64px;margin-bottom:16px">💰</div>
@@ -624,6 +640,7 @@
         <span class="drawer-ver">v3.1</span>
       </div>
       <button class="drawer-item" onclick="closeDrawer();openProPanel()"><span>⭐</span> <span id="drawer-pro-label">Get Centa Pro</span></button>
+      <button class="drawer-item" onclick="closeDrawer();openReview()"><span>🎉</span> <span data-i18n="review_title">Year in Review</span></button>
       <div class="drawer-section" data-i18n="drawer_data">Data</div>
       <button class="drawer-item" onclick="exportCSV();closeDrawer()"><span>⬇</span> <span data-i18n="export_csv">Export to CSV</span></button>
       <button class="drawer-item" onclick="closeDrawer();document.getElementById('csv-file').click()"><span>🧾</span> <span data-i18n="import_csv">Import from CSV</span></button>
