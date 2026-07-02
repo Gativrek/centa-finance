@@ -1129,12 +1129,12 @@ function deleteTx(id) {
 // Save a file so it works both in the native app (Share sheet → Drive/Files/
 // email) and in the browser (download). The old <a download> blob trick is a
 // silent no-op inside the Android WebView.
-let _capShare, _capFS;
+// NOTE: no-bundler app — native plugins live on Capacitor.Plugins.<Name>;
+// the injected bridge has no registerPlugin() (that's an @capacitor/core export).
 function nativeFileApi() {
-  if (!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.registerPlugin)) return null;
-  _capShare = _capShare || Capacitor.registerPlugin('Share');
-  _capFS    = _capFS    || Capacitor.registerPlugin('Filesystem');
-  return { Share: _capShare, Filesystem: _capFS };
+  const P = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins;
+  if (!(P && P.Share && P.Filesystem)) return null;
+  return { Share: P.Share, Filesystem: P.Filesystem };
 }
 
 async function saveFile(fileName, content, mime, isBase64) {
@@ -1904,11 +1904,11 @@ const DRIVE_WEB_CLIENT_ID = '530933807470-7i38bsddqip6iteo0gfnqev94r0u8g6t.apps.
 
 // Auth seam: @capgo/capacitor-social-login (Capacitor 8). Only sign-in is native;
 // it returns an access token that the REST calls below use as a Bearer.
-let _social, _socialInit;
+// NOTE: in a no-bundler app, window.Capacitor is the injected native bridge which
+// has NO registerPlugin() — native plugins are exposed on Capacitor.Plugins.<Name>.
+let _socialInit;
 function socialPlugin() {
-  if (!(window.Capacitor && Capacitor.registerPlugin)) return null;
-  _social = _social || Capacitor.registerPlugin('SocialLogin');
-  return _social;
+  return (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SocialLogin) || null;
 }
 async function ensureSocialInit(SL) {
   if (_socialInit) return;
