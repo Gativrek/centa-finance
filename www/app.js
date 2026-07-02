@@ -1900,7 +1900,7 @@ function importBackup(e) {
 const DRIVE_FILE = 'centa-backup.json';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 // From your Google Cloud project — the WEB OAuth client ID (see docs/DRIVE_SETUP.md).
-const DRIVE_WEB_CLIENT_ID = 'REPLACE_WITH_WEB_CLIENT_ID.apps.googleusercontent.com';
+const DRIVE_WEB_CLIENT_ID = '530933807470-7i38bsddqip6iteo0gfnqev94r0u8g6t.apps.googleusercontent.com';
 
 // Auth seam: @capgo/capacitor-social-login (Capacitor 8). Only sign-in is native;
 // it returns an access token that the REST calls below use as a Bearer.
