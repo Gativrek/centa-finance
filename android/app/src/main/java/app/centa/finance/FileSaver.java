@@ -1,4 +1,4 @@
-package com.yourname.financetracker;
+package app.centa.finance;
 
 import android.app.Activity;
 import android.content.Intent;

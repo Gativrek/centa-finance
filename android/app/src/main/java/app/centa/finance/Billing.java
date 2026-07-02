@@ -1,4 +1,4 @@
-package com.yourname.financetracker;
+package app.centa.finance;
 
 import androidx.annotation.NonNull;
 import com.getcapacitor.JSObject;
