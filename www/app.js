@@ -140,6 +140,12 @@ const I18N = {
     review_biggest: 'Biggest month: {month}', review_txcount: '{n} transactions logged',
     review_footer: 'Made with Centa', review_empty: 'Nothing logged in {year} yet',
     toast_review_shared: 'Summary image ready to share!', toast_review_fail: "Couldn't create the image",
+    drive_title: 'Google Drive backup',
+    drive_desc: "Backups go to a private app folder in your own Google Drive. Centa has no servers and can't see your data.",
+    drive_auto: 'Auto-backup after changes', drive_backup_now: 'Back up now', drive_restore: 'Restore from Drive',
+    drive_last: 'Last backup: {when}', drive_never: 'No backup yet',
+    drive_confirm_restore: 'Replace all current data with the backup from Google Drive?',
+    toast_drive_done: 'Backed up to Drive ✓', toast_drive_fail: "Couldn't reach Google Drive", toast_drive_none: 'No backup found on Drive',
   },
   pt: {
     app_name: 'Centa',
@@ -234,6 +240,12 @@ const I18N = {
     review_biggest: 'Maior mês: {month}', review_txcount: '{n} transações registradas',
     review_footer: 'Feito com o Centa', review_empty: 'Nada registrado em {year} ainda',
     toast_review_shared: 'Imagem pronta para compartilhar!', toast_review_fail: 'Não foi possível criar a imagem',
+    drive_title: 'Backup no Google Drive',
+    drive_desc: 'Os backups vão para uma pasta privada do app no seu próprio Google Drive. O Centa não tem servidores e não vê seus dados.',
+    drive_auto: 'Backup automático após alterações', drive_backup_now: 'Fazer backup agora', drive_restore: 'Restaurar do Drive',
+    drive_last: 'Último backup: {when}', drive_never: 'Nenhum backup ainda',
+    drive_confirm_restore: 'Substituir todos os dados atuais pelo backup do Google Drive?',
+    toast_drive_done: 'Backup salvo no Drive ✓', toast_drive_fail: 'Não foi possível acessar o Google Drive', toast_drive_none: 'Nenhum backup encontrado no Drive',
   },
 };
 
@@ -298,6 +310,7 @@ function save() {
   localStorage.setItem('ft_recurring',        JSON.stringify(state.recurring));
   localStorage.setItem('ft_recurringLog',     JSON.stringify(state.recurringLog));
   localStorage.setItem('ft_customCategories', JSON.stringify(state.customCategories));
+  maybeScheduleDrive();
 }
 
 function load() {
@@ -1831,8 +1844,9 @@ function showToast(msg, undoFn) {
 }
 
 // ── Backup & Restore ─────────────────────────────────────
-async function exportBackup() {
-  const data = {
+// The v3 backup object — shared by file export and Drive backup.
+function backupData() {
+  return {
     version: 3,
     exportedAt:       new Date().toISOString(),
     transactions:     state.transactions,
@@ -1842,7 +1856,23 @@ async function exportBackup() {
     recurringLog:     state.recurringLog,
     customCategories: state.customCategories,
   };
-  const ok = await saveFile(`finance-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json');
+}
+
+// Load a parsed backup object into state — shared by file import and Drive restore.
+function applyBackupObject(data) {
+  if (!data || !Array.isArray(data.transactions)) return false;
+  state.transactions     = data.transactions;
+  state.budgets          = data.budgets          || {};
+  state.goals            = data.goals            || [];
+  state.recurring        = data.recurring        || [];
+  state.recurringLog     = data.recurringLog     || {};
+  state.customCategories = data.customCategories || { expense: [], income: [] };
+  save();
+  return true;
+}
+
+async function exportBackup() {
+  const ok = await saveFile(`finance-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(backupData(), null, 2), 'application/json');
   if (ok) showToast(tr('toast_backup_exported'));
 }
 
@@ -1852,15 +1882,7 @@ function importBackup(e) {
   const reader = new FileReader();
   reader.onload = evt => {
     try {
-      const data = JSON.parse(evt.target.result);
-      if (!Array.isArray(data.transactions)) throw new Error('bad format');
-      state.transactions     = data.transactions;
-      state.budgets          = data.budgets          || {};
-      state.goals            = data.goals            || [];
-      state.recurring        = data.recurring        || [];
-      state.recurringLog     = data.recurringLog     || {};
-      state.customCategories = data.customCategories || { expense: [], income: [] };
-      save();
+      if (!applyBackupObject(JSON.parse(evt.target.result))) throw new Error('bad format');
       showPage('dashboard');
       showToast(tr('toast_backup_restored'));
     } catch {
@@ -1869,6 +1891,167 @@ function importBackup(e) {
   };
   reader.readAsText(file);
   e.target.value = '';
+}
+
+// ── Google Drive backup (Centa Pro) ───────────────────────
+// Backups live in the private appDataFolder of the USER's own Drive — Centa has no
+// server and can't read the rest of their Drive. Only sign-in is native (yields an
+// access token); upload/list/download are plain fetch to the Drive REST API.
+const DRIVE_FILE = 'centa-backup.json';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+// From your Google Cloud project — the WEB OAuth client ID (see docs/DRIVE_SETUP.md).
+const DRIVE_WEB_CLIENT_ID = 'REPLACE_WITH_WEB_CLIENT_ID.apps.googleusercontent.com';
+
+// Auth seam: @capgo/capacitor-social-login (Capacitor 8). Only sign-in is native;
+// it returns an access token that the REST calls below use as a Bearer.
+let _social, _socialInit;
+function socialPlugin() {
+  if (!(window.Capacitor && Capacitor.registerPlugin)) return null;
+  _social = _social || Capacitor.registerPlugin('SocialLogin');
+  return _social;
+}
+async function ensureSocialInit(SL) {
+  if (_socialInit) return;
+  await SL.initialize({ google: { webClientId: DRIVE_WEB_CLIENT_ID, mode: 'online' } });
+  _socialInit = true;
+}
+
+// interactive=false → silent: only if already signed in; never pops the account chooser.
+async function driveGetAccessToken(interactive) {
+  const SL = socialPlugin();
+  if (!SL) throw new Error('drive-no-native');
+  await ensureSocialInit(SL);
+  if (!interactive) {
+    let state;
+    try { state = await SL.isLoggedIn({ provider: 'google' }); } catch { throw new Error('drive-need-interactive'); }
+    if (!state || !state.isLoggedIn) throw new Error('drive-need-interactive');
+  }
+  const res = await SL.login({ provider: 'google', options: { scopes: [DRIVE_SCOPE] } });
+  const token = res && res.result && res.result.accessToken && res.result.accessToken.token;
+  if (!token) throw new Error('drive-no-token');
+  return token;
+}
+
+async function driveFindFile(token) {
+  const q = encodeURIComponent(`name='${DRIVE_FILE}'`);
+  const url = `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime)&pageSize=1`;
+  const r = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+  if (!r.ok) throw new Error('drive-list-' + r.status);
+  const d = await r.json();
+  return (d.files && d.files[0]) || null;
+}
+
+async function driveUpload(token, jsonStr) {
+  const existing = await driveFindFile(token);
+  if (existing) {
+    const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=media&fields=id,modifiedTime`, {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: jsonStr,
+    });
+    if (!r.ok) throw new Error('drive-update-' + r.status);
+    return r.json();
+  }
+  const boundary = 'centa' + Date.now();
+  const metadata = { name: DRIVE_FILE, parents: ['appDataFolder'] };
+  const body =
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+    `--${boundary}\r\nContent-Type: application/json\r\n\r\n${jsonStr}\r\n--${boundary}--`;
+  const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body,
+  });
+  if (!r.ok) throw new Error('drive-create-' + r.status);
+  return r.json();
+}
+
+async function driveDownload(token) {
+  const f = await driveFindFile(token);
+  if (!f) return null;
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`, { headers: { Authorization: 'Bearer ' + token } });
+  if (!r.ok) throw new Error('drive-download-' + r.status);
+  return { json: await r.text(), modifiedTime: f.modifiedTime };
+}
+
+async function backupToDrive(silent) {
+  if (!isPro()) return false;
+  try {
+    const token = await driveGetAccessToken(!silent);
+    if (!token) throw new Error('drive-no-token');
+    await driveUpload(token, JSON.stringify(backupData()));
+    localStorage.setItem('ft_driveLastBackup', new Date().toISOString());
+    syncDriveUI();
+    if (!silent) showToast(tr('toast_drive_done'));
+    return true;
+  } catch (e) {
+    console.error('drive backup failed', e);
+    if (!silent) showToast(tr('toast_drive_fail'));
+    return false;
+  }
+}
+
+async function restoreFromDrive() {
+  if (!confirm(tr('drive_confirm_restore'))) return;
+  try {
+    const token = await driveGetAccessToken(true);
+    if (!token) throw new Error('drive-no-token');
+    const res = await driveDownload(token);
+    if (!res) { showToast(tr('toast_drive_none')); return; }
+    if (!applyBackupObject(JSON.parse(res.json))) throw new Error('bad backup');
+    closeSheet('sheet-drive');
+    showPage('dashboard');
+    showToast(tr('toast_backup_restored'));
+  } catch (e) {
+    console.error('drive restore failed', e);
+    showToast(tr('toast_drive_fail'));
+  }
+}
+
+async function toggleDrive() {
+  if (!requirePro('drive')) return;
+  const turningOn = localStorage.getItem('ft_driveBackupOn') !== '1';
+  if (turningOn) {
+    const ok = await backupToDrive(false); // interactive sign-in + first backup
+    if (!ok) return;                        // don't flip on if sign-in/backup failed
+    localStorage.setItem('ft_driveBackupOn', '1');
+  } else {
+    localStorage.setItem('ft_driveBackupOn', '0');
+    try { const SL = socialPlugin(); if (SL) await SL.logout({ provider: 'google' }); } catch {}
+  }
+  syncDriveUI();
+}
+
+// Debounced auto-backup: fired from save() when enabled; silent (never pops sign-in).
+let _driveTimer;
+function maybeScheduleDrive() {
+  if (!(isPro() && localStorage.getItem('ft_driveBackupOn') === '1')) return;
+  clearTimeout(_driveTimer);
+  _driveTimer = setTimeout(() => backupToDrive(true), 30000);
+}
+
+function driveLastLabel() {
+  const iso = localStorage.getItem('ft_driveLastBackup');
+  if (!iso) return tr('drive_never');
+  return tr('drive_last', { when: new Date(iso).toLocaleString(dateLocale()) });
+}
+
+function syncDriveUI() {
+  const sw = document.getElementById('drive-switch');
+  if (sw) sw.setAttribute('aria-checked', localStorage.getItem('ft_driveBackupOn') === '1' ? 'true' : 'false');
+  const last = document.getElementById('drive-last');
+  if (last) last.textContent = driveLastLabel();
+}
+
+function proDriveTap() {
+  if (!isPro()) return;
+  closeSheet('sheet-pro');
+  openDriveSheet();
+}
+function openDriveSheet() {
+  if (!requirePro('drive')) return;
+  syncDriveUI();
+  openSheet('sheet-drive');
 }
 
 // ── CSV import (free) ─────────────────────────────────────

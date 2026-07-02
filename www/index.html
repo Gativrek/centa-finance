@@ -475,10 +475,9 @@
         <span class="pro-emoji">🎨</span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_themes_t">Premium accent colors</div><div class="pro-desc" data-i18n="pro_f_themes_s">Ocean, Sunset, Grape &amp; Sky</div></div>
       </div>
-      <div class="pro-feature" data-pro="drive">
+      <div class="pro-feature" data-pro="drive" onclick="proDriveTap()">
         <span class="pro-emoji">☁️</span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_drive_t">Auto-backup to Google Drive</div><div class="pro-desc" data-i18n="pro_f_drive_s">Your own Drive — Centa still has no servers</div></div>
-        <span class="pro-chip" data-i18n="pro_soon_chip">Soon</span>
       </div>
       <div class="pro-feature" data-pro="pdf" onclick="proPdfTap()">
         <span class="pro-emoji">📄</span>
@@ -555,6 +554,23 @@
       </div>
       <button class="btn" id="csv-import-btn" onclick="runCsvImport()" data-i18n="csv_do_import">Import</button>
       <button class="btn btn-outline" onclick="closeSheet('sheet-csv')" data-i18n="cancel">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ── GOOGLE DRIVE BACKUP SHEET ── -->
+  <div id="sheet-drive" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-drive')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2 data-i18n="drive_title">Google Drive backup</h2>
+      <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:14px" data-i18n="drive_desc">Backups go to a private app folder in your own Google Drive. Centa has no servers and can't see your data.</p>
+      <div class="lock-row" style="margin-bottom:12px">
+        <span data-i18n="drive_auto">Auto-backup after changes</span>
+        <button type="button" id="drive-switch" class="switch" role="switch" aria-checked="false" onclick="toggleDrive()"><span class="knob"></span></button>
+      </div>
+      <p id="drive-last" style="font-size:12px;color:var(--muted);margin:0 2px 14px"></p>
+      <button class="btn" onclick="backupToDrive(false)" data-i18n="drive_backup_now">Back up now</button>
+      <button class="btn btn-outline" onclick="restoreFromDrive()" data-i18n="drive_restore">Restore from Drive</button>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-drive')" data-i18n="close">Close</button>
     </div>
   </div>
 
@@ -647,6 +663,7 @@
       <button class="drawer-item" onclick="closeDrawer();exportPDF()"><span>📄</span> <span data-i18n="pdf_report">Export PDF report</span></button>
       <button class="drawer-item" onclick="exportBackup();closeDrawer()"><span>📦</span> <span data-i18n="export_backup">Export backup</span></button>
       <button class="drawer-item" onclick="document.getElementById('restore-file').click();closeDrawer()"><span>📥</span> <span data-i18n="import_backup">Import backup</span></button>
+      <button class="drawer-item" onclick="closeDrawer();openDriveSheet()"><span>☁️</span> <span data-i18n="drive_title">Google Drive backup</span></button>
       <div class="drawer-section" data-i18n="drawer_prefs">Preferences</div>
       <button class="drawer-item" onclick="closeDrawer();openSheet('sheet-settings')"><span>⚙️</span> <span data-i18n="settings">Settings</span></button>
       <button class="drawer-item" onclick="closeDrawer();openSheet('sheet-about')"><span>ℹ️</span> <span data-i18n="about">About</span></button>
