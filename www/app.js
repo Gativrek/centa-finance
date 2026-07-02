@@ -86,6 +86,8 @@ const I18N = {
     pro_f_roll_t: 'Budget rollover', pro_f_roll_s: 'Unspent budget carries into next month',
     pro_f_review_t: 'Year in review', pro_f_review_s: 'Your money story, wrapped up yearly',
     toast_pro_dev_on: 'Pro unlocked (dev) 🔓', toast_pro_dev_off: 'Pro locked (dev)',
+    rollover_label: 'Roll over unused budget', carried: 'carried',
+    toast_rollover_on: 'Budget rollover on 🔁', toast_rollover_off: 'Budget rollover off',
     about_text: 'Your money, your data — everything stays on your device. No accounts, no tracking.',
     drawer_data: 'Data', drawer_prefs: 'Preferences', export_csv: 'Export to CSV', export_backup: 'Export backup', import_backup: 'Import backup',
     nav_home: 'Home', nav_history: 'History', nav_plan: 'Plan', nav_charts: 'Charts',
@@ -171,6 +173,8 @@ const I18N = {
     pro_f_roll_t: 'Orçamento acumulativo', pro_f_roll_s: 'O que sobrar do orçamento passa para o próximo mês',
     pro_f_review_t: 'Retrospectiva do ano', pro_f_review_s: 'A história do seu dinheiro, todo ano',
     toast_pro_dev_on: 'Pro desbloqueado (dev) 🔓', toast_pro_dev_off: 'Pro bloqueado (dev)',
+    rollover_label: 'Acumular orçamento não usado', carried: 'acumulado',
+    toast_rollover_on: 'Acúmulo de orçamento ativado 🔁', toast_rollover_off: 'Acúmulo de orçamento desativado',
     about_text: 'Seu dinheiro, seus dados — tudo fica no seu dispositivo. Sem contas, sem rastreamento.',
     drawer_data: 'Dados', drawer_prefs: 'Preferências', export_csv: 'Exportar CSV', export_backup: 'Exportar backup', import_backup: 'Importar backup',
     nav_home: 'Início', nav_history: 'Histórico', nav_plan: 'Plano', nav_charts: 'Gráficos',
@@ -385,6 +389,7 @@ function syncProUI() {
     localStorage.setItem('ft_accent', 'indigo');
     applyTheme();
   }
+  syncRolloverUI();
 }
 
 let _devTapCount = 0, _devTapAt = 0;
@@ -398,6 +403,8 @@ function devProTap() {
   const on = !isPro();
   localStorage.setItem('ft_pro', on ? '1' : '0');
   syncProUI();
+  renderBudgets();
+  renderDashboard();
   showToast(tr(on ? 'toast_pro_dev_on' : 'toast_pro_dev_off'));
 }
 
@@ -728,9 +735,10 @@ function renderBudgetSummary(txs) {
   if (entries.length === 0) { wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px">${tr('no_budgets_set')}</div>`; return; }
   const spent = {};
   txs.filter(t => t.type === 'expense').forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
-  wrap.innerHTML = entries.map(([cat, limit]) => {
+  wrap.innerHTML = entries.map(([cat]) => {
+    const { limit } = effectiveBudget(cat);
     const s = spent[cat] || 0;
-    const pct = Math.min((s / limit) * 100, 100);
+    const pct = limit > 0 ? Math.min((s / limit) * 100, 100) : 100;
     const cls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : 'ok';
     const c = catInfo(cat);
     return `<div class="budget-item">
@@ -1251,9 +1259,9 @@ async function exportPDF() {
     y += blockH + 6;
   }
 
-  // Budgets: spent vs limit bars
+  // Budgets: spent vs limit bars (effective limit includes rollover when on)
   const budgetRows = Object.entries(state.budgets)
-    .map(([id, limit]) => ({ label: pdfStr(catInfo(id).label), limit, spent: byCat[id] || 0 }))
+    .map(([id]) => ({ label: pdfStr(catInfo(id).label), limit: effectiveBudget(id).limit, spent: byCat[id] || 0 }))
     .sort((a, b) => b.spent - a.spent);
   if (budgetRows.length) {
     sectionTitle('pdf_budgets');
@@ -1498,6 +1506,59 @@ function closeSheet(id) { document.getElementById(id).classList.remove('open'); 
 function openDrawer()  { document.getElementById('drawer-overlay').classList.add('open'); }
 function closeDrawer() { document.getElementById('drawer-overlay').classList.remove('open'); }
 
+// ── Budget rollover (Centa Pro) ──────────────────────────
+// Effective budget = base limit + last month's leftover (or minus overspend).
+// Computed on the fly — no stored state, so backups stay v3 and toggling is instant.
+// Single-month carry only: budgets have no start date, so cumulative rollover is
+// undefined without stored history. Carry is skipped if the previous month had no
+// activity at all (avoids a phantom double budget for a month you didn't use Centa).
+function rolloverOn() { return isPro() && localStorage.getItem('ft_rollover') === '1'; }
+
+function monthHasActivity(ym) { return state.transactions.some(t => t.date.startsWith(ym)); }
+
+function categorySpent(ym, cat) {
+  return state.transactions
+    .filter(t => t.type === 'expense' && t.category === cat && t.date.startsWith(ym))
+    .reduce((s, t) => s + t.amount, 0);
+}
+
+function budgetCarry(cat) {
+  if (!rolloverOn()) return 0;
+  const pm = prevMonth(state.currentMonth);
+  if (!monthHasActivity(pm)) return 0;
+  return (state.budgets[cat] || 0) - categorySpent(pm, cat);
+}
+
+// { base, carry, limit } — limit is what spending is measured against this month
+function effectiveBudget(cat) {
+  const base = state.budgets[cat] || 0;
+  const carry = budgetCarry(cat);
+  return { base, carry, limit: Math.max(base + carry, 0) };
+}
+
+function carryLabel(carry) {
+  if (!carry) return '';
+  const sign = carry > 0 ? '+' : '−';
+  return `<div class="b-carry">${sign} ${fmt(Math.abs(carry))} ${tr('carried')}</div>`;
+}
+
+function syncRolloverUI() {
+  const sw = document.getElementById('rollover-switch');
+  if (!sw) return;
+  sw.setAttribute('aria-checked', rolloverOn() ? 'true' : 'false');
+  document.getElementById('rollover-pro-tag').classList.toggle('hide', isPro());
+}
+
+function toggleRollover() {
+  if (!requirePro('rollover')) return;
+  const on = localStorage.getItem('ft_rollover') !== '1';
+  localStorage.setItem('ft_rollover', on ? '1' : '0');
+  syncRolloverUI();
+  renderBudgets();
+  renderDashboard();
+  showToast(tr(on ? 'toast_rollover_on' : 'toast_rollover_off'));
+}
+
 // ── Budgets Page ─────────────────────────────────────────
 function renderBudgets() {
   renderCategoryList();
@@ -1512,9 +1573,10 @@ function renderBudgets() {
   if (entries.length === 0) {
     list.innerHTML = `<div class="empty"><div class="icon">🎯</div><p>${tr('no_budgets')}</p></div>`;
   } else {
-    list.innerHTML = entries.map(([cat, limit]) => {
+    list.innerHTML = entries.map(([cat]) => {
+      const { carry, limit } = effectiveBudget(cat);
       const s = spent[cat] || 0;
-      const pct = Math.min((s / limit) * 100, 100);
+      const pct = limit > 0 ? Math.min((s / limit) * 100, 100) : 100;
       const cls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : 'ok';
       const c = catInfo(cat);
       return `<div class="budget-item">
@@ -1526,6 +1588,7 @@ function renderBudgets() {
           </div>
         </div>
         <div class="budget-bar"><div class="budget-fill ${cls}" style="width:${pct}%"></div></div>
+        ${carryLabel(carry)}
         ${pct >= 80 ? `<div style="font-size:11px;color:${pct>=100?'var(--red)':'var(--yellow)'};margin-top:4px">${pct>=100?tr('over_budget'):tr('pct_used',{pct:Math.round(pct)})}</div>` : ''}
       </div>`;
     }).join('');

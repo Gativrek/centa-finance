@@ -191,6 +191,10 @@
 
     <!-- Budgets panel -->
     <div class="plan-panel" id="plan-budgets">
+      <div class="lock-row" style="margin:0 0 12px">
+        <span><span data-i18n="rollover_label">Roll over unused budget</span> <span class="pro-tag" id="rollover-pro-tag">PRO</span></span>
+        <button type="button" id="rollover-switch" class="switch" role="switch" aria-checked="false" onclick="toggleRollover()"><span class="knob"></span></button>
+      </div>
       <div class="card card-sm" id="budget-list"></div>
       <button class="btn btn-outline plan-add" onclick="openSheet('sheet-budget')" data-i18n="add_budget_btn">+ Add budget</button>
     </div>
