@@ -67,6 +67,8 @@ const I18N = {
     ph_cat: 'Pet Care', ph_goal: 'Trip to Europe', ph_sub: 'Netflix',
     add_category: 'Add Category', create_goal: 'Create Goal', add_subscription: 'Add Subscription', set_budget: 'Set Budget',
     settings: 'Settings', about: 'About', currency: 'Currency', language: 'Language', done: 'Done', close: 'Close',
+    export_dest: 'Export files', export_share: 'Share sheet', export_device: 'Save to device (choose folder)',
+    export_note: 'Applies to CSV, backup and PDF exports.',
     theme: 'Theme', theme_light: 'Light', theme_dark: 'Dark', theme_system: 'System', accent: 'Accent',
     currency_note: "Changes how amounts are displayed. Your existing amounts aren't converted.",
     security: 'Security', app_lock: 'App lock (PIN)', change_pin: 'Change PIN',
@@ -167,6 +169,8 @@ const I18N = {
     ph_cat: 'Cuidados com Pet', ph_goal: 'Viagem à Europa', ph_sub: 'Netflix',
     add_category: 'Adicionar Categoria', create_goal: 'Criar Meta', add_subscription: 'Adicionar Assinatura', set_budget: 'Definir Orçamento',
     settings: 'Configurações', about: 'Sobre', currency: 'Moeda', language: 'Idioma', done: 'Concluído', close: 'Fechar',
+    export_dest: 'Exportar arquivos', export_share: 'Menu de compartilhamento', export_device: 'Salvar no dispositivo (escolher pasta)',
+    export_note: 'Vale para exportações de CSV, backup e PDF.',
     theme: 'Tema', theme_light: 'Claro', theme_dark: 'Escuro', theme_system: 'Sistema', accent: 'Cor de destaque',
     currency_note: 'Altera como os valores são exibidos. Seus valores não são convertidos.',
     security: 'Segurança', app_lock: 'Bloqueio do app (PIN)', change_pin: 'Alterar PIN',
@@ -1137,7 +1141,33 @@ function nativeFileApi() {
   return { Share: P.Share, Filesystem: P.Filesystem };
 }
 
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => (bin += String.fromCharCode(b)));
+  return btoa(bin);
+}
+
+// Export destination: 'share' (Share sheet, default) or 'device' (SAF folder picker).
+function exportMode() { return localStorage.getItem('ft_exportMode') || 'share'; }
+
 async function saveFile(fileName, content, mime, isBase64) {
+  const isNative = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
+  const P = (window.Capacitor && Capacitor.Plugins) || {};
+
+  // "Save to device": Android SAF picker — user chooses folder + name, file lands there.
+  if (isNative && exportMode() === 'device' && P.FileSaver) {
+    try {
+      await P.FileSaver.saveFile({ fileName, mimeType: mime, data: isBase64 ? content : utf8ToBase64(content) });
+      return true;
+    } catch (e) {
+      const msg = (e && e.message ? e.message : '').toLowerCase();
+      if (msg.includes('cancel')) return false; // user backed out of the picker — no success toast
+      console.error('save-to-device failed', e);
+      // fall through to the Share sheet as a fallback
+    }
+  }
+
   const native = nativeFileApi();
   if (native) {
     try {
@@ -1155,6 +1185,7 @@ async function saveFile(fileName, content, mime, isBase64) {
       return false;
     }
   }
+
   const data = isBase64 ? Uint8Array.from(atob(content), c => c.charCodeAt(0)) : content;
   const blob = new Blob([data], { type: mime });
   const url  = URL.createObjectURL(blob);
@@ -2760,6 +2791,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const langSel = document.getElementById('setting-language');
   langSel.value = appLang;
   langSel.addEventListener('change', () => setLang(langSel.value));
+
+  // Export destination selector (in Settings sheet)
+  const expSel = document.getElementById('setting-export');
+  expSel.value = exportMode();
+  expSel.addEventListener('change', () => localStorage.setItem('ft_exportMode', expSel.value));
 
   // Nuke any stale service workers AND their caches (not needed in native APK)
   if ('serviceWorker' in navigator) {

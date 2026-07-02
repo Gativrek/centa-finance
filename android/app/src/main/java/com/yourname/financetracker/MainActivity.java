@@ -27,6 +27,9 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Register custom plugins before the bridge initializes them.
+        registerPlugin(FileSaver.class);
+
         // ⚠️  MUST come before super.onCreate() so the window flag is set
         //     before Capacitor configures the WebView.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
