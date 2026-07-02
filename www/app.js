@@ -84,6 +84,8 @@ const I18N = {
     pro_pitch: 'Centa is free, with no ads or tracking. Pro is a way to support development — with a few extras as a thank-you.',
     pro_unlocked: 'Pro unlocked — thank you! 💚', pro_cta: 'Support & unlock', pro_restore: 'Restore purchase',
     pro_cta_soon: 'Purchases arrive with the Play Store release 🙂', pro_soon_chip: 'Soon',
+    toast_pro_thanks: 'Thank you for supporting Centa! 💚', toast_pro_fail: "Purchase didn't go through",
+    toast_pro_restored: 'Purchase restored ✓', toast_pro_none: 'No purchase found on this account',
     pro_free_note: 'Everything you already use stays free, forever.',
     pro_f_themes_t: 'Premium accent colors', pro_f_themes_s: 'Ocean, Sunset, Grape & Sky',
     pro_f_drive_t: 'Auto-backup to Google Drive', pro_f_drive_s: 'Your own Drive — Centa still has no servers',
@@ -197,6 +199,8 @@ const I18N = {
     pro_pitch: 'O Centa é gratuito, sem anúncios e sem rastreamento. O Pro é uma forma de apoiar o desenvolvimento — com alguns extras de agradecimento.',
     pro_unlocked: 'Pro desbloqueado — obrigado! 💚', pro_cta: 'Apoiar e desbloquear', pro_restore: 'Restaurar compra',
     pro_cta_soon: 'As compras chegam com o lançamento na Play Store 🙂', pro_soon_chip: 'Em breve',
+    toast_pro_thanks: 'Obrigado por apoiar o Centa! 💚', toast_pro_fail: 'A compra não foi concluída',
+    toast_pro_restored: 'Compra restaurada ✓', toast_pro_none: 'Nenhuma compra encontrada nesta conta',
     pro_free_note: 'Tudo o que você já usa continua gratuito, para sempre.',
     pro_f_themes_t: 'Cores premium', pro_f_themes_s: 'Oceano, Pôr do sol, Uva e Céu',
     pro_f_drive_t: 'Backup automático no Google Drive', pro_f_drive_s: 'No seu próprio Drive — o Centa continua sem servidores',
@@ -475,7 +479,11 @@ function setAccent(a) {
 // the single drawer entry are the only touchpoints (see docs/CENTA_PRO_SPEC.md).
 // Entitlement source of truth will be Play Billing (M4); ft_pro is the offline cache.
 const PRO_ACCENTS = ['ocean', 'sunset', 'grape', 'sky'];
-const DEV_UNLOCK = true; // strip (set false) for store builds — enables 7-tap toggle on the About version line
+// ⚠️ MUST be false for the Play Store build (Gabriel's decision) — the 7-tap
+// About-version unlock is a free-Pro backdoor. Kept true only during dev, since
+// real purchases can't be tested off Play. Gabriel gets Pro free via a Play
+// Console license-tester account once the app is on the internal track.
+const DEV_UNLOCK = true; // 7-tap toggle on the About version line
 
 function isPro() { return localStorage.getItem('ft_pro') === '1'; }
 
@@ -503,9 +511,58 @@ function proPdfTap() {
   exportPDF();
 }
 
-// Placeholder CTAs until Play Billing lands (M4)
-function buyPro()     { showToast(tr('pro_cta_soon')); }
-function restorePro() { showToast(tr('pro_cta_soon')); }
+// ── Play Billing (direct, no third party) ────────────────
+// isPro() still reads the ft_pro cache (offline-safe, never revoked offline).
+// Billing.queryOwned() syncs the cache from Play; buy/restore go through it.
+function billingPlugin() { return (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Billing) || null; }
+let _proPrice = '';
+
+async function initBilling() {
+  const B = billingPlugin();
+  if (!B) return; // web / non-Play build: CTAs fall back to the "soon" message
+  try {
+    const info = await B.initialize();
+    if (info && info.available && info.price) { _proPrice = info.price; updateProPrice(); }
+  } catch (e) { console.error('billing init', e); }
+  try {
+    const owned = await B.queryOwned();
+    if (owned && owned.owned && !isPro()) { localStorage.setItem('ft_pro', '1'); syncProUI(); }
+  } catch (e) { console.error('billing queryOwned', e); }
+}
+
+function updateProPrice() {
+  const btn = document.querySelector('#pro-cta-wrap .btn');
+  if (btn && _proPrice) btn.textContent = tr('pro_cta') + ' · ' + _proPrice;
+}
+
+async function buyPro() {
+  const B = billingPlugin();
+  if (!B) { showToast(tr('pro_cta_soon')); return; } // not a Play build
+  try {
+    const r = await B.purchase();
+    if (r && r.owned) {
+      localStorage.setItem('ft_pro', '1');
+      syncProUI();
+      closeSheet('sheet-pro');
+      showToast(tr('toast_pro_thanks'));
+    }
+  } catch (e) {
+    const msg = (e && e.message ? e.message : '').toLowerCase();
+    if (msg.includes('cancel')) return; // user backed out — no toast
+    console.error('purchase failed', e);
+    showToast(tr('toast_pro_fail'));
+  }
+}
+
+async function restorePro() {
+  const B = billingPlugin();
+  if (!B) { showToast(tr('pro_cta_soon')); return; }
+  try {
+    const r = await B.queryOwned();
+    if (r && r.owned) { localStorage.setItem('ft_pro', '1'); syncProUI(); showToast(tr('toast_pro_restored')); }
+    else showToast(tr('toast_pro_none'));
+  } catch (e) { console.error('restore failed', e); showToast(tr('toast_pro_fail')); }
+}
 
 function syncProUI() {
   const pro = isPro();
@@ -3109,4 +3166,5 @@ document.addEventListener('DOMContentLoaded', () => {
   checkOnboarding();
   syncEyeIcon();
   showPage('dashboard');
+  initBilling(); // sync entitlement from Play + fetch price (native builds only)
 });
