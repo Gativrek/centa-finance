@@ -6,6 +6,7 @@ let state = {
   recurring:        [],   // subscription definitions
   recurringLog:     {},   // { 'rec_id': ['2026-05', ...] } — months already auto-added
   customCategories: { expense: [], income: [] },
+  paymentMethods:   [],   // Pro: { id, name, kind:'card'|'pix'|'cash'|'other', brand?, color? }
   currentMonth: new Date().toISOString().slice(0, 7), // YYYY-MM
 };
 
@@ -87,6 +88,14 @@ const I18N = {
     pro_f_csv_t: 'CSV import', pro_f_csv_s: 'Bring history from your bank or spreadsheet',
     pro_f_roll_t: 'Budget rollover', pro_f_roll_s: 'Unspent budget carries into next month',
     pro_f_review_t: 'Year in review', pro_f_review_s: 'Your money story, wrapped up yearly',
+    pro_f_cards_t: 'Cards & payment methods', pro_f_cards_s: 'Tag each spend: card, PIX, cash',
+    pt_methods: 'Cards', add_method_btn: '+ Add card / method', new_method: 'New card / method', edit_method: 'Edit card / method',
+    method_kind: 'Type', method_brand: 'Brand (optional)', method_color: 'Color', save_method: 'Save',
+    ph_method: 'Nubank', ph_brand: 'Visa', method_paid_with: 'Paid with', method_none: 'None',
+    no_methods: 'No cards or methods yet — add one below.',
+    methods_pro_blurb: 'Organize spending by card, PIX or cash. Metadata only — never card numbers.',
+    confirm_del_method: 'Delete this card/method? Your transactions stay, just untagged.',
+    toast_method_added: 'Method added!', toast_method_saved: 'Method updated ✓',
     toast_pro_dev_on: 'Pro unlocked (dev) 🔓', toast_pro_dev_off: 'Pro locked (dev)',
     rollover_label: 'Roll over unused budget', carried: 'carried',
     toast_rollover_on: 'Budget rollover on 🔁', toast_rollover_off: 'Budget rollover off',
@@ -189,6 +198,14 @@ const I18N = {
     pro_f_csv_t: 'Importar CSV', pro_f_csv_s: 'Traga o histórico do seu banco ou planilha',
     pro_f_roll_t: 'Orçamento acumulativo', pro_f_roll_s: 'O que sobrar do orçamento passa para o próximo mês',
     pro_f_review_t: 'Retrospectiva do ano', pro_f_review_s: 'A história do seu dinheiro, todo ano',
+    pro_f_cards_t: 'Cartões e formas de pagamento', pro_f_cards_s: 'Marque cada gasto: cartão, PIX, dinheiro',
+    pt_methods: 'Cartões', add_method_btn: '+ Adicionar cartão / método', new_method: 'Novo cartão / método', edit_method: 'Editar cartão / método',
+    method_kind: 'Tipo', method_brand: 'Bandeira (opcional)', method_color: 'Cor', save_method: 'Salvar',
+    ph_method: 'Nubank', ph_brand: 'Visa', method_paid_with: 'Pago com', method_none: 'Nenhum',
+    no_methods: 'Nenhum cartão ou método ainda — adicione um abaixo.',
+    methods_pro_blurb: 'Organize os gastos por cartão, PIX ou dinheiro. Só metadados — nunca números de cartão.',
+    confirm_del_method: 'Excluir este cartão/método? Suas transações permanecem, apenas sem marcação.',
+    toast_method_added: 'Método adicionado!', toast_method_saved: 'Método atualizado ✓',
     toast_pro_dev_on: 'Pro desbloqueado (dev) 🔓', toast_pro_dev_off: 'Pro bloqueado (dev)',
     rollover_label: 'Acumular orçamento não usado', carried: 'acumulado',
     toast_rollover_on: 'Acúmulo de orçamento ativado 🔁', toast_rollover_off: 'Acúmulo de orçamento desativado',
@@ -283,6 +300,8 @@ function setLang(code) {
   buildCategorySelect(addType);  // Add-page category dropdown
   rebuildRecCategory();          // Subscription category dropdown
   renderBudgets();               // Plan lists + budget-category dropdown
+  renderPaymentMethods();        // Cards list + kind labels
+  rebuildMethodSelects();
   renderDashboard();
   renderPage(currentPage);
 }
@@ -306,6 +325,26 @@ function catInfo(id) {
   return { label: id, emoji: '💸' };
 }
 
+// ── Payment methods (Centa Pro) ──────────────────────────
+// Non-sensitive metadata only (name, brand, colour, kind) — no card numbers,
+// no balances. A transaction's optional `method` field references one by id.
+const METHOD_KINDS = [
+  { id: 'card',  emoji: '💳', en: 'Card',  pt: 'Cartão' },
+  { id: 'pix',   emoji: '⚡', en: 'PIX',   pt: 'PIX' },
+  { id: 'cash',  emoji: '💵', en: 'Cash',  pt: 'Dinheiro' },
+  { id: 'other', emoji: '🏷️', en: 'Other', pt: 'Outro' },
+];
+const METHOD_COLORS = ['#6366f1', '#ef4444', '#f59e0b', '#10b981', '#a855f7', '#06b6d4', '#ec4899', '#64748b'];
+function methodKindMeta(kind) { return METHOD_KINDS.find(k => k.id === kind) || METHOD_KINDS[3]; }
+function methodKindLabel(kind) { const k = methodKindMeta(kind); return appLang === 'pt' ? k.pt : k.en; }
+
+function methodInfo(id) {
+  if (!id) return null;
+  const m = (state.paymentMethods || []).find(x => x.id === id);
+  if (!m) return null; // deleted method → treated as "none"
+  return { name: m.name, kind: m.kind, brand: m.brand || '', color: m.color || '#64748b', emoji: methodKindMeta(m.kind).emoji };
+}
+
 // ── Persistence ──────────────────────────────────────────
 function save() {
   localStorage.setItem('ft_transactions',     JSON.stringify(state.transactions));
@@ -314,6 +353,7 @@ function save() {
   localStorage.setItem('ft_recurring',        JSON.stringify(state.recurring));
   localStorage.setItem('ft_recurringLog',     JSON.stringify(state.recurringLog));
   localStorage.setItem('ft_customCategories', JSON.stringify(state.customCategories));
+  localStorage.setItem('ft_paymentMethods',   JSON.stringify(state.paymentMethods));
   maybeScheduleDrive();
 }
 
@@ -324,6 +364,7 @@ function load() {
   state.recurring         = JSON.parse(localStorage.getItem('ft_recurring')        || '[]');
   state.recurringLog      = JSON.parse(localStorage.getItem('ft_recurringLog')     || '{}');
   state.customCategories  = JSON.parse(localStorage.getItem('ft_customCategories') || '{"expense":[],"income":[]}');
+  state.paymentMethods    = JSON.parse(localStorage.getItem('ft_paymentMethods')   || '[]');
 }
 
 // ── Currency ─────────────────────────────────────────────
@@ -421,6 +462,8 @@ function syncProUI() {
     applyTheme();
   }
   syncRolloverUI();
+  renderPaymentMethods();
+  rebuildMethodSelects();
 }
 
 let _devTapCount = 0, _devTapAt = 0;
@@ -907,6 +950,7 @@ function cycleDashGoal() {
 
 function txHtml(t, allowDelete = false) {
   const c = catInfo(t.category);
+  const mi = methodInfo(t.method);
   const bg   = t.type === 'income'  ? 'rgba(34,197,94,.15)'
              : t.type === 'savings' ? 'rgba(6,182,212,.15)'
              :                        'rgba(239,68,68,.15)';
@@ -921,6 +965,7 @@ function txHtml(t, allowDelete = false) {
       <div class="tx-cat">${c.label}</div>
       <div class="tx-date">${new Date(t.date + 'T12:00:00').toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}</div>
       ${t.notes ? `<div class="tx-note">${t.notes}</div>` : ''}
+      ${mi ? `<div class="tx-method"><span class="dot" style="background:${mi.color}"></span>${mi.emoji} ${escapeHtml(mi.name)}</div>` : ''}
     </div>
     <div class="tx-right">
       <span class="tx-amount ${t.type}">${sign}${fmt(t.amount)}</span>
@@ -994,6 +1039,7 @@ function submitAdd(e) {
     category: document.getElementById('add-category').value,
     date:     document.getElementById('add-date').value,
     notes:    document.getElementById('add-notes').value.trim(),
+    method:   isPro() ? (document.getElementById('add-method').value || null) : null,
   };
   state.transactions.push(tx);
   save();
@@ -1556,6 +1602,7 @@ function setPlanTab(tab) {
   planTab = tab;
   document.querySelectorAll('.plan-tab').forEach(b => b.classList.toggle('active', b.dataset.plan === tab));
   document.querySelectorAll('.plan-panel').forEach(p => p.classList.toggle('active', p.id === 'plan-' + tab));
+  if (tab === 'methods') renderPaymentMethods();
 }
 
 function openSheet(id)  { document.getElementById(id).classList.add('open'); }
@@ -1878,7 +1925,7 @@ function showToast(msg, undoFn) {
 // The v3 backup object — shared by file export and Drive backup.
 function backupData() {
   return {
-    version: 3,
+    version: 4,
     exportedAt:       new Date().toISOString(),
     transactions:     state.transactions,
     budgets:          state.budgets,
@@ -1886,6 +1933,7 @@ function backupData() {
     recurring:        state.recurring,
     recurringLog:     state.recurringLog,
     customCategories: state.customCategories,
+    paymentMethods:   state.paymentMethods,
   };
 }
 
@@ -1898,6 +1946,7 @@ function applyBackupObject(data) {
   state.recurring        = data.recurring        || [];
   state.recurringLog     = data.recurringLog     || {};
   state.customCategories = data.customCategories || { expense: [], income: [] };
+  state.paymentMethods   = data.paymentMethods   || [];  // v4; absent in v3 backups
   save();
   return true;
 }
@@ -2465,6 +2514,108 @@ async function shareReview() {
   }
 }
 
+// ── Payment methods: management + selectors (Centa Pro) ──
+let editingMethodId = null;
+let methodColor = METHOD_COLORS[0];
+
+function proCardsTap() {
+  if (!isPro()) return;
+  closeSheet('sheet-pro');
+  showPage('budgets');
+  setPlanTab('methods');
+}
+
+function renderPaymentMethods() {
+  const wrap = document.getElementById('method-list');
+  const addBtn = document.getElementById('method-add-btn');
+  if (!wrap) return;
+  if (!isPro()) {
+    if (addBtn) addBtn.style.display = 'none';
+    wrap.innerHTML = `<div class="card card-sm" style="text-align:center;padding:20px">
+      <div style="font-size:34px;margin-bottom:8px">💳</div>
+      <div style="font-weight:700;margin-bottom:4px">${tr('pro_f_cards_t')}</div>
+      <div style="font-size:13px;color:var(--muted);margin:0 auto 14px;line-height:1.5;max-width:260px">${tr('methods_pro_blurb')}</div>
+      <button class="btn" onclick="openProPanel('cards')">${tr('pro_get')}</button>
+    </div>`;
+    return;
+  }
+  if (addBtn) addBtn.style.display = '';
+  const list = state.paymentMethods || [];
+  if (!list.length) {
+    wrap.innerHTML = `<div class="card card-sm" style="color:var(--muted);font-size:13px;text-align:center;padding:16px">${tr('no_methods')}</div>`;
+    return;
+  }
+  wrap.innerHTML = list.map(m => {
+    const sub = [methodKindLabel(m.kind), m.brand].filter(Boolean).join(' · ');
+    return `<div class="method-item">
+      <div class="method-swatch" style="background:${m.color || '#64748b'}">${methodKindMeta(m.kind).emoji}</div>
+      <div class="method-main"><div class="method-name">${escapeHtml(m.name)}</div><div class="method-sub">${escapeHtml(sub)}</div></div>
+      <button class="tx-edit" onclick="openMethodSheet('${m.id}')" aria-label="Edit">✏</button>
+      <button class="cat-item-del" onclick="deleteMethod('${m.id}')" aria-label="Delete">×</button>
+    </div>`;
+  }).join('');
+}
+
+function openMethodSheet(id) {
+  if (!requirePro('cards')) return;
+  editingMethodId = id || null;
+  document.getElementById('method-kind').innerHTML =
+    METHOD_KINDS.map(k => `<option value="${k.id}">${k.emoji} ${appLang === 'pt' ? k.pt : k.en}</option>`).join('');
+  document.getElementById('method-color-row').innerHTML =
+    METHOD_COLORS.map(c => `<button type="button" class="accent-dot method-color-dot" data-c="${c}" style="background:${c};color:${c}" onclick="pickMethodColor('${c}')"></button>`).join('');
+  const m = id ? (state.paymentMethods || []).find(x => x.id === id) : null;
+  document.getElementById('method-name').value  = m ? m.name : '';
+  document.getElementById('method-brand').value = m ? (m.brand || '') : '';
+  document.getElementById('method-kind').value  = m ? m.kind : 'card';
+  methodColor = m ? (m.color || METHOD_COLORS[0]) : METHOD_COLORS[0];
+  syncMethodColorDots();
+  document.getElementById('method-sheet-title').textContent = tr(id ? 'edit_method' : 'new_method');
+  openSheet('sheet-method');
+}
+function pickMethodColor(c) { methodColor = c; syncMethodColorDots(); }
+function syncMethodColorDots() {
+  document.querySelectorAll('#method-color-row .method-color-dot').forEach(d => d.classList.toggle('active', d.dataset.c === methodColor));
+}
+
+function submitMethod(e) {
+  e.preventDefault();
+  const name = document.getElementById('method-name').value.trim();
+  if (!name) return false;
+  const kind  = document.getElementById('method-kind').value;
+  const brand = document.getElementById('method-brand').value.trim();
+  if (editingMethodId) {
+    const m = state.paymentMethods.find(x => x.id === editingMethodId);
+    if (m) { m.name = name; m.kind = kind; m.brand = brand; m.color = methodColor; }
+  } else {
+    state.paymentMethods.push({ id: 'pm_' + uid(), name, kind, brand, color: methodColor });
+  }
+  save();
+  closeSheet('sheet-method');
+  renderPaymentMethods();
+  rebuildMethodSelects();
+  showToast(tr(editingMethodId ? 'toast_method_saved' : 'toast_method_added'));
+  return false;
+}
+
+function deleteMethod(id) {
+  if (!confirm(tr('confirm_del_method'))) return;
+  state.paymentMethods = (state.paymentMethods || []).filter(m => m.id !== id);
+  // Orphaned tx.method references are null-safe (methodInfo returns null → no chip).
+  save();
+  renderPaymentMethods();
+  rebuildMethodSelects();
+}
+
+// Add/Edit "paid with" selectors — Pro only, and only when methods exist.
+function rebuildMethodSelects() {
+  const opts = `<option value="">${tr('method_none')}</option>` +
+    (state.paymentMethods || []).map(m => `<option value="${m.id}">${methodKindMeta(m.kind).emoji} ${escapeHtml(m.name)}</option>`).join('');
+  ['add-method', 'edit-method'].forEach(id => { const s = document.getElementById(id); if (s) s.innerHTML = opts; });
+  const showAdd = isPro() && (state.paymentMethods || []).length > 0;
+  const ag = document.getElementById('add-method-group');
+  if (ag) ag.style.display = showAdd ? '' : 'none';
+}
+
 // ── Recurring Subscriptions ───────────────────────────────
 let recurringRawCents = 0;
 
@@ -2653,6 +2804,10 @@ function openEditModal(id) {
   document.getElementById('edit-amount').value = fmt(tx.amount);
   document.getElementById('edit-date').value   = tx.date;
   document.getElementById('edit-notes').value  = tx.notes || '';
+  rebuildMethodSelects();
+  const eg = document.getElementById('edit-method-group');
+  eg.style.display = (isPro() && (state.paymentMethods || []).length) ? '' : 'none';
+  document.getElementById('edit-method').value = tx.method || '';
   document.getElementById('edit-overlay').classList.add('open');
 }
 
@@ -2684,6 +2839,7 @@ function submitEditTx() {
   tx.category = document.getElementById('edit-category').value;
   tx.date     = document.getElementById('edit-date').value;
   tx.notes    = document.getElementById('edit-notes').value.trim();
+  if (isPro()) tx.method = document.getElementById('edit-method').value || null;
   save();
   closeEditModal();
   renderPage(currentPage);

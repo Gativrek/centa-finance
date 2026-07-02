@@ -103,6 +103,11 @@
         <input id="add-date" type="date" required />
       </div>
 
+      <div class="form-group" id="add-method-group" style="display:none">
+        <label data-i18n="method_paid_with">Paid with</label>
+        <select id="add-method"></select>
+      </div>
+
       <div class="form-group">
         <label data-i18n="notes_optional">Notes (optional)</label>
         <textarea id="add-notes" placeholder="Add a note…" data-i18n-ph="ph_note"></textarea>
@@ -165,6 +170,7 @@
       <button class="plan-tab" data-plan="goals" onclick="setPlanTab('goals')" data-i18n="pt_goals">Goals</button>
       <button class="plan-tab" data-plan="subs" onclick="setPlanTab('subs')" data-i18n="pt_subs">Subs</button>
       <button class="plan-tab" data-plan="budgets" onclick="setPlanTab('budgets')" data-i18n="pt_budgets">Budgets</button>
+      <button class="plan-tab" data-plan="methods" onclick="setPlanTab('methods')" data-i18n="pt_methods">Cards</button>
     </div>
 
     <!-- Categories panel -->
@@ -187,6 +193,12 @@
     <div class="plan-panel" id="plan-subs">
       <div class="card card-sm" id="recurring-list"></div>
       <button class="btn btn-outline plan-add" onclick="openSheet('sheet-rec')" data-i18n="add_sub_btn">+ Add subscription</button>
+    </div>
+
+    <!-- Payment methods panel -->
+    <div class="plan-panel" id="plan-methods">
+      <div id="method-list"></div>
+      <button class="btn btn-outline plan-add" id="method-add-btn" onclick="openMethodSheet()" data-i18n="add_method_btn">+ Add card / method</button>
     </div>
 
     <!-- Budgets panel -->
@@ -256,6 +268,10 @@
       <div class="form-group">
         <label data-i18n="date">Date</label>
         <input id="edit-date" type="date" />
+      </div>
+      <div class="form-group" id="edit-method-group" style="display:none">
+        <label data-i18n="method_paid_with">Paid with</label>
+        <select id="edit-method"></select>
       </div>
       <div class="form-group">
         <label data-i18n="notes_optional">Notes (optional)</label>
@@ -491,6 +507,10 @@
         <span class="pro-emoji">📄</span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_pdf_t">PDF monthly report</div><div class="pro-desc" data-i18n="pro_f_pdf_s">A polished statement you can share</div></div>
       </div>
+      <div class="pro-feature" data-pro="cards" onclick="proCardsTap()">
+        <span class="pro-emoji">💳</span>
+        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_cards_t">Cards &amp; payment methods</div><div class="pro-desc" data-i18n="pro_f_cards_s">Tag each spend: card, PIX, cash</div></div>
+      </div>
       <div class="pro-feature" data-pro="rollover">
         <span class="pro-emoji">🔁</span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_roll_t">Budget rollover</div><div class="pro-desc" data-i18n="pro_f_roll_s">Unspent budget carries into next month</div></div>
@@ -562,6 +582,34 @@
       </div>
       <button class="btn" id="csv-import-btn" onclick="runCsvImport()" data-i18n="csv_do_import">Import</button>
       <button class="btn btn-outline" onclick="closeSheet('sheet-csv')" data-i18n="cancel">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ── PAYMENT METHOD SHEET ── -->
+  <div id="sheet-method" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-method')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2 id="method-sheet-title" data-i18n="new_method">New card / method</h2>
+      <form id="method-form" onsubmit="return submitMethod(event)">
+        <div class="form-group">
+          <label data-i18n="method_kind">Type</label>
+          <select id="method-kind"></select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="name">Name</label>
+          <input id="method-name" type="text" data-i18n-ph="ph_method" placeholder="Nubank" maxlength="24" required />
+        </div>
+        <div class="form-group" id="method-brand-group">
+          <label data-i18n="method_brand">Brand (optional)</label>
+          <input id="method-brand" type="text" data-i18n-ph="ph_brand" placeholder="Visa" maxlength="16" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="method_color">Color</label>
+          <div class="accent-row" id="method-color-row"></div>
+        </div>
+        <button type="submit" class="btn" data-i18n="save_method">Save</button>
+      </form>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-method')" data-i18n="cancel">Cancel</button>
     </div>
   </div>
 
