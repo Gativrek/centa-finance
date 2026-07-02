@@ -2631,6 +2631,13 @@ function proCardsTap() {
   setPlanTab('methods');
 }
 
+function proRolloverTap() {
+  if (!isPro()) return;
+  closeSheet('sheet-pro');
+  showPage('budgets');
+  setPlanTab('budgets');
+}
+
 function renderPaymentMethods() {
   const wrap = document.getElementById('method-list');
   const addBtn = document.getElementById('method-add-btn');
