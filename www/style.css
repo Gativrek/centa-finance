@@ -277,7 +277,7 @@ textarea { resize: none; height: 70px; }
 .pro-tag { font-size: 9px; font-weight: 700; letter-spacing: .5px; color: #fff; background: var(--accent); padding: 1px 6px; border-radius: 99px; vertical-align: middle; margin-left: 4px; }
 .pro-tag.hide { display: none; }
 .b-carry { font-size: 11px; color: var(--carry); margin-top: 2px; }
-.rollover-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border-radius: var(--radius); padding: 10px 14px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.rollover-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border-radius: var(--radius); padding: 10px 14px; margin: 0 16px 12px; font-size: 13px; color: var(--muted); }
 .switch-sm { width: 40px; height: 22px; border-radius: 11px; }
 .switch-sm .knob { width: 16px; height: 16px; top: 3px; left: 3px; }
 .switch-sm[aria-checked="true"] .knob { left: 21px; }
