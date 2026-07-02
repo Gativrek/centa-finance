@@ -346,7 +346,8 @@ html.locked #lock-overlay { display: flex; }
 .drawer-section { padding: 16px 20px 6px; font-size: 11px; color: var(--muted); }
 .drawer-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 20px; background: none; border: none; color: var(--text); font-size: 15px; text-align: left; cursor: pointer; }
 .drawer-item:active { background: var(--surface2); }
-.drawer-item span { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+.drawer-item > span:first-child { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+.drawer-item > span:last-child { flex: 1; min-width: 0; }
 
 /* ── Plan sub-tabs ── */
 .plan-tabs { display: flex; gap: 6px; padding: 0 16px 12px; }
