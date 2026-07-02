@@ -98,7 +98,7 @@ const I18N = {
     no_methods: 'No cards or methods yet — add one below.',
     methods_pro_blurb: 'Organize spending by card, PIX or cash. Metadata only — never card numbers.',
     confirm_del_method: 'Delete this card/method? Your transactions stay, just untagged.',
-    toast_method_added: 'Method added!', toast_method_saved: 'Method updated ✓',
+    toast_method_added: 'Method added!', toast_method_saved: 'Method updated ✓', toast_enter_name: 'Enter a name',
     toast_pro_dev_on: 'Pro unlocked (dev) 🔓', toast_pro_dev_off: 'Pro locked (dev)',
     rollover_label: 'Roll over unused budget', carried: 'carried',
     toast_rollover_on: 'Budget rollover on 🔁', toast_rollover_off: 'Budget rollover off',
@@ -211,7 +211,7 @@ const I18N = {
     no_methods: 'Nenhum cartão ou método ainda — adicione um abaixo.',
     methods_pro_blurb: 'Organize os gastos por cartão, PIX ou dinheiro. Só metadados — nunca números de cartão.',
     confirm_del_method: 'Excluir este cartão/método? Suas transações permanecem, apenas sem marcação.',
-    toast_method_added: 'Método adicionado!', toast_method_saved: 'Método atualizado ✓',
+    toast_method_added: 'Método adicionado!', toast_method_saved: 'Método atualizado ✓', toast_enter_name: 'Digite um nome',
     toast_pro_dev_on: 'Pro desbloqueado (dev) 🔓', toast_pro_dev_off: 'Pro bloqueado (dev)',
     rollover_label: 'Acumular orçamento não usado', carried: 'acumulado',
     toast_rollover_on: 'Acúmulo de orçamento ativado 🔁', toast_rollover_off: 'Acúmulo de orçamento desativado',
@@ -344,11 +344,15 @@ const METHOD_COLORS = ['#6366f1', '#ef4444', '#f59e0b', '#10b981', '#a855f7', '#
 function methodKindMeta(kind) { return METHOD_KINDS.find(k => k.id === kind) || METHOD_KINDS[3]; }
 function methodKindLabel(kind) { const k = methodKindMeta(kind); return appLang === 'pt' ? k.pt : k.en; }
 
+// Name is optional for PIX/Cash — fall back to the kind label there.
+function methodDisplayName(m) { return (m.name && m.name.trim()) ? m.name : methodKindLabel(m.kind); }
+function methodNeedsName(kind) { return kind === 'card' || kind === 'other'; }
+
 function methodInfo(id) {
   if (!id) return null;
   const m = (state.paymentMethods || []).find(x => x.id === id);
   if (!m) return null; // deleted method → treated as "none"
-  return { name: m.name, kind: m.kind, brand: m.brand || '', color: m.color || '#64748b', emoji: methodKindMeta(m.kind).emoji };
+  return { name: methodDisplayName(m), kind: m.kind, brand: m.brand || '', color: m.color || '#64748b', emoji: methodKindMeta(m.kind).emoji };
 }
 
 // ── Persistence ──────────────────────────────────────────
@@ -2662,7 +2666,7 @@ function renderPaymentMethods() {
     const sub = [methodKindLabel(m.kind), m.brand].filter(Boolean).join(' · ');
     return `<div class="method-item">
       <div class="method-swatch" style="background:${m.color || '#64748b'}">${methodKindMeta(m.kind).emoji}</div>
-      <div class="method-main"><div class="method-name">${escapeHtml(m.name)}</div><div class="method-sub">${escapeHtml(sub)}</div></div>
+      <div class="method-main"><div class="method-name">${escapeHtml(methodDisplayName(m))}</div><div class="method-sub">${escapeHtml(sub)}</div></div>
       <button class="tx-edit" onclick="openMethodSheet('${m.id}')" aria-label="Edit">✏</button>
       <button class="cat-item-del" onclick="deleteMethod('${m.id}')" aria-label="Delete">×</button>
     </div>`;
@@ -2677,13 +2681,24 @@ function openMethodSheet(id) {
   document.getElementById('method-color-row').innerHTML =
     METHOD_COLORS.map(c => `<button type="button" class="accent-dot method-color-dot" data-c="${c}" style="background:${c};color:${c}" onclick="pickMethodColor('${c}')"></button>`).join('');
   const m = id ? (state.paymentMethods || []).find(x => x.id === id) : null;
-  document.getElementById('method-name').value  = m ? m.name : '';
+  document.getElementById('method-name').value  = m ? (m.name || '') : '';
   document.getElementById('method-brand').value = m ? (m.brand || '') : '';
-  document.getElementById('method-kind').value  = m ? m.kind : 'card';
+  const kindSel = document.getElementById('method-kind');
+  kindSel.value  = m ? m.kind : 'card';
+  kindSel.onchange = onMethodKindChange;
+  onMethodKindChange();
   methodColor = m ? (m.color || METHOD_COLORS[0]) : METHOD_COLORS[0];
   syncMethodColorDots();
   document.getElementById('method-sheet-title').textContent = tr(id ? 'edit_method' : 'new_method');
   openSheet('sheet-method');
+}
+
+// PIX/Cash don't need a name; make it optional (and hint the fallback).
+function onMethodKindChange() {
+  const kind = document.getElementById('method-kind').value;
+  const nameInput = document.getElementById('method-name');
+  nameInput.required = methodNeedsName(kind);
+  nameInput.placeholder = methodNeedsName(kind) ? tr('ph_method') : methodKindLabel(kind);
 }
 function pickMethodColor(c) { methodColor = c; syncMethodColorDots(); }
 function syncMethodColorDots() {
@@ -2693,8 +2708,8 @@ function syncMethodColorDots() {
 function submitMethod(e) {
   e.preventDefault();
   const name = document.getElementById('method-name').value.trim();
-  if (!name) return false;
   const kind  = document.getElementById('method-kind').value;
+  if (methodNeedsName(kind) && !name) { showToast(tr('toast_enter_name')); return false; }
   const brand = document.getElementById('method-brand').value.trim();
   if (editingMethodId) {
     const m = state.paymentMethods.find(x => x.id === editingMethodId);
@@ -2722,7 +2737,7 @@ function deleteMethod(id) {
 // Add/Edit "paid with" selectors — Pro only, and only when methods exist.
 function rebuildMethodSelects() {
   const opts = `<option value="">${tr('method_none')}</option>` +
-    (state.paymentMethods || []).map(m => `<option value="${m.id}">${methodKindMeta(m.kind).emoji} ${escapeHtml(m.name)}</option>`).join('');
+    (state.paymentMethods || []).map(m => `<option value="${m.id}">${methodKindMeta(m.kind).emoji} ${escapeHtml(methodDisplayName(m))}</option>`).join('');
   ['add-method', 'edit-method'].forEach(id => { const s = document.getElementById(id); if (s) s.innerHTML = opts; });
   const showAdd = isPro() && (state.paymentMethods || []).length > 0;
   const ag = document.getElementById('add-method-group');
