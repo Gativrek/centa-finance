@@ -100,6 +100,10 @@ const I18N = {
     no_methods: 'No cards or methods yet — add one below.',
     methods_pro_blurb: 'Organize spending by card, PIX or cash. Metadata only — never card numbers.',
     confirm_del_method: 'Delete this card/method? Your transactions stay, just untagged.',
+    profiles: 'Profiles', personal_profile: 'Personal', new_profile: 'New profile', profile_name: 'Profile name',
+    add_profile: '+ Add profile', switch_profile: 'Switch',
+    confirm_del_profile: 'Delete profile "{name}" and all its data? This cannot be undone.',
+    toast_profile_added: 'Profile added!',
     toast_method_added: 'Method added!', toast_method_saved: 'Method updated ✓', toast_enter_name: 'Enter a name',
     toast_pro_dev_on: 'Pro unlocked (dev) 🔓', toast_pro_dev_off: 'Pro locked (dev)',
     rollover_label: 'Roll over unused budget', carried: 'carried',
@@ -215,6 +219,10 @@ const I18N = {
     no_methods: 'Nenhum cartão ou método ainda — adicione um abaixo.',
     methods_pro_blurb: 'Organize os gastos por cartão, PIX ou dinheiro. Só metadados — nunca números de cartão.',
     confirm_del_method: 'Excluir este cartão/método? Suas transações permanecem, apenas sem marcação.',
+    profiles: 'Perfis', personal_profile: 'Pessoal', new_profile: 'Novo perfil', profile_name: 'Nome do perfil',
+    add_profile: '+ Adicionar perfil', switch_profile: 'Trocar',
+    confirm_del_profile: 'Excluir o perfil "{name}" e todos os seus dados? Isso não pode ser desfeito.',
+    toast_profile_added: 'Perfil adicionado!',
     toast_method_added: 'Método adicionado!', toast_method_saved: 'Método atualizado ✓', toast_enter_name: 'Digite um nome',
     toast_pro_dev_on: 'Pro desbloqueado (dev) 🔓', toast_pro_dev_off: 'Pro bloqueado (dev)',
     rollover_label: 'Acumular orçamento não usado', carried: 'acumulado',
@@ -359,26 +367,152 @@ function methodInfo(id) {
   return { name: methodDisplayName(m), kind: m.kind, brand: m.brand || '', color: m.color || '#64748b', emoji: methodKindMeta(m.kind).emoji };
 }
 
+// ── Profiles ─────────────────────────────────────────────
+// Each profile owns an isolated copy of the finance data (transactions, budgets,
+// goals, subscriptions, categories, payment methods). Everything else — currency,
+// language, theme, PIN, Pro entitlement — stays global across profiles.
+//
+// Zero-migration namespacing: the DEFAULT profile keeps the original unprefixed
+// keys (`ft_transactions`, …), so an existing install's data simply becomes its
+// "Personal" profile with nothing moved. Extra profiles suffix their keys with
+// `__<profileId>` (e.g. `ft_transactions__prof_ab12`).
+const PROFILE_STORES = ['transactions', 'budgets', 'goals', 'recurring', 'recurringLog', 'customCategories', 'paymentMethods'];
+
+function getProfiles() { try { return JSON.parse(localStorage.getItem('ft_profiles') || '[]'); } catch { return []; } }
+function activeProfileId() { return localStorage.getItem('ft_activeProfile') || 'default'; }
+function activeProfile() { return getProfiles().find(p => p.id === activeProfileId()) || getProfiles()[0] || null; }
+// Storage key for a per-profile store under a given profile id (default = legacy key).
+function storeKey(store, id = activeProfileId()) { return id === 'default' ? `ft_${store}` : `ft_${store}__${id}`; }
+
+// Seed the default profile on first run; self-heal a dangling active id. Idempotent.
+function ensureProfiles() {
+  if (!localStorage.getItem('ft_profiles')) {
+    localStorage.setItem('ft_profiles', JSON.stringify([{ id: 'default', name: tr('personal_profile'), emoji: '👤', color: '#6366f1' }]));
+  }
+  const profs = getProfiles();
+  if (!profs.some(p => p.id === activeProfileId())) {
+    localStorage.setItem('ft_activeProfile', profs[0] ? profs[0].id : 'default');
+  }
+}
+
 // ── Persistence ──────────────────────────────────────────
 function save() {
-  localStorage.setItem('ft_transactions',     JSON.stringify(state.transactions));
-  localStorage.setItem('ft_budgets',          JSON.stringify(state.budgets));
-  localStorage.setItem('ft_goals',            JSON.stringify(state.goals));
-  localStorage.setItem('ft_recurring',        JSON.stringify(state.recurring));
-  localStorage.setItem('ft_recurringLog',     JSON.stringify(state.recurringLog));
-  localStorage.setItem('ft_customCategories', JSON.stringify(state.customCategories));
-  localStorage.setItem('ft_paymentMethods',   JSON.stringify(state.paymentMethods));
+  localStorage.setItem(storeKey('transactions'),     JSON.stringify(state.transactions));
+  localStorage.setItem(storeKey('budgets'),          JSON.stringify(state.budgets));
+  localStorage.setItem(storeKey('goals'),            JSON.stringify(state.goals));
+  localStorage.setItem(storeKey('recurring'),        JSON.stringify(state.recurring));
+  localStorage.setItem(storeKey('recurringLog'),     JSON.stringify(state.recurringLog));
+  localStorage.setItem(storeKey('customCategories'), JSON.stringify(state.customCategories));
+  localStorage.setItem(storeKey('paymentMethods'),   JSON.stringify(state.paymentMethods));
   maybeScheduleDrive();
 }
 
 function load() {
-  state.transactions      = JSON.parse(localStorage.getItem('ft_transactions')     || '[]');
-  state.budgets           = JSON.parse(localStorage.getItem('ft_budgets')          || '{}');
-  state.goals             = JSON.parse(localStorage.getItem('ft_goals')            || '[]');
-  state.recurring         = JSON.parse(localStorage.getItem('ft_recurring')        || '[]');
-  state.recurringLog      = JSON.parse(localStorage.getItem('ft_recurringLog')     || '{}');
-  state.customCategories  = JSON.parse(localStorage.getItem('ft_customCategories') || '{"expense":[],"income":[]}');
-  state.paymentMethods    = JSON.parse(localStorage.getItem('ft_paymentMethods')   || '[]');
+  state.transactions      = JSON.parse(localStorage.getItem(storeKey('transactions'))     || '[]');
+  state.budgets           = JSON.parse(localStorage.getItem(storeKey('budgets'))          || '{}');
+  state.goals             = JSON.parse(localStorage.getItem(storeKey('goals'))            || '[]');
+  state.recurring         = JSON.parse(localStorage.getItem(storeKey('recurring'))        || '[]');
+  state.recurringLog      = JSON.parse(localStorage.getItem(storeKey('recurringLog'))     || '{}');
+  state.customCategories  = JSON.parse(localStorage.getItem(storeKey('customCategories')) || '{"expense":[],"income":[]}');
+  state.paymentMethods    = JSON.parse(localStorage.getItem(storeKey('paymentMethods'))   || '[]');
+}
+
+// ── Profile CRUD + switching ─────────────────────────────
+function createProfile(name, emoji) {
+  const profs = getProfiles();
+  const id = 'prof_' + uid();
+  profs.push({ id, name: (name || '').trim() || tr('new_profile'), emoji: emoji || '📊', color: '#6366f1' });
+  localStorage.setItem('ft_profiles', JSON.stringify(profs));
+  switchProfile(id); // new profile has no stored keys yet → load() yields empty state
+}
+
+function renameProfile(id, name, emoji) {
+  const profs = getProfiles();
+  const p = profs.find(x => x.id === id);
+  if (!p) return;
+  if (name != null) p.name = name.trim() || p.name;
+  if (emoji != null) p.emoji = emoji || p.emoji;
+  localStorage.setItem('ft_profiles', JSON.stringify(profs));
+  renderProfilesSheet();
+  updateDrawerProfile();
+}
+
+function deleteProfile(id) {
+  let profs = getProfiles();
+  if (profs.length <= 1) return; // never orphan the user — keep at least one profile
+  if (!confirm(tr('confirm_del_profile', { name: (profs.find(p => p.id === id) || {}).name || '' }))) return;
+  PROFILE_STORES.forEach(store => localStorage.removeItem(storeKey(store, id))); // drop its data
+  profs = profs.filter(p => p.id !== id);
+  localStorage.setItem('ft_profiles', JSON.stringify(profs));
+  if (activeProfileId() === id) switchProfile(profs[0].id);
+  else { renderProfilesSheet(); updateDrawerProfile(); }
+}
+
+function switchProfile(id) {
+  if (!getProfiles().some(p => p.id === id)) return;
+  localStorage.setItem('ft_activeProfile', id);
+  load();
+  autoAddRecurring();
+  rebuildRecCategory();
+  rebuildMethodSelects();
+  renderRecurringList();
+  renderRecurringDashboard();
+  renderPage(currentPage);
+  renderDashboard();
+  renderProfilesSheet();
+  updateDrawerProfile();
+  closeSheet('sheet-profiles');
+  closeDrawer();
+}
+
+// Reflect the active profile on the drawer chip.
+function updateDrawerProfile() {
+  const p = activeProfile();
+  const emo = document.getElementById('drawer-profile-emoji');
+  const nam = document.getElementById('drawer-profile-name');
+  if (emo) emo.textContent = p ? p.emoji : '👤';
+  if (nam) nam.textContent = p ? p.name : tr('personal_profile');
+}
+
+// Render the profile picker list: tap a row to switch; rename / delete controls.
+function renderProfilesSheet() {
+  const wrap = document.getElementById('profiles-list');
+  if (!wrap) return;
+  const profs = getProfiles();
+  const active = activeProfileId();
+  const canDelete = profs.length > 1;
+  wrap.innerHTML = profs.map(p => {
+    const isActive = p.id === active;
+    return `<div class="goal-list-item" style="${isActive ? 'border-color:var(--accent)' : ''}">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn btn-outline" style="flex:1;justify-content:flex-start;text-align:left;font-size:15px;padding:10px 12px;${isActive ? 'font-weight:700' : ''}"
+          onclick="switchProfile('${p.id}')">
+          ${p.emoji} ${escapeHtml(p.name)} ${isActive ? '✓' : ''}
+        </button>
+        <button class="btn btn-outline" style="font-size:13px;padding:10px 12px" onclick="promptRenameProfile('${p.id}')" aria-label="Rename">✏</button>
+        ${canDelete ? `<button class="btn btn-outline" style="font-size:13px;padding:10px 12px;color:var(--red);border-color:var(--red)" onclick="deleteProfile('${p.id}')" aria-label="Delete">🗑</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function promptRenameProfile(id) {
+  const p = getProfiles().find(x => x.id === id);
+  if (!p) return;
+  const name = prompt(tr('profile_name'), p.name);
+  if (name == null) return; // cancelled
+  renameProfile(id, name, null);
+}
+
+function addProfileFromForm(e) {
+  e.preventDefault();
+  const name  = document.getElementById('prof-name').value.trim();
+  const emoji = document.getElementById('prof-emoji').value || '📊';
+  if (!name) return;
+  createProfile(name, emoji);
+  document.getElementById('prof-name').value = '';
+  resetEmojiPicker('prof-emoji-picker', 'prof-emoji');
+  showToast(tr('toast_profile_added'));
 }
 
 // ── Currency ─────────────────────────────────────────────
@@ -2795,10 +2929,16 @@ function deleteMethod(id) {
 function rebuildMethodSelects() {
   const opts = `<option value="">${tr('method_none')}</option>` +
     (state.paymentMethods || []).map(m => `<option value="${m.id}">${methodKindMeta(m.kind).emoji} ${escapeHtml(methodDisplayName(m))}</option>`).join('');
-  ['add-method', 'edit-method'].forEach(id => { const s = document.getElementById(id); if (s) s.innerHTML = opts; });
+  ['add-method', 'edit-method', 'rec-method'].forEach(id => { const s = document.getElementById(id); if (s) s.innerHTML = opts; });
   const showAdd = isPro() && (state.paymentMethods || []).length > 0;
-  const ag = document.getElementById('add-method-group');
-  if (ag) ag.style.display = showAdd ? '' : 'none';
+  ['add-method-group', 'rec-method-group'].forEach(id => { const g = document.getElementById(id); if (g) g.style.display = showAdd ? '' : 'none'; });
+}
+
+// Open the subscription sheet, refreshing the "paid with" select first so a
+// newly-added card appears without a reload.
+function openRecSheet() {
+  rebuildMethodSelects();
+  openSheet('sheet-rec');
 }
 
 // ── Recurring Subscriptions ───────────────────────────────
@@ -2824,6 +2964,7 @@ function autoAddRecurring() {
       category:    r.category,
       date:        `${todayYM}-${String(billDay).padStart(2, '0')}`,
       notes:       `🔄 ${r.name}`,
+      method:      r.method || null,
       recurringId: r.id,
     });
     state.recurringLog[r.id].push(todayYM);
@@ -2869,6 +3010,7 @@ function renderRecurringList() {
   }
   wrap.innerHTML = state.recurring.map(r => {
     const cat = catInfo(r.category);
+    const mi  = methodInfo(r.method);
     return `<div class="goal-list-item" style="${r.active ? '' : 'opacity:0.5'}">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <span style="font-size:15px">${r.emoji || '💳'} <strong>${r.name}</strong></span>
@@ -2878,6 +3020,7 @@ function renderRecurringList() {
         <span style="font-size:13px;color:var(--muted)">${cat.emoji} ${cat.label}</span>
         <span style="font-weight:600;color:var(--red)">-${fmt(r.amount)}</span>
       </div>
+      ${mi ? `<div class="tx-method" style="margin-top:4px"><span class="dot" style="background:${mi.color}"></span>${mi.emoji} ${escapeHtml(mi.name)}</div>` : ''}
       <div style="display:flex;gap:8px;margin-top:8px">
         <button class="btn btn-outline" style="flex:1;font-size:12px;padding:6px"
           onclick="toggleRecurring('${r.id}')">${r.active ? tr('pause') : tr('resume')}</button>
@@ -2919,6 +3062,7 @@ function addRecurring(e) {
     amount:     recurringRawCents / 100,
     category:   document.getElementById('rec-category').value,
     dayOfMonth: day,
+    method:     isPro() ? (document.getElementById('rec-method').value || null) : null,
     active:     true,
   });
   recurringRawCents = 0;
@@ -2926,6 +3070,7 @@ function addRecurring(e) {
   document.getElementById('rec-name').value   = '';
   document.getElementById('rec-amount').value = '';
   document.getElementById('rec-day').value    = '';
+  document.getElementById('rec-method').value = '';
   save();
   renderRecurringList();
   renderRecurringDashboard();
@@ -3064,9 +3209,15 @@ function dismissOnboarding() {
 
 // ── Boot ─────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+  ensureProfiles();   // seed the default profile before first load
   load();
   autoAddRecurring(); // auto-insert this month's subscriptions
   initAddPage();
+
+  // Profiles: switcher form + emoji picker + drawer chip
+  document.getElementById('profile-form').onsubmit = addProfileFromForm;
+  initEmojiPicker('prof-emoji-picker', 'prof-emoji');
+  updateDrawerProfile();
 
   // Nav
   document.querySelectorAll('nav button').forEach(btn => {

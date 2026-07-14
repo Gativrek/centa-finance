@@ -193,7 +193,7 @@
     <!-- Subscriptions panel -->
     <div class="plan-panel" id="plan-subs">
       <div class="card card-sm" id="recurring-list"></div>
-      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-rec')" data-i18n="add_sub_btn">+ Add subscription</button>
+      <button class="btn btn-outline plan-add" onclick="openRecSheet()" data-i18n="add_sub_btn">+ Add subscription</button>
     </div>
 
     <!-- Payment methods panel -->
@@ -409,6 +409,10 @@
           <label data-i18n="billing_day">Billing Day (1–31)</label>
           <input id="rec-day" type="number" min="1" max="31" placeholder="15" required />
         </div>
+        <div class="form-group" id="rec-method-group" style="display:none">
+          <label data-i18n="method_paid_with">Paid with</label>
+          <select id="rec-method"></select>
+        </div>
         <button type="submit" class="btn" data-i18n="add_subscription">Add Subscription</button>
       </form>
       <button class="btn btn-outline" onclick="closeSheet('sheet-rec')" data-i18n="cancel">Cancel</button>
@@ -431,6 +435,36 @@
         <button type="submit" id="budget-submit" class="btn" data-i18n="set_budget">Set Budget</button>
       </form>
       <button class="btn btn-outline" onclick="closeSheet('sheet-budget')" data-i18n="cancel">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ── PROFILES SHEET ── -->
+  <div id="sheet-profiles" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-profiles')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2 data-i18n="profiles">Profiles</h2>
+      <div id="profiles-list" style="margin-bottom:16px"></div>
+      <form id="profile-form">
+        <div class="form-group">
+          <label data-i18n="new_profile">New profile</label>
+          <div class="emoji-picker" id="prof-emoji-picker">
+            <button type="button" class="emoji-btn active" data-emoji="📊">📊</button>
+            <button type="button" class="emoji-btn" data-emoji="💼">💼</button>
+            <button type="button" class="emoji-btn" data-emoji="🏢">🏢</button>
+            <button type="button" class="emoji-btn" data-emoji="🛍️">🛍️</button>
+            <button type="button" class="emoji-btn" data-emoji="🏠">🏠</button>
+            <button type="button" class="emoji-btn" data-emoji="👤">👤</button>
+            <button type="button" class="emoji-btn" data-emoji="👨‍👩‍👧">👨‍👩‍👧</button>
+            <button type="button" class="emoji-btn" data-emoji="🚀">🚀</button>
+            <button type="button" class="emoji-btn" data-emoji="🌱">🌱</button>
+            <button type="button" class="emoji-btn" data-emoji="💡">💡</button>
+          </div>
+          <input type="hidden" id="prof-emoji" value="📊" />
+          <input id="prof-name" type="text" data-i18n-ph="profile_name" placeholder="Business" required autocomplete="off" />
+        </div>
+        <button type="submit" class="btn" data-i18n="add_profile">+ Add profile</button>
+      </form>
+      <button class="btn btn-outline" onclick="closeSheet('sheet-profiles')" data-i18n="done">Done</button>
     </div>
   </div>
 
@@ -723,6 +757,11 @@
         <span class="drawer-title" data-i18n="app_name">Centa</span>
         <span class="drawer-ver">v3.1</span>
       </div>
+      <button class="drawer-item drawer-profile" id="drawer-profile-btn" onclick="closeDrawer();openSheet('sheet-profiles');renderProfilesSheet()">
+        <span id="drawer-profile-emoji">👤</span>
+        <span id="drawer-profile-name" style="flex:1;text-align:left">Personal</span>
+        <span style="color:var(--muted);font-size:12px" data-i18n="switch_profile">Switch</span>
+      </button>
       <button class="drawer-item" onclick="closeDrawer();openProPanel()"><span>⭐</span> <span id="drawer-pro-label">Get Centa Pro</span></button>
       <button class="drawer-item" onclick="closeDrawer();openReview()"><span>🎉</span> <span data-i18n="review_title">Year in Review</span></button>
       <div class="drawer-section" data-i18n="drawer_data">Data</div>
