@@ -137,12 +137,17 @@
 
     <!-- List view -->
     <div id="tx-list-view" style="display:none">
+      <div class="form-group" style="margin-bottom:8px">
+        <input id="tx-search" type="search" placeholder="Search transactions…" data-i18n-ph="search_tx"
+          autocomplete="off" oninput="onTxSearch(this.value)" />
+      </div>
       <div class="filter-row">
         <button class="filter-chip active" data-filter="all" data-i18n="f_all">All</button>
         <button class="filter-chip" data-filter="expense" data-i18n="f_expenses">Expenses</button>
         <button class="filter-chip" data-filter="income" data-i18n="f_income">Income</button>
         <button class="filter-chip" data-filter="savings" data-i18n="f_savings">Savings</button>
       </div>
+      <div id="tx-search-hint" style="display:none;font-size:12px;color:var(--muted);margin:0 2px 8px"></div>
       <div class="card" style="padding:0;overflow:hidden" id="tx-list"></div>
     </div>
 
@@ -285,7 +290,12 @@
         <label data-i18n="notes_optional">Notes (optional)</label>
         <textarea id="edit-notes" placeholder="Add a note…" data-i18n-ph="ph_note"></textarea>
       </div>
+      <div class="form-group" id="edit-move-group" style="display:none">
+        <label data-i18n="move_to_profile">Move to profile</label>
+        <select id="edit-move-profile" onchange="moveTxToProfile(this.value)"></select>
+      </div>
       <button class="btn" onclick="submitEditTx()" data-i18n="save_changes">Save Changes</button>
+      <button class="btn btn-outline" onclick="duplicateTx()" data-i18n="duplicate">⧉ Duplicate</button>
       <button class="btn btn-outline" onclick="closeEditModal()" data-i18n="cancel">Cancel</button>
     </div>
   </div>
@@ -370,7 +380,7 @@
   <div id="sheet-rec" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-rec')">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h2 data-i18n="add_subscription_title">Add subscription</h2>
+      <h2 id="rec-sheet-title" data-i18n="add_subscription_title">Add subscription</h2>
       <form id="recurring-form">
         <div class="form-group">
           <label data-i18n="emoji">Emoji</label>
@@ -398,7 +408,7 @@
           <input id="rec-name" type="text" placeholder="Netflix" required />
         </div>
         <div class="form-group">
-          <label data-i18n="monthly_amount">Monthly Amount</label>
+          <label id="rec-amount-label" data-i18n="monthly_amount">Amount</label>
           <input id="rec-amount" type="text" inputmode="numeric" placeholder="$0.00" required autocomplete="off" autocorrect="off" spellcheck="false" />
         </div>
         <div class="form-group">
@@ -406,14 +416,30 @@
           <select id="rec-category"></select>
         </div>
         <div class="form-group">
-          <label data-i18n="billing_day">Billing Day (1–31)</label>
-          <input id="rec-day" type="number" min="1" max="31" placeholder="15" required />
+          <label data-i18n="frequency">Frequency</label>
+          <select id="rec-frequency" onchange="syncRecFrequencyFields()">
+            <option value="monthly" data-i18n="freq_monthly">Monthly</option>
+            <option value="weekly" data-i18n="freq_weekly">Weekly</option>
+            <option value="yearly" data-i18n="freq_yearly">Yearly</option>
+          </select>
+        </div>
+        <div class="form-group" id="rec-weekday-group" style="display:none">
+          <label data-i18n="day_of_week">Day of week</label>
+          <select id="rec-weekday"></select>
+        </div>
+        <div class="form-group" id="rec-month-group" style="display:none">
+          <label data-i18n="month_label">Month</label>
+          <select id="rec-month"></select>
+        </div>
+        <div class="form-group" id="rec-day-group">
+          <label id="rec-day-label" data-i18n="billing_day">Billing Day (1–31)</label>
+          <input id="rec-day" type="number" min="1" max="31" placeholder="15" />
         </div>
         <div class="form-group" id="rec-method-group" style="display:none">
           <label data-i18n="method_paid_with">Paid with</label>
           <select id="rec-method"></select>
         </div>
-        <button type="submit" class="btn" data-i18n="add_subscription">Add Subscription</button>
+        <button type="submit" class="btn" id="rec-submit-btn" data-i18n="add_subscription">Add Subscription</button>
       </form>
       <button class="btn btn-outline" onclick="closeSheet('sheet-rec')" data-i18n="cancel">Cancel</button>
     </div>

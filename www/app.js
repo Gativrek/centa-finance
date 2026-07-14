@@ -66,6 +66,9 @@ const I18N = {
     edit_transaction: 'Edit Transaction', save_changes: 'Save Changes', cancel: 'Cancel',
     new_category: 'New category', new_goal: 'New goal', add_subscription_title: 'Add subscription', add_budget_title: 'Add budget',
     emoji: 'Emoji', name: 'Name', target_amount: 'Target Amount', monthly_amount: 'Monthly Amount', billing_day: 'Billing Day (1–31)', monthly_limit: 'Monthly Limit',
+    edit: 'Edit', frequency: 'Frequency', freq_monthly: 'Monthly', freq_weekly: 'Weekly', freq_yearly: 'Yearly',
+    day_of_week: 'Day of week', month_label: 'Month', day_of_month: 'Day of month (1–31)',
+    weekly_amount: 'Weekly Amount', yearly_amount: 'Yearly Amount', edit_subscription_title: 'Edit subscription',
     ph_cat: 'Pet Care', ph_goal: 'Trip to Europe', ph_sub: 'Netflix',
     add_category: 'Add Category', create_goal: 'Create Goal', add_subscription: 'Add Subscription', set_budget: 'Set Budget',
     settings: 'Settings', about: 'About', currency: 'Currency', language: 'Language', done: 'Done', close: 'Close',
@@ -101,7 +104,7 @@ const I18N = {
     methods_pro_blurb: 'Organize spending by card, PIX or cash. Metadata only — never card numbers.',
     confirm_del_method: 'Delete this card/method? Your transactions stay, just untagged.',
     profiles: 'Profiles', personal_profile: 'Personal', new_profile: 'New profile', profile_name: 'Profile name',
-    add_profile: '+ Add profile', switch_profile: 'Switch',
+    add_profile: '+ Add profile', switch_profile: 'Switch', move_to_profile: 'Move to profile', duplicate: '⧉ Duplicate',
     confirm_del_profile: 'Delete profile "{name}" and all its data? This cannot be undone.',
     toast_profile_added: 'Profile added!',
     toast_method_added: 'Method added!', toast_method_saved: 'Method updated ✓', toast_enter_name: 'Enter a name',
@@ -119,7 +122,8 @@ const I18N = {
     // dynamic
     toast_goal_created: 'Goal created!', toast_enter_target: 'Enter a target amount',
     toast_cat_added: 'Category added!', toast_tx_added: 'Transaction added!', toast_enter_valid: 'Enter a valid amount',
-    toast_tx_updated: 'Transaction updated ✓', toast_sub_added: 'Subscription added! 💳', toast_enter_amount: 'Enter an amount',
+    toast_tx_updated: 'Transaction updated ✓', toast_sub_added: 'Subscription added! 💳', toast_sub_saved: 'Subscription updated ✓', toast_enter_amount: 'Enter an amount', toast_enter_day: 'Enter a valid day',
+    toast_tx_duplicated: 'Transaction duplicated ✓', toast_tx_moved: 'Moved to {name} ✓',
     toast_no_export: 'No transactions to export', toast_backup_exported: 'Backup exported!',
     toast_backup_restored: 'Backup restored ✓', toast_invalid_backup: 'Invalid backup file', toast_restored: 'Restored ✓',
     confirm_archive: 'Archive "{name}"?', confirm_del_cat: 'Delete "{name}"? Transactions will be moved to "Other".', confirm_del_sub: 'Delete this subscription?',
@@ -133,6 +137,7 @@ const I18N = {
     over_budget: 'Over budget!', pct_used: '{pct}% used', no_budgets: 'No budgets set yet.<br>Add one below.',
     no_custom_exp: 'No custom expense categories yet — add one below.', no_custom_inc: 'No custom income categories yet — add one below.',
     no_goals_yet: 'No goals yet — add one below.', no_subs: 'No subscriptions added yet', no_tx_month: 'No transactions this month', no_tx_found: 'No transactions found',
+    search_tx: 'Search transactions…', search_results: '{n} result(s) across all months',
     no_budgets_set: 'No budgets set', no_transactions: 'No transactions', monthly_subscriptions: 'Monthly Subscriptions', all_budgeted: 'All categories have budgets',
     csv_date: 'Date', csv_type: 'Type', csv_category: 'Category', csv_amount: 'Amount', csv_notes: 'Notes',
     pdf_report: 'Export PDF report', pdf_title: 'Monthly report', pdf_generated: 'Generated on {date}',
@@ -185,6 +190,9 @@ const I18N = {
     edit_transaction: 'Editar Transação', save_changes: 'Salvar Alterações', cancel: 'Cancelar',
     new_category: 'Nova categoria', new_goal: 'Nova meta', add_subscription_title: 'Adicionar assinatura', add_budget_title: 'Adicionar orçamento',
     emoji: 'Emoji', name: 'Nome', target_amount: 'Valor Alvo', monthly_amount: 'Valor Mensal', billing_day: 'Dia de Cobrança (1–31)', monthly_limit: 'Limite Mensal',
+    edit: 'Editar', frequency: 'Frequência', freq_monthly: 'Mensal', freq_weekly: 'Semanal', freq_yearly: 'Anual',
+    day_of_week: 'Dia da semana', month_label: 'Mês', day_of_month: 'Dia do mês (1–31)',
+    weekly_amount: 'Valor Semanal', yearly_amount: 'Valor Anual', edit_subscription_title: 'Editar assinatura',
     ph_cat: 'Cuidados com Pet', ph_goal: 'Viagem à Europa', ph_sub: 'Netflix',
     add_category: 'Adicionar Categoria', create_goal: 'Criar Meta', add_subscription: 'Adicionar Assinatura', set_budget: 'Definir Orçamento',
     settings: 'Configurações', about: 'Sobre', currency: 'Moeda', language: 'Idioma', done: 'Concluído', close: 'Fechar',
@@ -220,7 +228,7 @@ const I18N = {
     methods_pro_blurb: 'Organize os gastos por cartão, PIX ou dinheiro. Só metadados — nunca números de cartão.',
     confirm_del_method: 'Excluir este cartão/método? Suas transações permanecem, apenas sem marcação.',
     profiles: 'Perfis', personal_profile: 'Pessoal', new_profile: 'Novo perfil', profile_name: 'Nome do perfil',
-    add_profile: '+ Adicionar perfil', switch_profile: 'Trocar',
+    add_profile: '+ Adicionar perfil', switch_profile: 'Trocar', move_to_profile: 'Mover para perfil', duplicate: '⧉ Duplicar',
     confirm_del_profile: 'Excluir o perfil "{name}" e todos os seus dados? Isso não pode ser desfeito.',
     toast_profile_added: 'Perfil adicionado!',
     toast_method_added: 'Método adicionado!', toast_method_saved: 'Método atualizado ✓', toast_enter_name: 'Digite um nome',
@@ -238,7 +246,8 @@ const I18N = {
     // dynamic
     toast_goal_created: 'Meta criada!', toast_enter_target: 'Insira um valor alvo',
     toast_cat_added: 'Categoria adicionada!', toast_tx_added: 'Transação adicionada!', toast_enter_valid: 'Insira um valor válido',
-    toast_tx_updated: 'Transação atualizada ✓', toast_sub_added: 'Assinatura adicionada! 💳', toast_enter_amount: 'Informe o valor',
+    toast_tx_updated: 'Transação atualizada ✓', toast_sub_added: 'Assinatura adicionada! 💳', toast_sub_saved: 'Assinatura atualizada ✓', toast_enter_amount: 'Informe o valor', toast_enter_day: 'Informe um dia válido',
+    toast_tx_duplicated: 'Transação duplicada ✓', toast_tx_moved: 'Movida para {name} ✓',
     toast_no_export: 'Nenhuma transação para exportar', toast_backup_exported: 'Backup exportado!',
     toast_backup_restored: 'Backup restaurado ✓', toast_invalid_backup: 'Arquivo de backup inválido', toast_restored: 'Restaurado ✓',
     confirm_archive: 'Arquivar "{name}"?', confirm_del_cat: 'Excluir "{name}"? As transações serão movidas para "Outros".', confirm_del_sub: 'Excluir esta assinatura?',
@@ -252,6 +261,7 @@ const I18N = {
     over_budget: 'Orçamento estourado!', pct_used: '{pct}% utilizado', no_budgets: 'Nenhum orçamento definido.<br>Adicione um abaixo.',
     no_custom_exp: 'Nenhuma categoria de despesa personalizada — adicione uma abaixo.', no_custom_inc: 'Nenhuma categoria de receita personalizada — adicione uma abaixo.',
     no_goals_yet: 'Nenhuma meta ainda — adicione uma abaixo.', no_subs: 'Nenhuma assinatura adicionada', no_tx_month: 'Nenhuma transação neste mês', no_tx_found: 'Nenhuma transação encontrada',
+    search_tx: 'Buscar transações…', search_results: '{n} resultado(s) em todos os meses',
     no_budgets_set: 'Nenhum orçamento definido', no_transactions: 'Nenhuma transação', monthly_subscriptions: 'Assinaturas Mensais', all_budgeted: 'Todas as categorias têm orçamento',
     csv_date: 'Data', csv_type: 'Tipo', csv_category: 'Categoria', csv_amount: 'Valor', csv_notes: 'Observações',
     pdf_report: 'Exportar relatório PDF', pdf_title: 'Relatório mensal', pdf_generated: 'Gerado em {date}',
@@ -1308,6 +1318,20 @@ function submitAdd(e) {
 let txFilter = 'all';
 let txView = 'calendar';
 let calSelectedDay = null;
+let txSearch = ''; // free-text search; when set, results span ALL months
+
+function onTxSearch(q) {
+  txSearch = q.trim();
+  renderTransactions();
+}
+
+// True if a transaction matches the current search text (category, notes, method, amount).
+function txMatchesSearch(t, needle) {
+  const cat = catInfo(t.category);
+  const mi  = methodInfo(t.method);
+  const hay = [cat.label, t.notes || '', mi ? mi.name : '', String(t.amount)].join(' ').toLowerCase();
+  return hay.includes(needle);
+}
 
 function setTxView(v) {
   txView = v;
@@ -1326,12 +1350,23 @@ function renderTransactions() {
     return;
   }
 
-  const txs = txForMonth(state.currentMonth);
-  let filtered = txs;
-  if (txFilter === 'income')  filtered = txs.filter(t => t.type === 'income');
-  if (txFilter === 'expense') filtered = txs.filter(t => t.type === 'expense');
-  if (txFilter === 'savings') filtered = txs.filter(t => t.type === 'savings');
+  // Search spans all months; without it we stay scoped to the current month.
+  const searching = txSearch.length > 0;
+  let filtered = searching ? [...state.transactions] : txForMonth(state.currentMonth);
+  if (txFilter === 'income')  filtered = filtered.filter(t => t.type === 'income');
+  if (txFilter === 'expense') filtered = filtered.filter(t => t.type === 'expense');
+  if (txFilter === 'savings') filtered = filtered.filter(t => t.type === 'savings');
+  if (searching) {
+    const needle = txSearch.toLowerCase();
+    filtered = filtered.filter(t => txMatchesSearch(t, needle));
+  }
   filtered.sort((a, b) => b.date.localeCompare(a.date));
+
+  const hint = document.getElementById('tx-search-hint');
+  if (hint) {
+    hint.style.display = searching ? '' : 'none';
+    if (searching) hint.textContent = tr('search_results', { n: filtered.length });
+  }
 
   const list = document.getElementById('tx-list');
   if (filtered.length === 0) {
@@ -2934,40 +2969,86 @@ function rebuildMethodSelects() {
   ['add-method-group', 'rec-method-group'].forEach(id => { const g = document.getElementById(id); if (g) g.style.display = showAdd ? '' : 'none'; });
 }
 
-// Open the subscription sheet, refreshing the "paid with" select first so a
-// newly-added card appears without a reload.
-function openRecSheet() {
-  rebuildMethodSelects();
-  openSheet('sheet-rec');
-}
-
 // ── Recurring Subscriptions ───────────────────────────────
 let recurringRawCents = 0;
+let editingRecId      = null; // null = add mode, else editing this recurring id
 
-// Called once at boot: auto-inserts this month's subscriptions if billing day has passed
+function recFreq(r) { return r.frequency || 'monthly'; } // back-compat: legacy subs are monthly
+
+// Capitalize a locale name (pt-BR month/weekday names come back lowercase).
+function capFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function weekdayName(i, style = 'long') { return capFirst(new Intl.DateTimeFormat(dateLocale(), { weekday: style }).format(new Date(2024, 0, 7 + Number(i)))); } // 2024-01-07 = Sunday
+function monthName(m, style = 'long')   { return capFirst(new Intl.DateTimeFormat(dateLocale(), { month: style }).format(new Date(2024, Number(m) - 1, 1))); }
+
+// The current billing period for a recurring def: a period-key (already-billed
+// marker stored in recurringLog), the ISO date to stamp the charge with, and
+// whether that moment has been reached today. Monthly keeps the legacy 'YYYY-MM'
+// key so existing logs stay valid.
+function recurringDue(r, today) {
+  const f = recFreq(r);
+  const y = today.getFullYear();
+  if (f === 'yearly') {
+    const mo = r.billMonth || 1;
+    const lastDay = new Date(y, mo, 0).getDate();
+    const day = Math.min(r.dayOfMonth || 1, lastDay);
+    const due = new Date(y, mo - 1, day);
+    return { period: 'Y' + y, reached: today >= due, date: `${y}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}` };
+  }
+  if (f === 'weekly') {
+    const wd = r.dayOfWeek == null ? 1 : r.dayOfWeek;      // 0=Sun … 6=Sat
+    const occ = new Date(today);
+    occ.setHours(0, 0, 0, 0);
+    occ.setDate(today.getDate() - ((today.getDay() - wd + 7) % 7)); // most recent billing weekday
+    return { period: 'W' + occ.toISOString().slice(0, 10), reached: true, date: occ.toISOString().slice(0, 10) };
+  }
+  const mo = today.getMonth() + 1;
+  const lastDay = new Date(y, mo, 0).getDate();
+  const day = Math.min(r.dayOfMonth || 1, lastDay);
+  const ym = today.toISOString().slice(0, 7);
+  return { period: ym, reached: today.getDate() >= day, date: `${ym}-${String(day).padStart(2, '0')}` };
+}
+
+// Monthly-equivalent cost so the dashboard total stays comparable across cadences.
+function monthlyEquiv(r) {
+  const f = recFreq(r);
+  return f === 'weekly' ? r.amount * 52 / 12 : f === 'yearly' ? r.amount / 12 : r.amount;
+}
+
+// Compact "when" for the dashboard row; full cadence label for the Plan list.
+function recurringShortWhen(r) {
+  const f = recFreq(r);
+  if (f === 'weekly') return weekdayName(r.dayOfWeek || 0, 'short');
+  if (f === 'yearly') return monthName(r.billMonth || 1, 'short') + ' ' + (r.dayOfMonth || 1);
+  return tr('day') + ' ' + (r.dayOfMonth || 1);
+}
+function recurringWhenLabel(r) {
+  const f = recFreq(r);
+  if (f === 'weekly') return tr('freq_weekly') + ' · ' + weekdayName(r.dayOfWeek || 0);
+  if (f === 'yearly') return tr('freq_yearly') + ' · ' + monthName(r.billMonth || 1) + ' ' + (r.dayOfMonth || 1);
+  return tr('freq_monthly') + ' · ' + tr('day') + ' ' + (r.dayOfMonth || 1);
+}
+
+// Called at boot / on profile switch: inserts the current period's charge for any
+// active subscription whose billing moment has passed and isn't logged yet.
 function autoAddRecurring() {
-  const today   = new Date();
-  const todayYM = today.toISOString().slice(0, 7);
-  const todayD  = today.getDate();
-  const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-
+  const today = new Date();
   let changed = false;
   state.recurring.filter(r => r.active).forEach(r => {
     if (!state.recurringLog[r.id]) state.recurringLog[r.id] = [];
-    if (state.recurringLog[r.id].includes(todayYM)) return; // already done this month
-    const billDay = Math.min(r.dayOfMonth, lastDay);
-    if (todayD < billDay) return; // billing day not yet reached
+    const { period, reached, date } = recurringDue(r, today);
+    if (!reached) return;
+    if (state.recurringLog[r.id].includes(period)) return; // already billed this period
     state.transactions.push({
       id:          uid(),
       type:        'expense',
       amount:      r.amount,
       category:    r.category,
-      date:        `${todayYM}-${String(billDay).padStart(2, '0')}`,
+      date,
       notes:       `🔄 ${r.name}`,
       method:      r.method || null,
       recurringId: r.id,
     });
-    state.recurringLog[r.id].push(todayYM);
+    state.recurringLog[r.id].push(period);
     changed = true;
   });
   if (changed) save();
@@ -2978,9 +3059,9 @@ function renderRecurringDashboard() {
   const active = state.recurring.filter(r => r.active);
   if (!active.length) { wrap.innerHTML = ''; return; }
 
-  const total  = active.reduce((s, r) => s + r.amount, 0);
-  const todayD = new Date().getDate();
-  const sorted = [...active].sort((a, b) => a.dayOfMonth - b.dayOfMonth);
+  const today  = new Date();
+  const total  = active.reduce((s, r) => s + monthlyEquiv(r), 0);
+  const sorted = [...active].sort((a, b) => recurringDue(a, today).date.localeCompare(recurringDue(b, today).date));
 
   wrap.innerHTML = `
     <div class="section-title">${tr('monthly_subscriptions')}</div>
@@ -2990,11 +3071,11 @@ function renderRecurringDashboard() {
         <span><strong>${fmt(total)}</strong><span class="recurring-period">${tr('per_mo')}</span></span>
       </div>
       ${sorted.map(r => {
-        const billed = todayD >= r.dayOfMonth;
+        const billed = (state.recurringLog[r.id] || []).includes(recurringDue(r, today).period);
         return `<div class="insight-row">
           <span class="insight-cat">${r.emoji || '💳'} ${r.name}</span>
           <span class="insight-pct" style="color:${billed ? 'var(--muted)' : 'var(--yellow)'}">
-            ${billed ? '✓' : '⏳ ' + tr('day') + ' ' + r.dayOfMonth} · ${fmt(r.amount)}
+            ${billed ? '✓' : '⏳ ' + recurringShortWhen(r)} · ${fmt(r.amount)}
           </span>
         </div>`;
       }).join('')}
@@ -3014,14 +3095,13 @@ function renderRecurringList() {
     return `<div class="goal-list-item" style="${r.active ? '' : 'opacity:0.5'}">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <span style="font-size:15px">${r.emoji || '💳'} <strong>${r.name}</strong></span>
-        <span style="font-size:13px;color:var(--muted)">${tr('day')} ${r.dayOfMonth}</span>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
-        <span style="font-size:13px;color:var(--muted)">${cat.emoji} ${cat.label}</span>
         <span style="font-weight:600;color:var(--red)">-${fmt(r.amount)}</span>
       </div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">${cat.emoji} ${cat.label} · ${recurringWhenLabel(r)}</div>
       ${mi ? `<div class="tx-method" style="margin-top:4px"><span class="dot" style="background:${mi.color}"></span>${mi.emoji} ${escapeHtml(mi.name)}</div>` : ''}
       <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-outline" style="flex:1;font-size:12px;padding:6px"
+          onclick="openEditRecurring('${r.id}')">✏ ${tr('edit')}</button>
         <button class="btn btn-outline" style="flex:1;font-size:12px;padding:6px"
           onclick="toggleRecurring('${r.id}')">${r.active ? tr('pause') : tr('resume')}</button>
         <button class="btn btn-outline" style="flex:1;font-size:12px;padding:6px;color:var(--red);border-color:var(--red)"
@@ -3048,34 +3128,103 @@ function deleteRecurring(id) {
   renderRecurringDashboard();
 }
 
-function addRecurring(e) {
+// (Re)build the weekday + month dropdowns in the sub sheet, respecting language.
+function populateRecWhenSelects() {
+  const wd = document.getElementById('rec-weekday');
+  if (wd) wd.innerHTML = [0,1,2,3,4,5,6].map(i => `<option value="${i}">${weekdayName(i)}</option>`).join('');
+  const mo = document.getElementById('rec-month');
+  if (mo) mo.innerHTML = [1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<option value="${m}">${monthName(m)}</option>`).join('');
+}
+
+// Show/hide the day / weekday / month inputs based on the chosen frequency.
+function syncRecFrequencyFields() {
+  const f = document.getElementById('rec-frequency').value;
+  document.getElementById('rec-weekday-group').style.display = f === 'weekly' ? '' : 'none';
+  document.getElementById('rec-month-group').style.display   = f === 'yearly' ? '' : 'none';
+  document.getElementById('rec-day-group').style.display     = f === 'weekly' ? 'none' : '';
+  document.getElementById('rec-day-label').textContent   = tr(f === 'yearly' ? 'day_of_month' : 'billing_day');
+  document.getElementById('rec-amount-label').textContent = tr(f === 'weekly' ? 'weekly_amount' : f === 'yearly' ? 'yearly_amount' : 'monthly_amount');
+}
+
+// Open the sub sheet in ADD mode (fresh form).
+function openRecSheet() {
+  editingRecId = null;
+  rebuildMethodSelects();
+  populateRecWhenSelects();
+  document.getElementById('rec-sheet-title').textContent  = tr('add_subscription_title');
+  document.getElementById('rec-submit-btn').textContent   = tr('add_subscription');
+  document.getElementById('rec-name').value   = '';
+  document.getElementById('rec-amount').value = '';
+  recurringRawCents = 0;
+  resetEmojiPicker('rec-emoji-picker', 'rec-emoji');
+  document.getElementById('rec-frequency').value = 'monthly';
+  document.getElementById('rec-day').value     = '';
+  document.getElementById('rec-weekday').value = '1';
+  document.getElementById('rec-month').value   = '1';
+  document.getElementById('rec-method').value  = '';
+  syncRecFrequencyFields();
+  openSheet('sheet-rec');
+}
+
+// Open the sub sheet in EDIT mode, pre-filled from an existing subscription.
+function openEditRecurring(id) {
+  const r = state.recurring.find(x => x.id === id);
+  if (!r) return;
+  editingRecId = id;
+  rebuildMethodSelects();
+  populateRecWhenSelects();
+  document.getElementById('rec-sheet-title').textContent = tr('edit_subscription_title');
+  document.getElementById('rec-submit-btn').textContent  = tr('save_changes');
+  document.getElementById('rec-name').value = r.name;
+  setEmojiPicker('rec-emoji-picker', 'rec-emoji', r.emoji || '💳');
+  recurringRawCents = Math.round(r.amount * 100);
+  document.getElementById('rec-amount').value   = fmt(r.amount);
+  document.getElementById('rec-category').value = r.category;
+  document.getElementById('rec-frequency').value = recFreq(r);
+  document.getElementById('rec-day').value     = r.dayOfMonth || '';
+  document.getElementById('rec-weekday').value = r.dayOfWeek == null ? '1' : String(r.dayOfWeek);
+  document.getElementById('rec-month').value   = String(r.billMonth || 1);
+  syncRecFrequencyFields();
+  document.getElementById('rec-method').value  = r.method || '';
+  openSheet('sheet-rec');
+}
+
+function submitRecurring(e) {
   e.preventDefault();
   if (recurringRawCents <= 0) { showToast(tr('toast_enter_amount')); return; }
   const name = document.getElementById('rec-name').value.trim();
+  if (!name) return;
+  const freq = document.getElementById('rec-frequency').value;
   const day  = parseInt(document.getElementById('rec-day').value, 10);
-  if (!name || !day || day < 1 || day > 31) return;
+  if (freq !== 'weekly' && (!day || day < 1 || day > 31)) { showToast(tr('toast_enter_day')); return; }
 
-  state.recurring.push({
-    id:         'rec_' + uid(),
+  const def = {
     name,
     emoji:      document.getElementById('rec-emoji').value || '💳',
     amount:     recurringRawCents / 100,
     category:   document.getElementById('rec-category').value,
-    dayOfMonth: day,
+    frequency:  freq,
+    dayOfMonth: freq === 'weekly' ? null : day,
+    dayOfWeek:  freq === 'weekly' ? parseInt(document.getElementById('rec-weekday').value, 10) : null,
+    billMonth:  freq === 'yearly' ? parseInt(document.getElementById('rec-month').value, 10) : null,
     method:     isPro() ? (document.getElementById('rec-method').value || null) : null,
-    active:     true,
-  });
+  };
+
+  const isEdit = !!editingRecId;
+  if (isEdit) {
+    const r = state.recurring.find(x => x.id === editingRecId);
+    if (r) Object.assign(r, def); // keep id, active, and existing log (past charges unchanged)
+  } else {
+    state.recurring.push({ id: 'rec_' + uid(), ...def, active: true });
+  }
+  editingRecId = null;
   recurringRawCents = 0;
-  resetEmojiPicker('rec-emoji-picker', 'rec-emoji');
-  document.getElementById('rec-name').value   = '';
-  document.getElementById('rec-amount').value = '';
-  document.getElementById('rec-day').value    = '';
-  document.getElementById('rec-method').value = '';
   save();
   renderRecurringList();
   renderRecurringDashboard();
+  renderPage(currentPage);
   closeSheet('sheet-rec');
-  showToast(tr('toast_sub_added'));
+  showToast(tr(isEdit ? 'toast_sub_saved' : 'toast_sub_added'));
 }
 
 function initRecurringAmountInput() {
@@ -3118,6 +3267,13 @@ function resetEmojiPicker(pickerId, hiddenInputId) {
   document.getElementById(hiddenInputId).value = btns[0]?.dataset.emoji || '';
 }
 
+// Select a specific emoji in a picker (for edit flows); highlights it if present.
+function setEmojiPicker(pickerId, hiddenInputId, emoji) {
+  const picker = document.getElementById(pickerId);
+  picker.querySelectorAll('.emoji-btn').forEach(b => b.classList.toggle('active', b.dataset.emoji === emoji));
+  document.getElementById(hiddenInputId).value = emoji;
+}
+
 // ── Edit Transaction ─────────────────────────────────────
 let editingTxId  = null;
 let editRawCents = 0;
@@ -3138,6 +3294,18 @@ function openEditModal(id) {
   const eg = document.getElementById('edit-method-group');
   eg.style.display = (isPro() && (state.paymentMethods || []).length) ? '' : 'none';
   document.getElementById('edit-method').value = tx.method || '';
+
+  // Move-to-profile: only meaningful when more than one profile exists.
+  const profs = getProfiles();
+  const moveGroup = document.getElementById('edit-move-group');
+  if (profs.length > 1) {
+    document.getElementById('edit-move-profile').innerHTML =
+      profs.map(p => `<option value="${p.id}"${p.id === activeProfileId() ? ' selected' : ''}>${p.emoji} ${escapeHtml(p.name)}</option>`).join('');
+    moveGroup.style.display = '';
+  } else {
+    moveGroup.style.display = 'none';
+  }
+
   document.getElementById('edit-overlay').classList.add('open');
 }
 
@@ -3174,6 +3342,41 @@ function submitEditTx() {
   closeEditModal();
   renderPage(currentPage);
   showToast(tr('toast_tx_updated'));
+}
+
+// Duplicate the transaction being edited: a fresh copy (new id, today's date) so
+// repeat purchases are one tap. Opens the copy for immediate tweaking.
+function duplicateTx() {
+  const tx = state.transactions.find(t => t.id === editingTxId);
+  if (!tx) return;
+  const copy = { ...tx, id: uid(), date: new Date().toISOString().slice(0, 10) };
+  delete copy.recurringId; // a manual copy isn't an auto-billed subscription charge
+  state.transactions.push(copy);
+  save();
+  closeEditModal();
+  renderPage(currentPage);
+  showToast(tr('toast_tx_duplicated'));
+  openEditModal(copy.id);
+}
+
+// Move the edited transaction into another profile's data set. The other profile
+// isn't loaded in memory, so we write straight to its namespaced store.
+function moveTxToProfile(targetId) {
+  if (!editingTxId || targetId === activeProfileId()) return;
+  const idx = state.transactions.findIndex(t => t.id === editingTxId);
+  if (idx < 0) return;
+  const tx = state.transactions[idx];
+  const key = storeKey('transactions', targetId);
+  const targetTxs = JSON.parse(localStorage.getItem(key) || '[]');
+  targetTxs.push(tx);
+  localStorage.setItem(key, JSON.stringify(targetTxs));
+  state.transactions.splice(idx, 1); // remove from the active profile
+  save();
+  closeEditModal();
+  renderPage(currentPage);
+  renderDashboard();
+  const p = getProfiles().find(x => x.id === targetId);
+  showToast(tr('toast_tx_moved', { name: p ? p.name : '' }));
 }
 
 function initEditAmountInput() {
@@ -3252,10 +3455,12 @@ document.addEventListener('DOMContentLoaded', () => {
   initEmojiPicker('cat-emoji-picker', 'cat-emoji');
 
   // Recurring / Subscriptions form
-  document.getElementById('recurring-form').onsubmit = addRecurring;
+  document.getElementById('recurring-form').onsubmit = submitRecurring;
   initRecurringAmountInput();
   initEmojiPicker('rec-emoji-picker', 'rec-emoji');
   rebuildRecCategory();
+  populateRecWhenSelects();
+  syncRecFrequencyFields();
 
   // Budget form
   document.getElementById('budget-form').onsubmit = addBudget;
