@@ -832,6 +832,27 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="app.js"></script>
+
+<!-- Centa app modules — plain scripts, no bundler; load ORDER MATTERS.
+     data first (defines state/consts used at load time), boot LAST (the init).
+     Everything between is one feature domain per file. See docs/ARCHITECTURE.md. -->
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/profiles.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/pro.js"></script>
+<script src="js/lock.js"></script>
+<script src="js/core.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/transactions.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/review.js"></script>
+<script src="js/methods-recurring.js"></script>
+<script src="js/edit.js"></script>
+<script src="js/boot.js"></script>
 </body>
 </html>
