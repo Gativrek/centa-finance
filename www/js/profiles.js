@@ -12,20 +12,20 @@
 // `__<profileId>` (e.g. `ft_transactions__prof_ab12`).
 const PROFILE_STORES = ['transactions', 'budgets', 'goals', 'recurring', 'recurringLog', 'customCategories', 'paymentMethods'];
 
-function getProfiles() { try { return JSON.parse(localStorage.getItem('ft_profiles') || '[]'); } catch { return []; } }
-function activeProfileId() { return localStorage.getItem('ft_activeProfile') || 'default'; }
+function getProfiles() { try { return JSON.parse(localStorage.getItem(KEYS.profiles) || '[]'); } catch { return []; } }
+function activeProfileId() { return localStorage.getItem(KEYS.activeProfile) || 'default'; }
 function activeProfile() { return getProfiles().find(p => p.id === activeProfileId()) || getProfiles()[0] || null; }
 // Storage key for a per-profile store under a given profile id (default = legacy key).
 function storeKey(store, id = activeProfileId()) { return id === 'default' ? `ft_${store}` : `ft_${store}__${id}`; }
 
 // Seed the default profile on first run; self-heal a dangling active id. Idempotent.
 function ensureProfiles() {
-  if (!localStorage.getItem('ft_profiles')) {
-    localStorage.setItem('ft_profiles', JSON.stringify([{ id: 'default', name: tr('personal_profile'), emoji: '👤', color: '#6366f1' }]));
+  if (!localStorage.getItem(KEYS.profiles)) {
+    localStorage.setItem(KEYS.profiles, JSON.stringify([{ id: 'default', name: tr('personal_profile'), emoji: '👤', color: '#6366f1' }]));
   }
   const profs = getProfiles();
   if (!profs.some(p => p.id === activeProfileId())) {
-    localStorage.setItem('ft_activeProfile', profs[0] ? profs[0].id : 'default');
+    localStorage.setItem(KEYS.activeProfile, profs[0] ? profs[0].id : 'default');
   }
 }
 
@@ -56,7 +56,7 @@ function createProfile(name, emoji) {
   const profs = getProfiles();
   const id = 'prof_' + uid();
   profs.push({ id, name: (name || '').trim() || tr('new_profile'), emoji: emoji || '📊', color: '#6366f1' });
-  localStorage.setItem('ft_profiles', JSON.stringify(profs));
+  localStorage.setItem(KEYS.profiles, JSON.stringify(profs));
   switchProfile(id); // new profile has no stored keys yet → load() yields empty state
 }
 
@@ -66,7 +66,7 @@ function renameProfile(id, name, emoji) {
   if (!p) return;
   if (name != null) p.name = name.trim() || p.name;
   if (emoji != null) p.emoji = emoji || p.emoji;
-  localStorage.setItem('ft_profiles', JSON.stringify(profs));
+  localStorage.setItem(KEYS.profiles, JSON.stringify(profs));
   renderProfilesSheet();
   updateDrawerProfile();
 }
@@ -77,14 +77,14 @@ function deleteProfile(id) {
   if (!confirm(tr('confirm_del_profile', { name: (profs.find(p => p.id === id) || {}).name || '' }))) return;
   PROFILE_STORES.forEach(store => localStorage.removeItem(storeKey(store, id))); // drop its data
   profs = profs.filter(p => p.id !== id);
-  localStorage.setItem('ft_profiles', JSON.stringify(profs));
+  localStorage.setItem(KEYS.profiles, JSON.stringify(profs));
   if (activeProfileId() === id) switchProfile(profs[0].id);
   else { renderProfilesSheet(); updateDrawerProfile(); }
 }
 
 function switchProfile(id) {
   if (!getProfiles().some(p => p.id === id)) return;
-  localStorage.setItem('ft_activeProfile', id);
+  localStorage.setItem(KEYS.activeProfile, id);
   load();
   autoAddRecurring();
   rebuildRecCategory();

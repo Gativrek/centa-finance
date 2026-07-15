@@ -92,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Export destination selector (in Settings sheet)
   const expSel = document.getElementById('setting-export');
   expSel.value = exportMode();
-  expSel.addEventListener('change', () => localStorage.setItem('ft_exportMode', expSel.value));
+  expSel.addEventListener('change', () => localStorage.setItem(KEYS.exportMode, expSel.value));
 
   // Nuke any stale service workers AND their caches (not needed in native APK)
   if ('serviceWorker' in navigator) {

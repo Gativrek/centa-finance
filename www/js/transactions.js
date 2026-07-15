@@ -247,7 +247,7 @@ function utf8ToBase64(str) {
 }
 
 // Export destination: 'share' (Share sheet, default) or 'device' (SAF folder picker).
-function exportMode() { return localStorage.getItem('ft_exportMode') || 'share'; }
+function exportMode() { return localStorage.getItem(KEYS.exportMode) || 'share'; }
 
 async function saveFile(fileName, content, mime, isBase64) {
   const isNative = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();

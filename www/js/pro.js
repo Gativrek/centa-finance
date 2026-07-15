@@ -12,7 +12,7 @@ const PRO_ACCENTS = ['ocean', 'sunset', 'grape', 'sky'];
 // Console license-tester account once the app is on the internal track.
 const DEV_UNLOCK = true; // 7-tap toggle on the About version line
 
-function isPro() { return localStorage.getItem('ft_pro') === '1'; }
+function isPro() { return localStorage.getItem(KEYS.pro) === '1'; }
 
 function requirePro(featureKey) {
   if (isPro()) return true;
@@ -53,7 +53,7 @@ async function initBilling() {
   } catch (e) { console.error('billing init', e); }
   try {
     const owned = await B.queryOwned();
-    if (owned && owned.owned && !isPro()) { localStorage.setItem('ft_pro', '1'); syncProUI(); }
+    if (owned && owned.owned && !isPro()) { localStorage.setItem(KEYS.pro, '1'); syncProUI(); }
   } catch (e) { console.error('billing queryOwned', e); }
 }
 
@@ -68,7 +68,7 @@ async function buyPro() {
   try {
     const r = await B.purchase();
     if (r && r.owned) {
-      localStorage.setItem('ft_pro', '1');
+      localStorage.setItem(KEYS.pro, '1');
       syncProUI();
       closeSheet('sheet-pro');
       showToast(tr('toast_pro_thanks'));
@@ -86,7 +86,7 @@ async function restorePro() {
   if (!B) { showToast(tr('pro_cta_soon')); return; }
   try {
     const r = await B.queryOwned();
-    if (r && r.owned) { localStorage.setItem('ft_pro', '1'); syncProUI(); showToast(tr('toast_pro_restored')); }
+    if (r && r.owned) { localStorage.setItem(KEYS.pro, '1'); syncProUI(); showToast(tr('toast_pro_restored')); }
     else showToast(tr('toast_pro_none'));
   } catch (e) { console.error('restore failed', e); showToast(tr('toast_pro_fail')); }
 }
@@ -100,7 +100,7 @@ function syncProUI() {
   // If entitlement goes away while a premium accent is active, fall back gracefully
   if (!pro && PRO_ACCENTS.includes(appAccent)) {
     appAccent = 'indigo';
-    localStorage.setItem('ft_accent', 'indigo');
+    localStorage.setItem(KEYS.accent, 'indigo');
     applyTheme();
   }
   syncRolloverUI();
@@ -118,7 +118,7 @@ function devProTap() {
   if (++_devTapCount < 7) return;
   _devTapCount = 0;
   const on = !isPro();
-  localStorage.setItem('ft_pro', on ? '1' : '0');
+  localStorage.setItem(KEYS.pro, on ? '1' : '0');
   syncProUI();
   renderBudgets();
   renderDashboard();

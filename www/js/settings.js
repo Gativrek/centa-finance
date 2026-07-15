@@ -11,12 +11,12 @@ const CURRENCIES = [
   { code: 'AUD', locale: 'en-AU', symbol: 'A$', label: 'Australian Dollar — A$' },
   { code: 'JPY', locale: 'ja-JP', symbol: '¥',  label: 'Japanese Yen — ¥' },
 ];
-let appCurrency = localStorage.getItem('ft_currency') || 'BRL';
+let appCurrency = localStorage.getItem(KEYS.currency) || 'BRL';
 function currencyConf() { return CURRENCIES.find(c => c.code === appCurrency) || CURRENCIES[0]; }
 
 function setCurrency(code) {
   appCurrency = code;
-  localStorage.setItem('ft_currency', code);
+  localStorage.setItem(KEYS.currency, code);
   refreshRates(); // base changed → refetch
   renderPage(currentPage);
   renderDashboard();
@@ -26,8 +26,8 @@ function setCurrency(code) {
 // Shows an "≈ $X" line on the balance card. The only network call: fetching a
 // public rate for the currency pair — no financial data ever leaves the device.
 // Cached daily; works offline on the last fetched rate.
-function secondaryCurrency() { return isPro() ? (localStorage.getItem('ft_secondaryCurrency') || '') : ''; }
-function cachedRates() { try { return JSON.parse(localStorage.getItem('ft_rateCache') || 'null'); } catch { return null; } }
+function secondaryCurrency() { return isPro() ? (localStorage.getItem(KEYS.secondaryCurrency) || '') : ''; }
+function cachedRates() { try { return JSON.parse(localStorage.getItem(KEYS.rateCache) || 'null'); } catch { return null; } }
 
 async function refreshRates() {
   if (!secondaryCurrency()) return;
@@ -39,7 +39,7 @@ async function refreshRates() {
     if (!r.ok) throw new Error('rate-' + r.status);
     const d = await r.json();
     if (d.result !== 'success' || !d.rates) throw new Error('rate-bad');
-    localStorage.setItem('ft_rateCache', JSON.stringify({ base, rates: d.rates, fetchedAt: Date.now() }));
+    localStorage.setItem(KEYS.rateCache, JSON.stringify({ base, rates: d.rates, fetchedAt: Date.now() }));
     renderDashboard();
   } catch (e) { console.error('rate fetch failed', e); } // silent: keep last cache / no secondary line
 }
@@ -54,7 +54,7 @@ function fmtSecondary(amount) {
 }
 
 function setSecondaryCurrency(code) {
-  localStorage.setItem('ft_secondaryCurrency', code);
+  localStorage.setItem(KEYS.secondaryCurrency, code);
   refreshRates();
   renderDashboard();
 }
@@ -64,14 +64,14 @@ function syncSecondaryCurrencyUI() {
   if (!sel) return;
   sel.innerHTML = `<option value="">${tr('second_off')}</option>` +
     CURRENCIES.filter(c => c.code !== appCurrency).map(c => `<option value="${c.code}">${c.label}</option>`).join('');
-  sel.value = isPro() ? (localStorage.getItem('ft_secondaryCurrency') || '') : '';
+  sel.value = isPro() ? (localStorage.getItem(KEYS.secondaryCurrency) || '') : '';
   const tag = document.getElementById('second-currency-pro-tag');
   if (tag) tag.classList.toggle('hide', isPro());
 }
 
 // ── Theme & accent ───────────────────────────────────────
-let appTheme  = localStorage.getItem('ft_theme')  || 'system';
-let appAccent = localStorage.getItem('ft_accent') || 'indigo';
+let appTheme  = localStorage.getItem(KEYS.theme)  || 'system';
+let appAccent = localStorage.getItem(KEYS.accent) || 'indigo';
 
 function resolveTheme() {
   return appTheme === 'system'
@@ -86,11 +86,11 @@ function applyTheme() {
   document.querySelectorAll('.accent-dot').forEach(d => d.classList.toggle('active', d.dataset.a === appAccent));
 }
 
-function setTheme(mode) { appTheme = mode;  localStorage.setItem('ft_theme', mode); applyTheme(); }
+function setTheme(mode) { appTheme = mode;  localStorage.setItem(KEYS.theme, mode); applyTheme(); }
 function setAccent(a) {
   if (PRO_ACCENTS.includes(a) && !requirePro('themes')) return;
   appAccent = a;
-  localStorage.setItem('ft_accent', a);
+  localStorage.setItem(KEYS.accent, a);
   applyTheme();
 }
 

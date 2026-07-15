@@ -165,7 +165,7 @@ async function backupToDrive(silent) {
     const token = await driveGetAccessToken(!silent);
     if (!token) throw new Error('drive-no-token');
     await driveUpload(token, JSON.stringify(backupData()));
-    localStorage.setItem('ft_driveLastBackup', new Date().toISOString());
+    localStorage.setItem(KEYS.driveLastBackup, new Date().toISOString());
     syncDriveUI();
     if (!silent) showToast(tr('toast_drive_done'));
     return true;
@@ -195,13 +195,13 @@ async function restoreFromDrive() {
 
 async function toggleDrive() {
   if (!requirePro('drive')) return;
-  const turningOn = localStorage.getItem('ft_driveBackupOn') !== '1';
+  const turningOn = localStorage.getItem(KEYS.driveBackupOn) !== '1';
   if (turningOn) {
     const ok = await backupToDrive(false); // interactive sign-in + first backup
     if (!ok) return;                        // don't flip on if sign-in/backup failed
-    localStorage.setItem('ft_driveBackupOn', '1');
+    localStorage.setItem(KEYS.driveBackupOn, '1');
   } else {
-    localStorage.setItem('ft_driveBackupOn', '0');
+    localStorage.setItem(KEYS.driveBackupOn, '0');
     try { const SL = socialPlugin(); if (SL) await SL.logout({ provider: 'google' }); } catch {}
   }
   syncDriveUI();
@@ -210,20 +210,20 @@ async function toggleDrive() {
 // Debounced auto-backup: fired from save() when enabled; silent (never pops sign-in).
 let _driveTimer;
 function maybeScheduleDrive() {
-  if (!(isPro() && localStorage.getItem('ft_driveBackupOn') === '1')) return;
+  if (!(isPro() && localStorage.getItem(KEYS.driveBackupOn) === '1')) return;
   clearTimeout(_driveTimer);
   _driveTimer = setTimeout(() => backupToDrive(true), 30000);
 }
 
 function driveLastLabel() {
-  const iso = localStorage.getItem('ft_driveLastBackup');
+  const iso = localStorage.getItem(KEYS.driveLastBackup);
   if (!iso) return tr('drive_never');
   return tr('drive_last', { when: new Date(iso).toLocaleString(dateLocale()) });
 }
 
 function syncDriveUI() {
   const sw = document.getElementById('drive-switch');
-  if (sw) sw.setAttribute('aria-checked', localStorage.getItem('ft_driveBackupOn') === '1' ? 'true' : 'false');
+  if (sw) sw.setAttribute('aria-checked', localStorage.getItem(KEYS.driveBackupOn) === '1' ? 'true' : 'false');
   const last = document.getElementById('drive-last');
   if (last) last.textContent = driveLastLabel();
 }

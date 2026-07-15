@@ -52,7 +52,7 @@ function uid() {
 }
 
 // ── Balance visibility ───────────────────────────────────
-let balanceHidden = localStorage.getItem('ft_balanceHidden') === '1';
+let balanceHidden = localStorage.getItem(KEYS.balanceHidden) === '1';
 
 function syncEyeIcon() {
   const icon = document.getElementById('eye-icon');
@@ -65,7 +65,7 @@ function syncEyeIcon() {
 
 function toggleBalance() {
   balanceHidden = !balanceHidden;
-  localStorage.setItem('ft_balanceHidden', balanceHidden ? '1' : '0');
+  localStorage.setItem(KEYS.balanceHidden, balanceHidden ? '1' : '0');
   syncEyeIcon();
   renderDashboard();
 }

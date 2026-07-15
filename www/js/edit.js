@@ -155,12 +155,12 @@ function initEditAmountInput() {
 
 // ── Onboarding ───────────────────────────────────────────
 function checkOnboarding() {
-  if (localStorage.getItem('ft_onboarded')) return;
+  if (localStorage.getItem(KEYS.onboarded)) return;
   document.getElementById('onboarding-overlay').style.display = 'flex';
 }
 
 function dismissOnboarding() {
-  localStorage.setItem('ft_onboarded', '1');
+  localStorage.setItem(KEYS.onboarded, '1');
   document.getElementById('onboarding-overlay').style.display = 'none';
 }
 

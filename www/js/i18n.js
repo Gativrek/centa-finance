@@ -8,7 +8,7 @@ function detectLang() {
   const nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
   return /^pt/i.test(nav) ? 'pt' : 'en';
 }
-let appLang = localStorage.getItem('ft_lang') || detectLang();
+let appLang = localStorage.getItem(KEYS.lang) || detectLang();
 const LANG_LOCALE = { en: 'en-US', pt: 'pt-BR' };
 function dateLocale() { return LANG_LOCALE[appLang] || 'en-US'; }
 
@@ -285,7 +285,7 @@ function applyStaticI18n() {
 
 function setLang(code) {
   appLang = code;
-  localStorage.setItem('ft_lang', code);
+  localStorage.setItem(KEYS.lang, code);
   const ls = document.getElementById('setting-language');
   if (ls) ls.value = code;
   applyStaticI18n();

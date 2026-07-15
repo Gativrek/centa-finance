@@ -4,7 +4,7 @@
 // ── App lock (PIN) ───────────────────────────────────────
 // PIN is stored as a salted SHA-256 hash (ft_pinHash + ft_pinSalt), never plaintext.
 // Lock keys are device-local prefs — excluded from backup JSON like other ft_ prefs.
-let lockOn = localStorage.getItem('ft_lockOn') === '1';
+let lockOn = localStorage.getItem(KEYS.lockOn) === '1';
 let pinFlow = null;   // { mode: 'set'|'change'|'disable', step: 'current'|'new'|'confirm', first }
 let lockEntry = '';
 let hiddenAt = 0;
@@ -15,13 +15,13 @@ async function hashPin(pin, salt) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 async function verifyPin(pin) {
-  const salt = localStorage.getItem('ft_pinSalt') || '';
-  return (await hashPin(pin, salt)) === localStorage.getItem('ft_pinHash');
+  const salt = localStorage.getItem(KEYS.pinSalt) || '';
+  return (await hashPin(pin, salt)) === localStorage.getItem(KEYS.pinHash);
 }
 async function storePin(pin) {
   const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
-  localStorage.setItem('ft_pinSalt', salt);
-  localStorage.setItem('ft_pinHash', await hashPin(pin, salt));
+  localStorage.setItem(KEYS.pinSalt, salt);
+  localStorage.setItem(KEYS.pinHash, await hashPin(pin, salt));
 }
 
 function buildPinPad(padEl, onKey) {
@@ -76,9 +76,9 @@ async function pinSheetKey(k) {
     if (!(await verifyPin(pin))) { pinShake(dots); return; }
     if (pinFlow.mode === 'disable') {
       lockOn = false;
-      localStorage.setItem('ft_lockOn', '0');
-      localStorage.removeItem('ft_pinHash');
-      localStorage.removeItem('ft_pinSalt');
+      localStorage.setItem(KEYS.lockOn, '0');
+      localStorage.removeItem(KEYS.pinHash);
+      localStorage.removeItem(KEYS.pinSalt);
       syncLockUI();
       cancelPinFlow();
       showToast(tr('toast_lock_off'));
@@ -102,7 +102,7 @@ async function pinSheetKey(k) {
     await storePin(pin);
     const wasChange = pinFlow.mode === 'change';
     lockOn = true;
-    localStorage.setItem('ft_lockOn', '1');
+    localStorage.setItem(KEYS.lockOn, '1');
     syncLockUI();
     cancelPinFlow();
     showToast(tr(wasChange ? 'toast_pin_changed' : 'toast_pin_set'));
@@ -130,9 +130,9 @@ async function lockKey(k) {
 
 function initLock() {
   // Corrupt/inconsistent state guard: lock flag without a stored PIN would be unopenable
-  if (lockOn && !localStorage.getItem('ft_pinHash')) {
+  if (lockOn && !localStorage.getItem(KEYS.pinHash)) {
     lockOn = false;
-    localStorage.setItem('ft_lockOn', '0');
+    localStorage.setItem(KEYS.lockOn, '0');
     document.documentElement.classList.remove('locked');
   }
   buildPinPad(document.getElementById('pin-sheet-pad'), pinSheetKey);

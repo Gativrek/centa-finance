@@ -180,7 +180,7 @@ function closeDrawer() { document.getElementById('drawer-overlay').classList.rem
 // Single-month carry only: budgets have no start date, so cumulative rollover is
 // undefined without stored history. Carry is skipped if the previous month had no
 // activity at all (avoids a phantom double budget for a month you didn't use Centa).
-function rolloverOn() { return isPro() && localStorage.getItem('ft_rollover') === '1'; }
+function rolloverOn() { return isPro() && localStorage.getItem(KEYS.rollover) === '1'; }
 
 function monthHasActivity(ym) { return state.transactions.some(t => t.date.startsWith(ym)); }
 
@@ -219,8 +219,8 @@ function syncRolloverUI() {
 
 function toggleRollover() {
   if (!requirePro('rollover')) return;
-  const on = localStorage.getItem('ft_rollover') !== '1';
-  localStorage.setItem('ft_rollover', on ? '1' : '0');
+  const on = localStorage.getItem(KEYS.rollover) !== '1';
+  localStorage.setItem(KEYS.rollover, on ? '1' : '0');
   syncRolloverUI();
   renderBudgets();
   renderDashboard();

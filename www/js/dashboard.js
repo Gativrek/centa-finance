@@ -107,7 +107,7 @@ function renderChartsInsights(txs) {
 
 // ── Dashboard donuts (spending + goal) ───────────────────
 const DONUT_COLORS = ['#6366f1','#ef4444','#f59e0b','#06b6d4','#22c55e','#a855f7','#f97316','#ec4899','#14b8a6','#94a3b8'];
-let dashGoalId = localStorage.getItem('ft_dashGoalId') || null;
+let dashGoalId = localStorage.getItem(KEYS.dashGoalId) || null;
 
 // segments: [{ frac, color, emoji? }] — frac is 0..1; arcs drawn clockwise from 12 o'clock.
 // opts.labels: place each segment's emoji on the ring band (skips slivers too small to fit).
@@ -162,7 +162,7 @@ function renderDashDonuts(txs) {
   } else {
     const goal = active.find(g => g.id === dashGoalId) || active[0];
     dashGoalId = goal.id;
-    localStorage.setItem('ft_dashGoalId', dashGoalId);
+    localStorage.setItem(KEYS.dashGoalId, dashGoalId);
     const prog = goalProgress(goal.id);
     const pct  = goal.target > 0 ? Math.min(prog / goal.target * 100, 100) : 0;
     const rem  = Math.max(goal.target - prog, 0);
@@ -186,7 +186,7 @@ function cycleDashGoal() {
   if (active.length <= 1) return; // single goal: nothing to cycle
   const idx = Math.max(0, active.findIndex(g => g.id === dashGoalId));
   dashGoalId = active[(idx + 1) % active.length].id;
-  localStorage.setItem('ft_dashGoalId', dashGoalId);
+  localStorage.setItem(KEYS.dashGoalId, dashGoalId);
   renderDashDonuts(txForMonth(state.currentMonth));
 }
 
