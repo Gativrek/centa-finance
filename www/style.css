@@ -627,6 +627,31 @@ html.locked #lock-overlay { display: flex; }
 .sheet-actions { display: flex; gap: 8px; margin-top: 8px; }
 .sheet-actions .btn { flex: 1; margin-top: 0; }
 
+/* Custom-category tints (tiles get .tinted.tint-<color>) */
+.tint-indigo { --tint: #4338ca; --tint-bg: rgba(67,56,202,.10); }
+.tint-sky { --tint: #0369a1; --tint-bg: rgba(3,105,161,.10); }
+.tint-emerald { --tint: #047857; --tint-bg: rgba(4,120,87,.10); }
+.tint-amber { --tint: #b45309; --tint-bg: rgba(180,83,9,.10); }
+.tint-red { --tint: #b91c1c; --tint-bg: rgba(185,28,28,.10); }
+.tint-pink { --tint: #be185d; --tint-bg: rgba(190,24,93,.10); }
+.tint-violet { --tint: #6d28d9; --tint-bg: rgba(109,40,217,.10); }
+.tint-slate { --tint: #475569; --tint-bg: rgba(71,85,105,.10); }
+:root[data-theme="dark"] .tint-indigo { --tint: #a5b4fc; --tint-bg: rgba(165,180,252,.14); }
+:root[data-theme="dark"] .tint-sky { --tint: #7dd3fc; --tint-bg: rgba(125,211,252,.14); }
+:root[data-theme="dark"] .tint-emerald { --tint: #6ee7b7; --tint-bg: rgba(110,231,183,.14); }
+:root[data-theme="dark"] .tint-amber { --tint: #fcd34d; --tint-bg: rgba(252,211,77,.14); }
+:root[data-theme="dark"] .tint-red { --tint: #fca5a5; --tint-bg: rgba(252,165,165,.14); }
+:root[data-theme="dark"] .tint-pink { --tint: #f9a8d4; --tint-bg: rgba(249,168,212,.14); }
+:root[data-theme="dark"] .tint-violet { --tint: #c4b5fd; --tint-bg: rgba(196,181,253,.14); }
+:root[data-theme="dark"] .tint-slate { --tint: #cbd5e1; --tint-bg: rgba(203,213,225,.14); }
+.tx-tile.tinted { background: var(--tint-bg); color: var(--tint); }
+.cat-chip-ico.tinted { color: var(--tint); }
+.seg2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.manage-note { margin: -4px 20px 12px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.cat-preview { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 14px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); }
+.label-note { font-weight: 400; color: var(--muted); }
+.cat-color-row { justify-content: space-between; flex-wrap: nowrap; gap: 4px; }
+
 /* ── You page ── */
 .you-header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 .you-card { border: 1px solid var(--border); border-radius: 20px; }

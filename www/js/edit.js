@@ -4,8 +4,11 @@
 // ── Icon Picker ──────────────────────────────────────────
 // Renders `set` (icon names from icons.js) as a grid of buttons into #pickerId and
 // keeps the hidden input #hiddenInputId holding the chosen icon name.
-function initIconPicker(pickerId, hiddenInputId, set) {
+const iconPickerHooks = {}; // pickerId → called with the chosen icon
+
+function initIconPicker(pickerId, hiddenInputId, set, onChange) {
   const picker = document.getElementById(pickerId);
+  if (onChange) iconPickerHooks[pickerId] = onChange;
   picker.innerHTML = set.map(name =>
     `<button type="button" class="icon-btn" data-icon="${name}" aria-label="${name}" aria-pressed="false">${iconSvg(name, 22)}</button>`).join('');
   picker.querySelectorAll('.icon-btn').forEach(btn =>
@@ -26,6 +29,7 @@ function setIconPicker(pickerId, hiddenInputId, icon) {
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   document.getElementById(hiddenInputId).value = icon;
+  if (iconPickerHooks[pickerId]) iconPickerHooks[pickerId](icon);
 }
 
 // ── Edit Transaction ─────────────────────────────────────

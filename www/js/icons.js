@@ -108,6 +108,20 @@ const REC_ICON_SET     = ['card', 'film', 'music', 'tv', 'gamepad', 'laptop', 'b
                           'dumbbell', 'grad', 'cart', 'news', 'lock', 'wifi', 'bolt', 'home'];
 const PROFILE_ICON_SET = ['chart', 'briefcase', 'building', 'bag', 'home', 'user', 'users', 'rocket', 'sprout', 'bulb'];
 
+// Custom-category colors: [id, light-theme shade, dark-theme shade, en, pt]. Stored by id.
+const CAT_COLORS = [
+  ['indigo', '#4338ca', '#a5b4fc', 'Indigo', 'Índigo'],   ['sky', '#0369a1', '#7dd3fc', 'Sky', 'Céu'],
+  ['emerald', '#047857', '#6ee7b7', 'Emerald', 'Esmeralda'], ['amber', '#b45309', '#fcd34d', 'Amber', 'Âmbar'],
+  ['red', '#b91c1c', '#fca5a5', 'Red', 'Vermelho'],      ['pink', '#be185d', '#f9a8d4', 'Pink', 'Rosa'],
+  ['violet', '#6d28d9', '#c4b5fd', 'Violet', 'Violeta'],  ['slate', '#475569', '#cbd5e1', 'Slate', 'Ardósia'],
+];
+function catColorIds() { return CAT_COLORS.map(c => c[0]); }
+
+// " tinted tint-<color>" for a custom category with a color (class suffix for tiles).
+function catTint(c) {
+  return c && c.custom && catColorIds().includes(c.color) ? ` tinted tint-${c.color}` : '';
+}
+
 // Default icon per entity kind (also the migration fallback).
 const ICON_DEFAULT = { category: 'box', goal: 'target', recurring: 'card', profile: 'user' };
 
@@ -161,6 +175,10 @@ function migrateIcons() {
   });
   fill(state.customCategories && state.customCategories.expense, ICON_DEFAULT.category);
   fill(state.customCategories && state.customCategories.income,  ICON_DEFAULT.category);
+  // Custom categories also get a color tint (cycled through the palette).
+  ['expense', 'income'].forEach(type => ((state.customCategories || {})[type] || []).forEach((c, i) => {
+    if (c && !c.color) { c.color = CAT_COLORS[i % CAT_COLORS.length][0]; changed = true; }
+  }));
   fill(state.goals,     ICON_DEFAULT.goal);
   fill(state.recurring, ICON_DEFAULT.recurring);
   return changed;

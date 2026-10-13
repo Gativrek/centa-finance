@@ -82,6 +82,7 @@ function resolveTheme() {
 }
 
 function applyTheme() {
+  if (document.getElementById('sheet-cat') && document.getElementById('sheet-cat').classList.contains('open')) setTimeout(renderCatColors);
   document.documentElement.dataset.theme  = resolveTheme();
   document.documentElement.dataset.accent = appAccent;
   document.querySelectorAll('#theme-seg button').forEach(b => b.classList.toggle('active', b.dataset.themeMode === appTheme));

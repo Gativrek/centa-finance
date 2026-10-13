@@ -163,7 +163,7 @@ function renderEntry() {
   document.getElementById('entry-cats').innerHTML = shown.map(c => {
     const on = c.id === entry.cat;
     return `<button type="button" class="cat-chip${on ? ' active' : ''}${c.custom ? ' custom' : ''}" aria-pressed="${on}" onclick="pickEntryCat('${c.id}')">
-      <span class="cat-chip-ico">${iconSvg(c.icon, 20)}</span><span class="cat-chip-label">${escapeHtml(c.label)}</span></button>`;
+      <span class="cat-chip-ico${catTint(c)}">${iconSvg(c.icon, 20)}</span><span class="cat-chip-label">${escapeHtml(c.label)}</span></button>`;
   }).join('') + more;
 
   const today = todayIso(), yest = isoShift(today, -1);

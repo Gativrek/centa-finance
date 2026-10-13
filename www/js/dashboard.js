@@ -121,7 +121,7 @@ function txRowHtml(t) {
   const sub = [note ? c.label : null, mi ? mi.name : null].filter(Boolean).join(' · ');
   const amt = t.type === 'income' ? '+' + fmt(t.amount) : t.type === 'savings' ? '→ ' + fmt(t.amount) : '−' + fmt(t.amount);
   return `<button class="tx-row" onclick="openEditModal('${t.id}')">
-    <span class="tx-tile ${t.type}${c.custom ? ' custom' : ''}">${iconSvg(c.icon, 20)}</span>
+    <span class="tx-tile ${t.type}${catTint(c)}">${iconSvg(c.icon, 20)}</span>
     <span class="tx-main"><span class="tx-title">${escapeHtml(title)}</span>${sub ? `<span class="tx-sub">${escapeHtml(sub)}</span>` : ''}</span>
     <span class="tx-amt ${t.type}">${balanceHidden ? '••••••' : amt}</span>
   </button>`;

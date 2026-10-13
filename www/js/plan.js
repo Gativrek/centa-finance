@@ -245,7 +245,7 @@ function renderBudgetPlan() {
       : (daysLeft ? tr('per_day_of', { day: fmtWhole(left / daysLeft), limit: fmtWhole(limit) }) : tr('of_amt', { a: fmtWhole(s), b: fmtWhole(limit) }));
     const label = st.cls === 'over' ? tr('over_title') : pos.state === 'past' ? tr('pace_within') : tr(st.cls === 'warn' ? 'pace_ahead' : 'pace_ok');
     return `<button class="bud-row bud-row-btn" onclick="openBudgetSheet('${cat}')">
-      <span class="tx-tile">${iconSvg(c.icon, 20)}</span>
+      <span class="tx-tile${catTint(c)}">${iconSvg(c.icon, 20)}</span>
       <span class="bud-body">
         <span class="bud-top"><span class="bud-name">${escapeHtml(c.label)}</span>
           <span class="bud-left${left < 0 ? ' over' : ''}">${mask(left < 0 ? '−' + fmt(-left) : fmt(left))} ${left < 0 ? '' : `<small>${tr('left_suffix')}</small>`}</span></span>
@@ -311,36 +311,92 @@ function setCatTab(type) {
   renderCategoryList();
 }
 
+// Manage › Categorias: the user's own categories for the current type (tap → edit).
 function renderCategoryList() {
   const wrap = document.getElementById('cat-list-wrap');
   if (!wrap) return;
   const customs = state.customCategories[catTab] || [];
   if (!customs.length) {
-    wrap.innerHTML = `<div class="card card-sm" style="color:var(--muted);font-size:13px;text-align:center;padding:14px">${catTab === 'income' ? tr('no_custom_inc') : tr('no_custom_exp')}</div>`;
+    wrap.innerHTML = `<div class="card list-card plan-list"><div class="list-empty">${catTab === 'income' ? tr('no_custom_inc') : tr('no_custom_exp')}</div></div>`;
     return;
   }
-  wrap.innerHTML = `<div class="card card-sm">${customs.map(c => `
-    <div class="cat-item">
-      <span class="cat-item-label">${iconSvg(safeIcon(c.icon, ICON_DEFAULT.category), 18)}${c.label}</span>
-      <button class="cat-item-del" onclick="deleteCategory('${c.id}','${catTab}')">×</button>
-    </div>`).join('')}</div>`;
+  const uses = {};
+  state.transactions.forEach(t => { uses[t.category] = (uses[t.category] || 0) + 1; });
+  wrap.innerHTML = `<div class="card list-card plan-list">${customs.map(c => {
+    const n = uses[c.id] || 0;
+    return `<button class="tx-row" onclick="openCatSheet('${c.id}')">
+      <span class="tx-tile${catTint({ ...c, custom: true })}">${iconSvg(safeIcon(c.icon, ICON_DEFAULT.category), 20)}</span>
+      <span class="tx-main"><span class="tx-title">${escapeHtml(c.label)}</span><span class="tx-sub">${tr(n === 1 ? 'cat_uses_one' : 'cat_uses', { n })}</span></span>
+      <span class="goal-card-chev">${iconSvg('chev', 16)}</span>
+    </button>`;
+  }).join('')}</div>`;
+}
+
+// Category sheet: add (no id) or edit (id) a custom category of the current type.
+let editingCatId = null;
+function openCatSheet(id) {
+  const c = id ? (state.customCategories[catTab] || []).find(x => x.id === id) : null;
+  editingCatId = c ? c.id : null;
+  document.getElementById('cat-name').value = c ? c.label : '';
+  if (c) setIconPicker('cat-icon-picker', 'cat-icon', safeIcon(c.icon, ICON_DEFAULT.category));
+  else resetIconPicker('cat-icon-picker', 'cat-icon');
+  // New categories get the first color not used yet in this type.
+  const used = (state.customCategories[catTab] || []).map(x => x.color);
+  document.getElementById('cat-color').value = c && c.color ? c.color : (catColorIds().find(k => !used.includes(k)) || 'indigo');
+  document.getElementById('cat-sheet-title').textContent = tr(c ? 'edit_category' : 'new_category');
+  document.getElementById('cat-submit').textContent = tr(c ? 'save_changes' : 'add_category');
+  document.getElementById('cat-delete').style.display = c ? '' : 'none';
+  renderCatColors();
+  syncCatPreview();
+  openSheet('sheet-cat');
+}
+
+function renderCatColors() {
+  const cur = document.getElementById('cat-color').value;
+  const dark = resolveTheme() === 'dark';
+  document.getElementById('cat-color-row').innerHTML = CAT_COLORS.map(([id, light, darkHex, en, pt]) =>
+    `<button type="button" class="accent-dot${id === cur ? ' active' : ''}" style="background:${dark ? darkHex : light};color:${dark ? darkHex : light}" aria-pressed="${id === cur}" aria-label="${appLang === 'pt' ? pt : en}" onclick="pickCatColor('${id}')"></button>`).join('');
+}
+
+function pickCatColor(id) {
+  document.getElementById('cat-color').value = id;
+  renderCatColors();
+  syncCatPreview();
+}
+
+function syncCatPreview() {
+  const tile = document.getElementById('cat-preview-tile');
+  if (!tile) return;
+  const color = document.getElementById('cat-color').value;
+  tile.className = 'tx-tile' + catTint({ custom: true, color });
+  tile.innerHTML = iconSvg(safeIcon(document.getElementById('cat-icon').value, ICON_DEFAULT.category), 20);
+  document.getElementById('cat-preview-name').textContent = document.getElementById('cat-name').value.trim() || tr('new_category');
+}
+
+function deleteCategoryFromSheet() {
+  if (!editingCatId) return;
+  const id = editingCatId;
+  closeSheet('sheet-cat');
+  deleteCategory(id, catTab);
 }
 
 function addCategory(e) {
   e.preventDefault();
   const name = document.getElementById('cat-name').value.trim();
   if (!name) return;
-  const icon = document.getElementById('cat-icon').value || ICON_DEFAULT.category;
-  const id = 'cat_' + uid();
-  state.customCategories[catTab].push({ id, label: name, icon });
+  const icon  = safeIcon(document.getElementById('cat-icon').value, ICON_DEFAULT.category);
+  const color = catColorIds().includes(document.getElementById('cat-color').value) ? document.getElementById('cat-color').value : 'indigo';
+  const existing = editingCatId && (state.customCategories[catTab] || []).find(c => c.id === editingCatId);
+  if (existing) Object.assign(existing, { label: name, icon, color });
+  else state.customCategories[catTab].push({ id: 'cat_' + uid(), label: name, icon, color });
   save();
-  document.getElementById('cat-name').value = '';
-  resetIconPicker('cat-icon-picker', 'cat-icon');
+  editingCatId = null;
   renderCategoryList();
   rebuildRecCategory();
   renderBudgets();
+  renderPage(currentPage);
   closeSheet('sheet-cat');
-  showToast(tr('toast_cat_added'));
+  showToast(tr(existing ? 'toast_cat_saved' : 'toast_cat_added'));
 }
 
 function deleteCategory(id, type) {

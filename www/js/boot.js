@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Category form
   document.getElementById('cat-form').onsubmit = addCategory;
-  initIconPicker('cat-icon-picker', 'cat-icon', CAT_ICON_SET);
+  initIconPicker('cat-icon-picker', 'cat-icon', CAT_ICON_SET, syncCatPreview);
 
   // Recurring / Subscriptions form
   document.getElementById('recurring-form').onsubmit = submitRecurring;

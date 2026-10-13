@@ -224,12 +224,13 @@
 
     <!-- Categories panel -->
     <div class="manage-panel" id="manage-categories">
-      <div class="view-tabs" style="margin-bottom:8px">
-        <button class="view-tab active" id="cat-tab-expense" onclick="setCatTab('expense')" data-i18n="cat_tab_expense">💸 Expense</button>
-        <button class="view-tab" id="cat-tab-income" onclick="setCatTab('income')" data-i18n="cat_tab_income">💰 Income</button>
+      <div class="seg3 seg2 plan-seg" role="group" data-i18n-aria="type" aria-label="Type">
+        <button type="button" class="active" id="cat-tab-expense" onclick="setCatTab('expense')" data-i18n="cat_tab_expense">Expense</button>
+        <button type="button" id="cat-tab-income" onclick="setCatTab('income')" data-i18n="cat_tab_income">Income</button>
       </div>
+      <p class="manage-note" data-i18n="cat_note">Built-in categories keep their own icons — these are the ones you created.</p>
       <div id="cat-list-wrap"></div>
-      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-cat')" data-i18n="add_category_btn">+ Add category</button>
+      <button class="dash-add" onclick="openCatSheet()" data-i18n="add_category_btn">+ Add category</button>
     </div>
 
 
@@ -395,19 +396,29 @@
   <div id="sheet-cat" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-cat')">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h2 data-i18n="new_category">New category</h2>
+      <h2 id="cat-sheet-title" data-i18n="new_category">New category</h2>
+      <div class="cat-preview" aria-hidden="true">
+        <span class="tx-tile" id="cat-preview-tile"></span>
+        <span class="tx-main"><span class="tx-title" id="cat-preview-name"></span><span class="tx-sub" data-i18n="cat_preview_sub">Preview</span></span>
+      </div>
       <form id="cat-form">
         <div class="form-group">
-          <label data-i18n="icon">Icon</label>
+          <label for="cat-name" data-i18n="name">Name</label>
+          <input id="cat-name" type="text" placeholder="Pet Care" data-i18n-ph="ph_cat" maxlength="24" required oninput="syncCatPreview()" />
+        </div>
+        <div class="form-group">
+          <label><span data-i18n="icon">Icon</span> <span class="label-note" data-i18n="cat_icons_note">for your own categories</span></label>
           <div class="icon-picker" id="cat-icon-picker"></div>
           <input type="hidden" id="cat-icon" value="" />
         </div>
         <div class="form-group">
-          <label data-i18n="name">Name</label>
-          <input id="cat-name" type="text" placeholder="Pet Care" data-i18n-ph="ph_cat" required />
+          <label data-i18n="color">Color</label>
+          <div class="accent-row cat-color-row" id="cat-color-row"></div>
+          <input type="hidden" id="cat-color" value="" />
         </div>
-        <button type="submit" class="btn" data-i18n="add_category">Add Category</button>
+        <button type="submit" class="btn" id="cat-submit" data-i18n="add_category">Add Category</button>
       </form>
+      <button class="btn btn-outline btn-danger" id="cat-delete" style="display:none" onclick="deleteCategoryFromSheet()" data-i18n="delete">Delete</button>
       <button class="btn btn-outline" onclick="closeSheet('sheet-cat')" data-i18n="cancel">Cancel</button>
     </div>
   </div>
