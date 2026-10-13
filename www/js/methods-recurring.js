@@ -264,33 +264,95 @@ function renderRecurringDashboard() {
     </div>`).join('')}</div>`;
 }
 
+// Next date a subscription will charge (today included if not billed yet).
+function nextChargeDate(r) {
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const iso = d => isoDate(d);
+  const f = recFreq(r);
+  const log = state.recurringLog[r.id] || [];
+  if (f === 'weekly') {
+    const wd = r.dayOfWeek == null ? 1 : r.dayOfWeek;
+    const d = new Date(today);
+    const billedToday = log.includes('W' + iso(today));
+    d.setDate(d.getDate() + (((wd - d.getDay() + 7) % 7) || (billedToday ? 7 : 0)));
+    return iso(d);
+  }
+  const at = (y, m) => { const last = new Date(y, m + 1, 0).getDate(); return new Date(y, m, Math.min(r.dayOfMonth || 1, last), 12); };
+  if (f === 'yearly') {
+    const mo = (r.billMonth || 1) - 1;
+    let d = at(today.getFullYear(), mo);
+    if (d < today || log.includes('Y' + today.getFullYear())) d = at(today.getFullYear() + 1, mo);
+    return iso(d);
+  }
+  let d = at(today.getFullYear(), today.getMonth());
+  if (d < today || log.includes(localYm(today))) d = at(today.getFullYear(), today.getMonth() + 1);
+  return iso(d);
+}
+
+// Plan › Contas: yearly cost, this month's remaining charges on a timeline, and every
+// subscription ordered by its next charge (tap → edit, where pause/delete live).
 function renderRecurringList() {
   const wrap = document.getElementById('recurring-list');
+  const head = document.getElementById('bills-head');
+  const month = document.getElementById('bills-month');
   if (!wrap) return;
+  const mask = v => balanceHidden ? '••••••' : v;
+  const active = state.recurring.filter(r => r.active);
+  const yearly = active.reduce((s, r) => s + monthlyEquiv(r) * 12, 0);
+
   if (!state.recurring.length) {
-    wrap.innerHTML = `<div style="padding:12px 16px;color:var(--muted);font-size:14px;text-align:center">${tr('no_subs')}</div>`;
+    head.innerHTML = '';
+    month.style.display = 'none';
+    wrap.innerHTML = `<div class="plan-empty">${iconSvg('repeat', 28)}<p>${tr('no_subs_plan')}</p></div>`;
     return;
   }
-  wrap.innerHTML = state.recurring.map(r => {
-    const cat = catInfo(r.category);
-    const mi  = methodInfo(r.method);
-    return `<div class="goal-list-item" style="${r.active ? '' : 'opacity:0.5'}">
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <span style="font-size:15px;display:flex;align-items:center;gap:8px">${iconSvg(safeIcon(r.icon, ICON_DEFAULT.recurring), 18)}<strong>${r.name}</strong></span>
-        <span style="font-weight:600;color:var(--red)">-${fmt(r.amount)}</span>
-      </div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px">${cat.label} · ${recurringWhenLabel(r)}</div>
-      ${mi ? `<div class="tx-method" style="margin-top:4px"><span class="dot" style="background:${mi.color}"></span>${escapeHtml(mi.name)}</div>` : ''}
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button class="btn btn-outline" style="flex:1;font-size:12px;padding:6px"
-          onclick="openEditRecurring('${r.id}')">✏ ${tr('edit')}</button>
-        <button class="btn btn-outline" style="flex:1;font-size:12px;padding:6px"
-          onclick="toggleRecurring('${r.id}')">${r.active ? tr('pause') : tr('resume')}</button>
-        <button class="btn btn-outline" style="flex:1;font-size:12px;padding:6px;color:var(--red);border-color:var(--red)"
-          onclick="deleteRecurring('${r.id}')">🗑 ${tr('delete')}</button>
-      </div>
+  head.innerHTML = `<h2>${tr('bills_title')}</h2><span>${mask(tr('per_year', { amt: fmt(yearly) }))}</span>`;
+
+  const ym = localYm(new Date());
+  const pos = monthPosition(ym);
+  const due = billsDue(ym);
+  const dueTotal = due.reduce((s, b) => s + b.amount, 0);
+  const x = iso => (pos.days > 1 ? (+iso.slice(8, 10) - 1) / (pos.days - 1) * 100 : 0).toFixed(1);
+  const maxAmt = Math.max(...due.map(b => b.amount), 1);
+  month.style.display = '';
+  month.innerHTML = `
+    <div class="plan-sum-top"><span class="bills-still">${tr('still_due', { month: new Date().toLocaleDateString(dateLocale(), { month: 'long' }) })}</span>
+      <strong class="bills-total">${mask(fmt(dueTotal))}</strong></div>
+    <div class="bill-line" role="img" aria-label="${due.map(b => b.r.name + ' ' + b.date.slice(8, 10)).join(', ') || tr('no_bills_left')}">
+      <i class="bl-track"></i><i class="bl-past" style="width:${(pos.frac * 100).toFixed(1)}%"></i>
+      <i class="bl-today" style="left:${(pos.frac * 100).toFixed(1)}%"></i>
+      ${due.map(b => { const s = 10 + Math.round(6 * b.amount / maxAmt); return `<i class="bl-dot" style="left:${x(b.date)}%;width:${s}px;height:${s}px"></i>`; }).join('')}
+      <span class="bl-label" style="left:${(pos.frac * 100).toFixed(1)}%">${tr('today')}</span>
+      <span class="bl-edge">1</span><span class="bl-edge end">${pos.days}</span>
     </div>`;
+
+  const rows = state.recurring.map(r => ({ r, next: r.active ? nextChargeDate(r) : '9999' }))
+    .sort((a, b) => a.next.localeCompare(b.next));
+  const soonest = rows.find(x => x.r.active);
+  wrap.innerHTML = rows.map(({ r, next }) => {
+    const mi = methodInfo(r.method);
+    const sub = [tr('freq_' + recFreq(r)), mi ? mi.name : null].filter(Boolean).join(' · ');
+    const when = r.active ? new Date(next + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' }) : tr('paused');
+    return `<button class="tx-row${r.active ? '' : ' paused'}" onclick="openEditRecurring('${r.id}')">
+      <span class="tx-tile">${iconSvg(safeIcon(r.icon, ICON_DEFAULT.recurring), 20)}</span>
+      <span class="tx-main"><span class="tx-title">${escapeHtml(r.name)}</span><span class="tx-sub">${escapeHtml(sub)}</span></span>
+      <span class="bill-row-right"><span class="tx-amt">${mask(fmt(r.amount))}</span>
+        <span class="bill-row-when${soonest && soonest.r === r ? ' soon' : ''}">${when}</span></span>
+    </button>`;
   }).join('');
+}
+
+function toggleRecurringFromSheet() {
+  if (!editingRecId) return;
+  toggleRecurring(editingRecId);
+  closeSheet('sheet-rec');
+}
+
+function deleteRecurringFromSheet() {
+  if (!editingRecId) return;
+  const id = editingRecId;
+  closeSheet('sheet-rec');
+  deleteRecurring(id);
 }
 
 function toggleRecurring(id) {
@@ -344,6 +406,7 @@ function openRecSheet() {
   document.getElementById('rec-weekday').value = '1';
   document.getElementById('rec-month').value   = '1';
   document.getElementById('rec-method').value  = '';
+  document.getElementById('rec-edit-actions').style.display = 'none';
   syncRecFrequencyFields();
   openSheet('sheet-rec');
 }
@@ -368,6 +431,8 @@ function openEditRecurring(id) {
   document.getElementById('rec-month').value   = String(r.billMonth || 1);
   syncRecFrequencyFields();
   document.getElementById('rec-method').value  = r.method || '';
+  document.getElementById('rec-edit-actions').style.display = '';
+  document.getElementById('rec-pause-btn').textContent = tr(r.active ? 'pause_sub' : 'resume_sub');
   openSheet('sheet-rec');
 }
 

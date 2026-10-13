@@ -195,8 +195,10 @@
 
     <!-- Subscriptions panel -->
     <div class="plan-panel" id="plan-subs" role="tabpanel">
-      <div class="card card-sm" id="recurring-list"></div>
-      <button class="btn btn-outline plan-add" onclick="openRecSheet()" data-i18n="add_sub_btn">+ Add subscription</button>
+      <div class="plan-head" id="bills-head"></div>
+      <div class="card plan-card" id="bills-month"></div>
+      <div class="card list-card plan-list" id="recurring-list"></div>
+      <button class="dash-add" onclick="openRecSheet()" data-i18n="add_sub_btn">+ Add subscription</button>
     </div>
 
     <!-- Budgets panel -->
@@ -482,6 +484,10 @@
         </div>
         <button type="submit" class="btn" id="rec-submit-btn" data-i18n="add_subscription">Add Subscription</button>
       </form>
+      <div class="sheet-actions" id="rec-edit-actions" style="display:none">
+        <button type="button" class="btn btn-outline" id="rec-pause-btn" onclick="toggleRecurringFromSheet()">Pause</button>
+        <button type="button" class="btn btn-outline btn-danger" onclick="deleteRecurringFromSheet()" data-i18n="delete">Delete</button>
+      </div>
       <button class="btn btn-outline" onclick="closeSheet('sheet-rec')" data-i18n="cancel">Cancel</button>
     </div>
   </div>

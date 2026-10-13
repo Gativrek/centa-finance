@@ -610,6 +610,23 @@ html.locked #lock-overlay { display: flex; }
 .goal-archive { height: 34px; margin-top: auto; }
 .goal-new { align-items: center; justify-content: center; border: 1.5px dashed var(--dashed); background: transparent; color: var(--text2); font-size: 14px; font-weight: 600; }
 
+.bills-still { font-size: 14px; color: var(--text2); }
+.bills-total { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bill-line { position: relative; height: 44px; margin-top: 14px; }
+.bill-line .bl-track, .bill-line .bl-past { position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--surface2); }
+.bill-line .bl-past { right: auto; background: var(--grey); }
+.bill-line .bl-today { position: absolute; top: 2px; width: 2px; height: 18px; margin-left: -1px; background: var(--accent); }
+.bill-line .bl-dot { position: absolute; top: 11px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink); }
+.bill-line .bl-label { position: absolute; top: 24px; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: var(--accent); }
+.bill-line .bl-edge { position: absolute; top: 24px; left: 0; font-size: 11px; color: var(--muted); }
+.bill-line .bl-edge.end { left: auto; right: 0; }
+.bill-row-right { display: flex; flex-direction: column; align-items: flex-end; }
+.bill-row-when { font-size: 12px; color: var(--muted); }
+.bill-row-when.soon { color: var(--accent); font-weight: 600; }
+.tx-row.paused { opacity: .55; }
+.sheet-actions { display: flex; gap: 8px; margin-top: 8px; }
+.sheet-actions .btn { flex: 1; margin-top: 0; }
+
 /* ── You page ── */
 .you-header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 .you-card { border: 1px solid var(--border); border-radius: 20px; }
