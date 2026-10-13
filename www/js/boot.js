@@ -34,12 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initGoalAmountInput();
   initIconPicker('goal-icon-picker', 'goal-icon', GOAL_ICON_SET);
 
-  // Edit modal
-  document.getElementById('edit-expense-btn').onclick = () => setEditType('expense');
-  document.getElementById('edit-income-btn').onclick  = () => setEditType('income');
-  document.getElementById('edit-savings-btn').onclick = () => setEditType('savings');
-  initEditAmountInput();
-
   // Category form
   document.getElementById('cat-form').onsubmit = addCategory;
   initIconPicker('cat-icon-picker', 'cat-icon', CAT_ICON_SET);

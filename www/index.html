@@ -378,49 +378,6 @@
     </div>
   </div>
 
-  <!-- ── EDIT TRANSACTION MODAL ── -->
-  <div id="edit-overlay" class="modal-overlay" onclick="if(event.target===this)closeEditModal()">
-    <div class="modal">
-      <div class="modal-handle"></div>
-      <h2 data-i18n="edit_transaction">Edit Transaction</h2>
-      <div class="form-group">
-        <label data-i18n="type">Type</label>
-        <div class="type-toggle">
-          <button type="button" id="edit-expense-btn" class="type-btn active-expense" data-i18n="t_expense">Expense</button>
-          <button type="button" id="edit-income-btn"  class="type-btn" data-i18n="t_income">Income</button>
-          <button type="button" id="edit-savings-btn" class="type-btn" data-i18n="t_savings">Savings</button>
-        </div>
-      </div>
-      <div class="form-group">
-        <label data-i18n="amount">Amount</label>
-        <input id="edit-amount" type="text" inputmode="numeric" placeholder="$0.00" autocomplete="off" autocorrect="off" spellcheck="false" />
-      </div>
-      <div class="form-group">
-        <label data-i18n="category">Category</label>
-        <select id="edit-category"></select>
-      </div>
-      <div class="form-group">
-        <label data-i18n="date">Date</label>
-        <input id="edit-date" type="date" />
-      </div>
-      <div class="form-group" id="edit-method-group" style="display:none">
-        <label data-i18n="method_paid_with">Paid with</label>
-        <select id="edit-method"></select>
-      </div>
-      <div class="form-group">
-        <label data-i18n="notes_optional">Notes (optional)</label>
-        <textarea id="edit-notes" placeholder="Add a note…" data-i18n-ph="ph_note"></textarea>
-      </div>
-      <div class="form-group" id="edit-move-group" style="display:none">
-        <label data-i18n="move_to_profile">Move to profile</label>
-        <select id="edit-move-profile" onchange="moveTxToProfile(this.value)"></select>
-      </div>
-      <button class="btn" onclick="submitEditTx()" data-i18n="save_changes">Save Changes</button>
-      <button class="btn btn-outline" onclick="duplicateTx()" data-i18n="duplicate">⧉ Duplicate</button>
-      <button class="btn btn-outline" onclick="closeEditModal()" data-i18n="cancel">Cancel</button>
-    </div>
-  </div>
-
   <!-- ── PLAN ADD SHEETS ── -->
   <div id="sheet-cat" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-cat')">
     <div class="modal">

@@ -72,10 +72,24 @@ function closeEntry() {
   entry.id = null;
 }
 
-// Edit-only actions (duplicate / move / delete). Filled in by the edit step.
+// Edit-only actions: duplicate, move to another profile (when there is one), delete.
 function syncEntryEditActions(tx) {
   const row = document.getElementById('entry-edit-actions');
-  if (row) row.style.display = tx ? '' : 'none';
+  if (!tx) { row.style.display = 'none'; row.innerHTML = ''; return; }
+  const others = getProfiles().filter(p => p.id !== activeProfileId());
+  const move = others.length ? `<label class="chip chip-select">${iconSvg('swap', 15)}
+      <select onchange="if(this.value)moveTxToProfile(this.value)" aria-label="${tr('move_to_profile')}">
+        <option value="">${tr('move_to_profile')}</option>${others.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}
+      </select></label>` : '';
+  row.innerHTML = `<button type="button" class="chip" onclick="duplicateTx()">${iconSvg('copy', 15)}${tr('duplicate_short')}</button>${move}
+    <button type="button" class="chip chip-danger" onclick="entryDelete()">${iconSvg('trash', 15)}${tr('delete')}</button>`;
+  row.style.display = '';
+}
+
+function entryDelete() {
+  const id = entry.id;
+  closeEntry();
+  deleteTx(id); // offers Undo in the toast
 }
 
 function setEntryType(type) {
