@@ -201,12 +201,15 @@
 
     <!-- Budgets panel -->
     <div class="plan-panel active" id="plan-budgets" role="tabpanel">
-      <div class="rollover-row">
-        <span><span data-i18n="rollover_label">Roll over unused budget</span> <span class="pro-tag" id="rollover-pro-tag">PRO</span></span>
-        <button type="button" id="rollover-switch" class="switch switch-sm" role="switch" aria-checked="false" onclick="toggleRollover()"><span class="knob"></span></button>
+      <div class="card plan-card">
+        <div id="budget-summary"></div>
+        <div class="plan-rollover">
+          <span><span data-i18n="rollover_label">Roll over unused budget</span> <span class="pro-tag" id="rollover-pro-tag">PRO</span></span>
+          <button type="button" id="rollover-switch" class="switch switch-sm" role="switch" aria-checked="false" onclick="toggleRollover()" data-i18n-aria="rollover_label" aria-label="Roll over unused budget"><span class="knob"></span></button>
+        </div>
       </div>
-      <div class="card card-sm" id="budget-list"></div>
-      <button class="btn btn-outline plan-add" onclick="openSheet('sheet-budget')" data-i18n="add_budget_btn">+ Add budget</button>
+      <div class="card list-card plan-list" id="budget-list"></div>
+      <button class="dash-add" onclick="openBudgetSheet()" data-i18n="add_budget_btn">+ Add budget</button>
     </div>
   </div>
 
@@ -486,7 +489,7 @@
   <div id="sheet-budget" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-budget')">
     <div class="modal">
       <div class="modal-handle"></div>
-      <h2 data-i18n="add_budget_title">Add budget</h2>
+      <h2 id="budget-sheet-title" data-i18n="add_budget_title">Add budget</h2>
       <form id="budget-form">
         <div class="form-group">
           <label data-i18n="category">Category</label>
@@ -498,6 +501,7 @@
         </div>
         <button type="submit" id="budget-submit" class="btn" data-i18n="set_budget">Set Budget</button>
       </form>
+      <button class="btn btn-outline btn-danger" id="budget-remove" onclick="removeBudgetFromSheet()" data-i18n="remove_budget" style="display:none">Remove budget</button>
       <button class="btn btn-outline" onclick="closeSheet('sheet-budget')" data-i18n="cancel">Cancel</button>
     </div>
   </div>

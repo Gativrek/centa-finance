@@ -254,46 +254,87 @@ function renderBudgets() {
   renderCategoryList();
   renderGoalList();
   renderRecurringList();
-  const list = document.getElementById('budget-list');
-  const entries = Object.entries(state.budgets);
-  const txs = txForMonth(state.currentMonth);
-  const spent = {};
-  txs.filter(t => t.type === 'expense').forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
-
-  if (entries.length === 0) {
-    list.innerHTML = `<div class="empty"><div class="icon">🎯</div><p>${tr('no_budgets')}</p></div>`;
-  } else {
-    list.innerHTML = entries.map(([cat]) => {
-      const { carry, limit } = effectiveBudget(cat);
-      const s = spent[cat] || 0;
-      const pct = limit > 0 ? Math.min((s / limit) * 100, 100) : 100;
-      const cls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : 'ok';
-      const c = catInfo(cat);
-      return `<div class="budget-item">
-        <div class="budget-row">
-          <div class="b-name">${iconSvg(c.icon, 16)}<strong>${c.label}</strong></div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <div class="b-amounts">${fmt(s)} / ${fmt(limit)}</div>
-            <button onclick="removeBudget('${cat}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">×</button>
-          </div>
-        </div>
-        <div class="budget-bar"><div class="budget-fill ${cls}" style="width:${pct}%"></div></div>
-        ${carryLabel(carry)}
-        ${pct >= 80 ? `<div style="font-size:11px;color:${pct>=100?'var(--red)':'var(--yellow)'};margin-top:4px">${pct>=100?tr('over_budget'):tr('pct_used',{pct:Math.round(pct)})}</div>` : ''}
-      </div>`;
-    }).join('');
-  }
-
-  // Populate budget category selector (only cats not already budgeted)
-  const sel = document.getElementById('budget-category');
-  const available = allCats('expense').filter(c => !state.budgets[c.id]);
-  sel.innerHTML = available.length
-    ? available.map(c => `<option value="${c.id}">${c.label}</option>`).join('')
-    : `<option value="">${tr('all_budgeted')}</option>`;
-  document.getElementById('budget-submit').disabled = available.length === 0;
+  renderBudgetPlan();
 
   // Keep subscription category dropdown in sync
   rebuildRecCategory();
+}
+
+// Plan › Orçamentos: month summary + every budget with pace marker and status.
+function renderBudgetPlan() {
+  const list = document.getElementById('budget-list');
+  const sum  = document.getElementById('budget-summary');
+  const ym   = state.currentMonth;
+  const pos  = monthPosition(ym);
+  const spent = {};
+  txForMonth(ym).filter(t => t.type === 'expense').forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
+  const mask = v => balanceHidden ? '••••••' : v;
+  const cats = Object.keys(state.budgets);
+
+  const rows = cats.map(cat => {
+    const { carry, limit } = effectiveBudget(cat);
+    const s = spent[cat] || 0;
+    return { cat, carry, limit, s, st: budgetStatus(s, limit, pos) };
+  });
+  const totalLimit = rows.reduce((a, r) => a + r.limit, 0);
+  const totalSpent = rows.reduce((a, r) => a + Math.min(r.s, r.limit) + Math.max(r.s - r.limit, 0), 0);
+  const usedPct = totalLimit ? totalSpent / totalLimit : 0;
+  const tick = pos.state === 'current' ? `<i class="bud-tick accent" style="left:${(pos.frac * 100).toFixed(1)}%"></i>` : '';
+
+  sum.innerHTML = cats.length ? `
+    <div class="plan-sum-top"><span class="kicker">${tr('pt_budgets')}</span>
+      <span class="plan-sum-meta">${tr('budgets_used', { pct: Math.round(usedPct * 100), month: Math.round(pos.frac * 100) })}</span></div>
+    <div class="plan-sum-main"><span class="plan-sum-amt${totalLimit - totalSpent < 0 ? ' neg' : ''}">${mask(fmt(totalLimit - totalSpent))}</span>
+      <span class="plan-sum-sub">${mask(tr('budgets_left', { amt: fmtWhole(totalLimit) }))}</span></div>
+    <div class="bud-track big"><div class="bud-fill ink" style="width:${Math.min(usedPct, 1) * 100}%"></div>${tick}</div>`
+    : `<div class="plan-empty">${iconSvg('target', 28)}<p>${tr('no_budgets_plan')}</p></div>`;
+
+  const rank = { over: 0, warn: 1, ok: 2 };
+  rows.sort((a, b) => rank[a.st.cls] - rank[b.st.cls] || b.st.pct - a.st.pct);
+  list.style.display = rows.length ? '' : 'none';
+  list.innerHTML = rows.map(({ cat, carry, limit, s, st }) => {
+    const c = catInfo(cat);
+    const left = limit - s;
+    const daysLeft = pos.state === 'current' ? pos.left + 1 : 0;
+    const right = st.cls === 'over'
+      ? tr('of_amt', { a: fmtWhole(s), b: fmtWhole(limit) })
+      : (daysLeft ? tr('per_day_of', { day: fmtWhole(left / daysLeft), limit: fmtWhole(limit) }) : tr('of_amt', { a: fmtWhole(s), b: fmtWhole(limit) }));
+    const label = st.cls === 'over' ? tr('over_title') : pos.state === 'past' ? tr('pace_within') : tr(st.cls === 'warn' ? 'pace_ahead' : 'pace_ok');
+    return `<button class="bud-row bud-row-btn" onclick="openBudgetSheet('${cat}')">
+      <span class="tx-tile">${iconSvg(c.icon, 20)}</span>
+      <span class="bud-body">
+        <span class="bud-top"><span class="bud-name">${escapeHtml(c.label)}</span>
+          <span class="bud-left${left < 0 ? ' over' : ''}">${mask(left < 0 ? '−' + fmt(-left) : fmt(left))} ${left < 0 ? '' : `<small>${tr('left_suffix')}</small>`}</span></span>
+        <span class="bud-track"><span class="bud-fill ${st.cls}" style="width:${Math.min(st.pct, 1) * 100}%"></span>${pos.state === 'current' ? `<i class="bud-tick" style="left:${(pos.frac * 100).toFixed(1)}%"></i>` : ''}</span>
+        <span class="bud-foot"><span class="bud-status ${st.cls}">${label}</span><span>${mask(right)}</span></span>
+        ${carryLabel(carry)}
+      </span>
+    </button>`;
+  }).join('');
+}
+
+// Add (no cat) or edit (cat) a budget in the same sheet.
+let editingBudgetCat = null;
+function openBudgetSheet(cat) {
+  editingBudgetCat = cat || null;
+  const sel = document.getElementById('budget-category');
+  const available = cat ? [catInfo(cat) && { id: cat, label: catInfo(cat).label }] : allCats('expense').filter(c => !state.budgets[c.id]);
+  sel.innerHTML = available.length
+    ? available.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('')
+    : `<option value="">${tr('all_budgeted')}</option>`;
+  sel.disabled = !!cat;
+  document.getElementById('budget-amount').value = cat ? state.budgets[cat] : '';
+  document.getElementById('budget-submit').disabled = available.length === 0;
+  document.getElementById('budget-sheet-title').textContent = tr(cat ? 'edit_budget' : 'add_budget_title');
+  document.getElementById('budget-remove').style.display = cat ? '' : 'none';
+  openSheet('sheet-budget');
+}
+
+function removeBudgetFromSheet() {
+  if (!editingBudgetCat) return;
+  closeSheet('sheet-budget');
+  removeBudget(editingBudgetCat);
+  editingBudgetCat = null;
 }
 
 function addBudget(e) {

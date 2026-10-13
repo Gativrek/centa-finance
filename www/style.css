@@ -564,6 +564,37 @@ html.locked #lock-overlay { display: flex; }
 .plan-seg { margin: 4px 16px 14px; }
 .plan-seg button { height: 44px; }
 
+.plan-card { margin: 0 16px 10px; padding: 18px; border-radius: 20px; border: 1px solid var(--border); }
+.plan-sum-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.plan-sum-meta { font-size: 13px; color: var(--muted); }
+.plan-sum-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; }
+.plan-sum-amt { font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif; font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.plan-sum-amt.neg { color: var(--red); }
+.plan-sum-sub { font-size: 14px; color: var(--text2); }
+.bud-track.big { height: 10px; border-radius: 5px; margin-top: 12px; }
+.bud-track.big .bud-fill { height: 10px; border-radius: 5px; }
+.bud-fill.ink { background: var(--ink); }
+.bud-tick.accent { background: var(--accent); top: -4px; height: 18px; }
+.plan-rollover { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text2); }
+.plan-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 8px 4px; color: var(--muted); text-align: center; font-size: 14px; line-height: 1.45; }
+.plan-list { margin: 0 16px 10px; }
+.bud-row-btn { display: flex; gap: 12px; width: 100%; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+.bud-row-btn:last-child { border-bottom: none; }
+.bud-row-btn:active { background: var(--surface2); }
+.bud-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bud-row-btn .bud-track { margin-top: 8px; height: 6px; display: block; }
+.bud-row-btn .bud-fill { height: 6px; display: block; }
+.bud-row-btn .bud-tick { top: -3px; height: 12px; }
+.bud-left { font-size: 15px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bud-left small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.bud-left.over { color: var(--red); }
+.bud-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.bud-foot .bud-status { margin: 0; min-height: 0; font-weight: 600; color: var(--text2); }
+.bud-foot .bud-status.warn { color: var(--yellow); }
+.bud-foot .bud-status.over { color: var(--red); }
+.dash-add { display: block; width: calc(100% - 32px); margin: 0 16px 16px; min-height: 48px; border-radius: 14px; border: 1.5px dashed var(--dashed); background: transparent; color: var(--text2); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
+.btn-danger { color: var(--red); border-color: var(--red); }
+
 /* ── You page ── */
 .you-header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 .you-card { border: 1px solid var(--border); border-radius: 20px; }
