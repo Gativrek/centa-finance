@@ -41,15 +41,16 @@ function initEntrySheet() {
   document.getElementById('entry-date').addEventListener('change', e => { if (e.target.value) { entry.date = e.target.value; renderEntry(); } });
 }
 
-function openEntry(id) {
+// openEntry() adds, openEntry(id) edits; preset { type, cat } starts an add pre-filled.
+function openEntry(id, preset) {
   const tx = id ? state.transactions.find(t => t.id === id) : null;
   entry.id      = tx ? tx.id : null;
-  entry.type    = tx ? tx.type : 'expense';
+  entry.type    = tx ? tx.type : (preset && preset.type) || 'expense';
   entry.cents   = tx ? Math.round(tx.amount * 100) : 0;
   entry.date    = tx ? tx.date : todayIso();
   entry.allCats = false;
   const last = lastUsedCat(entry.type);
-  entry.cat = tx ? tx.category : (entryCats(entry.type).some(c => c.id === last) ? last : null);
+  entry.cat = tx ? tx.category : (preset && preset.cat) || (entryCats(entry.type).some(c => c.id === last) ? last : null);
   document.getElementById('entry-notes').value = tx ? (tx.notes || '') : '';
 
   rebuildMethodSelects();

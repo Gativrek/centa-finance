@@ -88,6 +88,7 @@ const ICONS = {
   pencil:    '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   plus:      '<path d="M12 5v14M5 12h14"/>',
   x:         '<path d="M6 6l12 12M18 6L6 18"/>',
+  check:     '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   chevUp:    '<path d="M18 15l-6-6-6 6"/>',
   more:      '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   backspace: '<path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 6M12 9l5 6"/>',

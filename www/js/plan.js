@@ -2,7 +2,6 @@
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
 // ── Savings Goals ─────────────────────────────────────────
-let goalCarouselIdx = 0;
 let goalRawCents    = 0;
 
 function goalProgress(goalId) {
@@ -25,110 +24,55 @@ function goalEta(goal) {
   return { done: false, perMonth, date: new Date(now.getFullYear(), now.getMonth() + Math.ceil(remaining / perMonth), 1) };
 }
 
-function renderGoalCarousel() {
-  const wrap   = document.getElementById('dash-goals');
-  const active = state.goals.filter(g => !g.archived);
-  if (!active.length) { wrap.innerHTML = ''; return; }
-  if (goalCarouselIdx >= active.length) goalCarouselIdx = 0;
-
-  const goal    = active[goalCarouselIdx];
-  const prog    = goalProgress(goal.id);
-  const pct     = Math.min((prog / goal.target) * 100, 100);
-  const rem     = Math.max(goal.target - prog, 0);
-  const complete = prog >= goal.target;
-  const showNav  = active.length > 1;
-
-  const navPrev = showNav ? `<button class="goal-nav-btn" onclick="prevGoal()">‹</button>` : '';
-  const navNext = showNav ? `<button class="goal-nav-btn" onclick="nextGoal()">›</button>` : '';
-  const dots    = active.length > 1 ? `<div class="goal-dots-wrap">${
-    active.map((_, i) => `<span class="goal-dot${i === goalCarouselIdx ? ' active' : ''}"></span>`).join('')
-  }</div>` : '';
-
-  const inner = complete ? `
-    <div class="goal-header"><span class="goal-emoji">${iconSvg(safeIcon(goal.icon, ICON_DEFAULT.goal), 20)}</span><span class="goal-name">${goal.name}</span></div>
-    <div class="goal-complete-msg">🎉 Congratulations! Goal complete!</div>
-    <div class="goal-bar-wrap"><div class="goal-bar-fill" style="width:100%"></div></div>
-    <div class="goal-remaining" style="margin-top:4px">${fmt(prog)} / ${fmt(goal.target)}</div>
-    <button onclick="archiveGoal('${goal.id}')" style="margin-top:10px;width:100%;padding:7px;background:var(--green);border:none;color:#fff;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer">Archive this goal ✓</button>
-  ` : `
-    <div class="goal-header"><span class="goal-emoji">${iconSvg(safeIcon(goal.icon, ICON_DEFAULT.goal), 20)}</span><span class="goal-name">${goal.name}</span></div>
-    <div class="goal-pct">${Math.round(pct)}%</div>
-    <div class="goal-bar-wrap"><div class="goal-bar-fill" style="width:${pct}%"></div></div>
-    <div class="goal-remaining">${fmt(rem)} remaining · ${fmt(prog)} / ${fmt(goal.target)}</div>
-  `;
-
-  wrap.innerHTML = `
-    <div class="goal-carousel-outer">
-      <div class="goal-carousel">
-        ${navPrev}
-        <div class="goals-card${complete ? ' complete' : ''}" id="goal-card-inner">${inner}</div>
-        ${navNext}
-      </div>
-      ${dots}
-    </div>`;
-
-  // Swipe support
-  const card = document.getElementById('goal-card-inner');
-  let sx = 0;
-  card.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-  card.addEventListener('touchend',   e => {
-    const dx = sx - e.changedTouches[0].clientX;
-    if (dx >  40) nextGoal();
-    if (dx < -40) prevGoal();
-  });
-}
-
-function prevGoal() {
-  const n = state.goals.filter(g => !g.archived).length;
-  goalCarouselIdx = (goalCarouselIdx - 1 + n) % n;
-  renderGoalCarousel();
-}
-function nextGoal() {
-  const n = state.goals.filter(g => !g.archived).length;
-  goalCarouselIdx = (goalCarouselIdx + 1) % n;
-  renderGoalCarousel();
-}
-
+// Plan › Metas: grid of goal cards (ring, amounts, estimated finish) + "New goal".
+// Tapping an active goal starts a savings entry toward it.
 function renderGoalList() {
   const wrap   = document.getElementById('goal-list-wrap');
+  const head   = document.getElementById('goal-head');
   const active = state.goals.filter(g => !g.archived);
-  if (!active.length) {
-    wrap.innerHTML = `<div class="card card-sm" style="color:var(--muted);font-size:13px;text-align:center;padding:14px">${tr('no_goals_yet')}</div>`;
-    return;
-  }
-  wrap.innerHTML = `<div class="card card-sm">${active.map(g => {
+  const mask = v => balanceHidden ? '••••••' : v;
+  const saved = active.reduce((s, g) => s + goalProgress(g.id), 0);
+  const open = active.filter(g => goalProgress(g.id) < g.target).length;
+  head.innerHTML = active.length
+    ? `<h2>${tr('pt_goals')}</h2><span>${mask(tr(open === 1 ? 'goals_saved_one' : 'goals_saved', { amt: fmtWhole(saved), n: open }))}</span>`
+    : '';
+  const C = 2 * Math.PI * 26;
+  const cards = active.map(g => {
     const prog = goalProgress(g.id);
-    const pct  = Math.min((prog / g.target) * 100, 100);
-    const rem  = Math.max(g.target - prog, 0);
-    const comp = prog >= g.target;
-    const fill = comp ? 'var(--green)' : 'var(--accent)';
-    return `<div class="goal-list-item">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <div style="display:flex;align-items:center;gap:7px">
-          ${iconSvg(safeIcon(g.icon, ICON_DEFAULT.goal), 18)}
-          <span style="font-weight:600;font-size:14px">${g.name}</span>
-        </div>
-        <span style="font-size:13px;font-weight:700;color:${fill}">${Math.round(pct)}%</span>
-      </div>
-      <div class="budget-bar" style="margin-bottom:5px"><div class="budget-fill ok" style="width:${pct}%;background:${fill}"></div></div>
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:12px;color:var(--muted)">${fmt(prog)} / ${fmt(g.target)}</span>
-        ${comp
-          ? `<button onclick="archiveGoal('${g.id}')" style="background:var(--green);border:none;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer">${tr('archive')}</button>`
-          : `<span style="font-size:12px;color:var(--muted)">${appLang === 'pt' ? tr('to_go') + ' ' + fmt(rem) : fmt(rem) + ' ' + tr('to_go')}</span>`}
-      </div>
-    </div>`;
-  }).join('')}</div>`;
+    const pct  = g.target > 0 ? Math.min(prog / g.target, 1) : 0;
+    const eta  = goalEta(g);
+    if (eta.done) {
+      return `<div class="goal-tile">
+        <span class="goal-done-ico">${iconSvg('check', 26)}</span>
+        <span class="goal-tile-name">${escapeHtml(g.name)}</span>
+        <span class="goal-tile-amt">${mask(tr('goal_reached_amt', { amt: fmtWhole(g.target) }))}</span>
+        <button class="chip goal-archive" onclick="archiveGoal('${g.id}')">${tr('archive_short')}</button>
+      </div>`;
+    }
+    const when = eta.date
+      ? tr('goal_eta_long', { when: eta.date.toLocaleDateString(dateLocale(), { month: 'short', year: 'numeric' }), amt: fmtWhole(eta.perMonth) })
+      : tr('goal_no_eta');
+    return `<button class="goal-tile" onclick="openEntry(null, { type: 'savings', cat: '${g.id}' })" aria-label="${escapeHtml(tr('goal_add_money', { name: g.name }))}">
+      <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="var(--surface2)" stroke-width="8"/>
+        <circle cx="32" cy="32" r="26" fill="none" stroke="var(--sav-bar)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/>
+        <text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="var(--text)" font-family="Barlow, sans-serif">${Math.round(pct * 100)}%</text>
+      </svg>
+      <span class="goal-tile-name">${iconSvg(safeIcon(g.icon, ICON_DEFAULT.goal), 15)}${escapeHtml(g.name)}</span>
+      <span class="goal-tile-amt">${mask(tr('of_amt', { a: fmtWhole(prog), b: fmtWhole(g.target) }))}</span>
+      <span class="goal-tile-eta">${when}</span>
+    </button>`;
+  });
+  wrap.innerHTML = cards.join('') + `<button class="goal-tile goal-new" onclick="openSheet('sheet-goal')">${iconSvg('plus', 24)}<span>${tr('new_goal')}</span></button>`;
 }
 
 function archiveGoal(id) {
   const goal = state.goals.find(g => g.id === id);
   if (!goal || !confirm(tr('confirm_archive', { name: goal.name }))) return;
   goal.archived = true;
-  goalCarouselIdx = 0;
   save();
   renderBudgets();
-  renderGoalCarousel();
+  renderDashboard();
 }
 
 function addGoal(e) {

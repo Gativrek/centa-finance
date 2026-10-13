@@ -595,6 +595,21 @@ html.locked #lock-overlay { display: flex; }
 .dash-add { display: block; width: calc(100% - 32px); margin: 0 16px 16px; min-height: 48px; border-radius: 14px; border: 1.5px dashed var(--dashed); background: transparent; color: var(--text2); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
 .btn-danger { color: var(--red); border-color: var(--red); }
 
+.plan-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 20px 10px; }
+.plan-head:empty { display: none; }
+.plan-head h2 { font-size: 17px; font-weight: 700; }
+.plan-head span { font-size: 13px; color: var(--muted); }
+.goal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 16px 16px; }
+.goal-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 168px; padding: 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.goal-tile:active { background: var(--surface2); }
+.goal-tile-name { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; line-height: 1.2; max-width: 100%; }
+.goal-tile-name .ico { color: var(--muted); }
+.goal-tile-amt { font-size: 13px; color: var(--text2); }
+.goal-tile-eta { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.goal-done-ico { width: 52px; height: 52px; border-radius: 50%; background: var(--green); color: var(--on-accent); display: flex; align-items: center; justify-content: center; }
+.goal-archive { height: 34px; margin-top: auto; }
+.goal-new { align-items: center; justify-content: center; border: 1.5px dashed var(--dashed); background: transparent; color: var(--text2); font-size: 14px; font-weight: 600; }
+
 /* ── You page ── */
 .you-header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 .you-card { border: 1px solid var(--border); border-radius: 20px; }
