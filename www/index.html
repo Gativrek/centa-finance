@@ -14,7 +14,8 @@
   <script>
     (function () {
       try {
-        var th = localStorage.getItem('ft_theme') || 'system';
+        // v4.0: new installs default to light; existing installs keep following the system.
+        var th = localStorage.getItem('ft_theme') || (localStorage.getItem('ft_onboarded') ? 'system' : 'light');
         var resolved = th === 'system'
           ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
           : th;

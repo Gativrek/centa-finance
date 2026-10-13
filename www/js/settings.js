@@ -70,7 +70,9 @@ function syncSecondaryCurrencyUI() {
 }
 
 // ── Theme & accent ───────────────────────────────────────
-let appTheme  = localStorage.getItem(KEYS.theme)  || 'system';
+// v4.0: new installs default to light; existing installs keep following the system
+// (mirrored by the inline theme script in index.html).
+let appTheme  = localStorage.getItem(KEYS.theme)  || (localStorage.getItem(KEYS.onboarded) ? 'system' : 'light');
 let appAccent = localStorage.getItem(KEYS.accent) || 'indigo';
 
 function resolveTheme() {
