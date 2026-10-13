@@ -21,15 +21,17 @@ import ee.forgr.capacitor.social.login.SocialLoginPlugin;
 // activity, which must forward it to the plugin — see onActivityResult below.
 public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {
 
-    // Match style.css :root colours exactly
-    private static final int COLOR_BG      = 0xFF0F172A; // status bar background
-    private static final int COLOR_SURFACE = 0xFF1E293B; // nav bar background
+    // Launch colours = the light theme in style.css (:root --bg / --nav-bg).
+    // Once the web app boots, SystemBars recolours the bars for the active theme.
+    private static final int COLOR_BG      = 0xFFF6F7F9; // status bar background
+    private static final int COLOR_SURFACE = 0xFFFFFFFF; // nav bar background
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         // Register custom plugins before the bridge initializes them.
         registerPlugin(FileSaver.class);
         registerPlugin(Billing.class);
+        registerPlugin(SystemBars.class);
 
         // ⚠️  MUST come before super.onCreate() so the window flag is set
         //     before Capacitor configures the WebView.
@@ -40,11 +42,11 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         getWindow().setStatusBarColor(COLOR_BG);
         getWindow().setNavigationBarColor(COLOR_SURFACE);
 
-        // White icons on dark bars
+        // Dark icons on the light launch bars (SystemBars flips them for dark theme)
         WindowInsetsControllerCompat ctrl = WindowCompat.getInsetsController(
                 getWindow(), getWindow().getDecorView());
-        ctrl.setAppearanceLightStatusBars(false);
-        ctrl.setAppearanceLightNavigationBars(false);
+        ctrl.setAppearanceLightStatusBars(true);
+        ctrl.setAppearanceLightNavigationBars(true);
 
         // Key insight from Android WebView team docs:
         // Padding must go on the PARENT CONTAINER (android.R.id.content),

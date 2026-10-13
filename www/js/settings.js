@@ -87,6 +87,19 @@ function applyTheme() {
   document.documentElement.dataset.accent = appAccent;
   document.querySelectorAll('#theme-seg button').forEach(b => b.classList.toggle('active', b.dataset.themeMode === appTheme));
   document.querySelectorAll('.accent-dot').forEach(d => d.classList.toggle('active', d.dataset.a === appAccent));
+  syncSystemBars();
+}
+
+// Match the browser/OS chrome to the theme: <meta name="theme-color"> on the web, and
+// the Android status + navigation bars via the native SystemBars plugin.
+function syncSystemBars() {
+  const css = getComputedStyle(document.documentElement);
+  const bg  = css.getPropertyValue('--bg').trim();
+  const nav = css.getPropertyValue('--nav-bg').trim();
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = bg;
+  const P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SystemBars;
+  if (P && P.setColors) P.setColors({ status: bg, nav, dark: resolveTheme() === 'dark' }).catch(() => {});
 }
 
 function setTheme(mode) { appTheme = mode;  localStorage.setItem(KEYS.theme, mode); applyTheme(); }
