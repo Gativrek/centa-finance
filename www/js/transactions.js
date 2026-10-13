@@ -46,7 +46,7 @@ function renderTransactions() {
   if (searching) hint.textContent = tr('search_results', { n: list.length });
 
   const emptyKey = searching ? 'no_tx_found' : calSelectedDay ? 'no_transactions' : 'no_tx_month';
-  document.getElementById('tx-list').innerHTML = list.length ? groupedTxHtml(list) : `<div class="list-empty">${tr(emptyKey)}</div>`;
+  document.getElementById('tx-list').innerHTML = list.length ? groupedTxHtml(list, { swipe: true }) : `<div class="list-empty">${tr(emptyKey)}</div>`;
 
   document.querySelectorAll('.filter-chip').forEach(chip => {
     const on = chip.dataset.filter === txFilter;
@@ -93,6 +93,76 @@ function renderHeat(txs) {
     <div class="heat-week" aria-hidden="true">${weekdays}</div>
     <div class="heat-grid">${cells}</div>
     <div class="heat-sel">${sel}</div>`;
+}
+
+// ── Swipe-to-reveal row actions ──────────────────────────
+// Pointer events cover touch and mouse; .swipe-front has touch-action: pan-y so vertical
+// scrolling stays native and only horizontal drags reach us.
+const SWIPE_W = 168; // 3 × 56px action buttons
+
+function setSwipe(wrap, open) {
+  const front = wrap.querySelector('.swipe-front');
+  front.style.transition = '';
+  front.style.transform = open ? `translateX(-${SWIPE_W}px)` : '';
+  wrap.classList.toggle('open', open);
+}
+
+function closeOpenSwipes(except) {
+  document.querySelectorAll('.swipe.open').forEach(w => { if (w !== except) setSwipe(w, false); });
+}
+
+function initSwipe(container) {
+  let drag = null, suppressClick = false;
+  container.addEventListener('pointerdown', e => {
+    const front = e.target.closest('.swipe-front');
+    if (!front) return;
+    const wrap = front.parentElement;
+    closeOpenSwipes(wrap);
+    drag = { front, wrap, x: e.clientX, y: e.clientY, base: wrap.classList.contains('open') ? -SWIPE_W : 0, dx: 0, active: false, id: e.pointerId };
+  });
+  container.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const mx = e.clientX - drag.x, my = e.clientY - drag.y;
+    if (!drag.active) {
+      if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { drag = null; return; }
+      if (Math.abs(mx) < 10) return;
+      drag.active = true;
+      drag.front.style.transition = 'none';
+      try { drag.front.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    drag.dx = Math.min(0, Math.max(-SWIPE_W, drag.base + mx));
+    drag.front.style.transform = `translateX(${drag.dx}px)`;
+  });
+  const end = () => {
+    if (!drag) return;
+    if (drag.active) { setSwipe(drag.wrap, drag.dx < -SWIPE_W / 2); suppressClick = true; }
+    drag = null;
+  };
+  container.addEventListener('pointerup', end);
+  container.addEventListener('pointercancel', end);
+  // A drag must not also "click" the row; tapping an open row just closes it.
+  container.addEventListener('click', e => {
+    const front = e.target.closest('.swipe-front');
+    if (suppressClick || (front && front.parentElement.classList.contains('open'))) {
+      if (front && !suppressClick) setSwipe(front.parentElement, false);
+      suppressClick = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+}
+
+function swipeAction(kind, id) {
+  if (kind === 'edit') { openEntry(id); return; }
+  if (kind === 'del') { deleteTx(id); return; }
+  const tx = state.transactions.find(t => t.id === id);
+  if (!tx) return;
+  const copy = { ...tx, id: uid(), date: todayIso() };
+  delete copy.recurringId;
+  state.transactions.push(copy);
+  save();
+  renderPage(currentPage);
+  showToast(tr('toast_tx_duplicated'));
 }
 
 function selectCalDay(iso) {

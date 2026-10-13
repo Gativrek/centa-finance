@@ -113,22 +113,31 @@ function dayLabel(iso) {
 function txSigned(t) { return t.type === 'income' ? t.amount : -t.amount; }
 
 // One transaction row (tap → edit). Notes are the title when present.
-function txRowHtml(t) {
+// opts.swipe wraps it with Duplicate / Edit / Delete revealed by swiping left.
+function txRowHtml(t, opts = {}) {
   const c = catInfo(t.category);
   const mi = methodInfo(t.method);
   const note = (t.notes || '').replace(/^🔄\s*/, '');
   const title = note || c.label;
   const sub = [note ? c.label : null, mi ? mi.name : null].filter(Boolean).join(' · ');
   const amt = t.type === 'income' ? '+' + fmt(t.amount) : t.type === 'savings' ? '→ ' + fmt(t.amount) : '−' + fmt(t.amount);
-  return `<button class="tx-row" onclick="openEditModal('${t.id}')">
+  const row = `<button class="tx-row${opts.swipe ? ' swipe-front' : ''}" onclick="openEditModal('${t.id}')">
     <span class="tx-tile ${t.type}${catTint(c)}">${iconSvg(c.icon, 20)}</span>
     <span class="tx-main"><span class="tx-title">${escapeHtml(title)}</span>${sub ? `<span class="tx-sub">${escapeHtml(sub)}</span>` : ''}</span>
     <span class="tx-amt ${t.type}">${balanceHidden ? '••••••' : amt}</span>
   </button>`;
+  if (!opts.swipe) return row;
+  // The actions are a touch shortcut; the edit sheet offers the same ones accessibly.
+  return `<div class="swipe">
+    <div class="swipe-actions" aria-hidden="true">
+      <button type="button" tabindex="-1" class="sw-dup" onclick="swipeAction('dup','${t.id}')">${iconSvg('copy', 18)}${tr('duplicate_short')}</button>
+      <button type="button" tabindex="-1" class="sw-edit" onclick="swipeAction('edit','${t.id}')">${iconSvg('pencil', 18)}${tr('edit')}</button>
+      <button type="button" tabindex="-1" class="sw-del" onclick="swipeAction('del','${t.id}')">${iconSvg('trash', 18)}${tr('delete')}</button>
+    </div>${row}</div>`;
 }
 
 // Day header + rows for a list of transactions (already sorted newest first).
-function groupedTxHtml(list) {
+function groupedTxHtml(list, opts = {}) {
   const days = [];
   list.forEach(t => {
     const last = days[days.length - 1];
@@ -136,7 +145,7 @@ function groupedTxHtml(list) {
   });
   return days.map(d => {
     const net = d.items.reduce((s, t) => s + txSigned(t), 0);
-    return `<div class="day-head"><span>${dayLabel(d.date)}</span><span>${balanceHidden ? '' : fmtSigned(net)}</span></div>${d.items.map(txRowHtml).join('')}`;
+    return `<div class="day-head"><span>${dayLabel(d.date)}</span><span>${balanceHidden ? '' : fmtSigned(net)}</span></div>${d.items.map(t => txRowHtml(t, opts)).join('')}`;
   }).join('');
 }
 

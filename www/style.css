@@ -680,6 +680,15 @@ html.locked #lock-overlay { display: flex; }
 .heat-sel { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; min-height: 34px; font-size: 13px; color: var(--text2); }
 .heat-clear { height: 32px; color: var(--accent); }
 
+.swipe { position: relative; overflow: hidden; }
+.swipe-actions { position: absolute; top: 0; right: 0; bottom: 0; display: flex; }
+.swipe-actions button { width: 56px; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; font-family: inherit; cursor: pointer; }
+.sw-dup { background: var(--surface2); color: var(--text); }
+.sw-edit { background: var(--border); color: var(--text); }
+.sw-del { background: #b42318; color: #fff; }
+.swipe-front { position: relative; background: var(--surface); transition: transform .2s ease; touch-action: pan-y; }
+.swipe.open .swipe-front { background: var(--raised); }
+
 /* ── You page ── */
 .you-header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 .you-card { border: 1px solid var(--border); border-radius: 20px; }

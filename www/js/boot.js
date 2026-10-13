@@ -20,6 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Center nav slot: add a transaction
   document.getElementById('nav-add-btn').addEventListener('click', () => openEntry());
 
+  // Activity: swipe-to-reveal row actions
+  initSwipe(document.getElementById('tx-list'));
+
   // Filter chips
   document.querySelectorAll('.filter-chip').forEach(chip => {
     chip.addEventListener('click', () => { txFilter = chip.dataset.filter; renderTransactions(); });
