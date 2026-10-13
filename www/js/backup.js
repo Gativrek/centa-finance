@@ -52,6 +52,7 @@ function applyBackupObject(data) {
   state.recurringLog     = data.recurringLog     || {};
   state.customCategories = data.customCategories || { expense: [], income: [] };
   state.paymentMethods   = data.paymentMethods   || [];  // v4; absent in v3 backups
+  migrateIcons();                                        // pre-v4.0 backups carry emoji only
   save();
   return true;
 }

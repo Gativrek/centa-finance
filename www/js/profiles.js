@@ -23,6 +23,7 @@ function ensureProfiles() {
   if (!localStorage.getItem(KEYS.profiles)) {
     localStorage.setItem(KEYS.profiles, JSON.stringify([{ id: 'default', name: tr('personal_profile'), emoji: '👤', color: '#6366f1' }]));
   }
+  migrateProfileIcons();
   const profs = getProfiles();
   if (!profs.some(p => p.id === activeProfileId())) {
     localStorage.setItem(KEYS.activeProfile, profs[0] ? profs[0].id : 'default');
@@ -49,6 +50,7 @@ function load() {
   state.recurringLog      = JSON.parse(localStorage.getItem(storeKey('recurringLog'))     || '{}');
   state.customCategories  = JSON.parse(localStorage.getItem(storeKey('customCategories')) || '{"expense":[],"income":[]}');
   state.paymentMethods    = JSON.parse(localStorage.getItem(storeKey('paymentMethods'))   || '[]');
+  if (migrateIcons()) save(); // v4.0: pre-redesign data gets line icons derived from its emoji
 }
 
 // ── Profile CRUD + switching ─────────────────────────────

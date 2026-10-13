@@ -301,31 +301,33 @@ function setLang(code) {
 
 function allCats(type) {
   // Built-in labels are translated per language; custom categories keep the user's text.
-  const base   = (CATEGORIES[type] || []).map(c => ({ id: c.id, emoji: c.emoji, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][c.id]) || c.label }));
-  const custom = (state.customCategories && state.customCategories[type]) || [];
+  const base   = (CATEGORIES[type] || []).map(c => ({ id: c.id, emoji: c.emoji, icon: c.icon, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][c.id]) || c.label }));
+  const custom = ((state.customCategories && state.customCategories[type]) || [])
+    .map(c => ({ ...c, icon: safeIcon(c.icon, ICON_DEFAULT.category), custom: true }));
   return [...base, ...custom];
 }
 
+// { label, icon, emoji?, custom?, color? } for any category id — built-in, custom, or a goal.
 function catInfo(id) {
   const found = [...CATEGORIES.expense, ...CATEGORIES.income, ...CATEGORIES.savings].find(c => c.id === id);
-  if (found) return { emoji: found.emoji, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][id]) || found.label };
+  if (found) return { emoji: found.emoji, icon: found.icon, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][id]) || found.label };
   for (const type of ['expense', 'income']) {
     const c = (state.customCategories[type] || []).find(c => c.id === id);
-    if (c) return c;
+    if (c) return { ...c, icon: safeIcon(c.icon, ICON_DEFAULT.category), custom: true };
   }
   const goal = state.goals.find(g => g.id === id);
-  if (goal) return { label: goal.name, emoji: goal.emoji || '🎯' };
-  return { label: id, emoji: '💸' };
+  if (goal) return { label: goal.name, emoji: goal.emoji || '🎯', icon: safeIcon(goal.icon, ICON_DEFAULT.goal) };
+  return { label: id, emoji: '💸', icon: ICON_DEFAULT.category };
 }
 
 // ── Payment methods (Centa Pro) ──────────────────────────
 // Non-sensitive metadata only (name, brand, colour, kind) — no card numbers,
 // no balances. A transaction's optional `method` field references one by id.
 const METHOD_KINDS = [
-  { id: 'card',  emoji: '💳', en: 'Card',  pt: 'Cartão' },
-  { id: 'pix',   emoji: '⚡', en: 'PIX',   pt: 'PIX' },
-  { id: 'cash',  emoji: '💵', en: 'Cash',  pt: 'Dinheiro' },
-  { id: 'other', emoji: '🏷️', en: 'Other', pt: 'Outro' },
+  { id: 'card',  emoji: '💳', icon: 'card', en: 'Card',  pt: 'Cartão' },
+  { id: 'pix',   emoji: '⚡', icon: 'pix',  en: 'PIX',   pt: 'PIX' },
+  { id: 'cash',  emoji: '💵', icon: 'cash', en: 'Cash',  pt: 'Dinheiro' },
+  { id: 'other', emoji: '🏷️', icon: 'tag',  en: 'Other', pt: 'Outro' },
 ];
 const METHOD_COLORS = ['#6366f1', '#ef4444', '#f59e0b', '#10b981', '#a855f7', '#06b6d4', '#ec4899', '#64748b'];
 function methodKindMeta(kind) { return METHOD_KINDS.find(k => k.id === kind) || METHOD_KINDS[3]; }
@@ -339,6 +341,6 @@ function methodInfo(id) {
   if (!id) return null;
   const m = (state.paymentMethods || []).find(x => x.id === id);
   if (!m) return null; // deleted method → treated as "none"
-  return { name: methodDisplayName(m), kind: m.kind, brand: m.brand || '', color: m.color || '#64748b', emoji: methodKindMeta(m.kind).emoji };
+  return { name: methodDisplayName(m), kind: m.kind, brand: m.brand || '', color: m.color || '#64748b', emoji: methodKindMeta(m.kind).emoji, icon: methodKindMeta(m.kind).icon };
 }
 
