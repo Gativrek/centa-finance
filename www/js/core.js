@@ -112,12 +112,12 @@ function toggleBalance() {
 
 // ── Navigation ───────────────────────────────────────────
 let currentPage = 'dashboard';
-const pages = ['dashboard', 'transactions', 'budgets', 'charts', 'you'];
+const pages = ['dashboard', 'transactions', 'budgets', 'charts', 'you', 'manage'];
 
 function showPage(id) {
   currentPage = id;
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
-  const tab = id === 'you' ? 'dashboard' : id; // You is reached from Home, so Home stays lit
+  const tab = (id === 'you' || id === 'manage') ? 'dashboard' : id; // reached from Home, so Home stays lit
   document.querySelectorAll('nav button[data-page]').forEach(b => {
     const on = b.dataset.page === tab;
     b.classList.toggle('active', on);
@@ -133,6 +133,7 @@ function renderPage(id) {
     case 'budgets':      renderBudgets(); break;
     case 'charts':       renderCharts(); break;
     case 'you':          renderYou(); break;
+    case 'manage':       renderManage(); break;
   }
 }
 

@@ -175,13 +175,21 @@ function initGoalAmountInput() {
 }
 
 // ── Plan sub-tabs + add sheets ───────────────────────────
-let planTab = 'categories';
+const PLAN_TABS = ['budgets', 'goals', 'subs'];
+let planTab = PLAN_TABS.includes(localStorage.getItem(KEYS.planTab)) ? localStorage.getItem(KEYS.planTab) : 'budgets';
 
+// Switch Plan's tab and remember it. Categories / cards live on the Manage page now.
 function setPlanTab(tab) {
+  if (tab === 'categories' || tab === 'methods') { openManage(tab); return; }
+  if (!PLAN_TABS.includes(tab)) tab = 'budgets';
   planTab = tab;
-  document.querySelectorAll('.plan-tab').forEach(b => b.classList.toggle('active', b.dataset.plan === tab));
+  localStorage.setItem(KEYS.planTab, tab);
+  document.querySelectorAll('#plan-tabs [data-plan]').forEach(b => {
+    const on = b.dataset.plan === tab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
   document.querySelectorAll('.plan-panel').forEach(p => p.classList.toggle('active', p.id === 'plan-' + tab));
-  if (tab === 'methods') renderPaymentMethods();
 }
 
 function openSheet(id)  { document.getElementById(id).classList.add('open'); }

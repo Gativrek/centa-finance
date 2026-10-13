@@ -97,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
   }
 
+  setPlanTab(planTab); // restore the last Plan tab
   applyTheme();
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (appTheme === 'system') applyTheme(); });
 

@@ -108,8 +108,15 @@ function renderYou() {
   if (sub) sub.textContent = localStorage.getItem(KEYS.driveBackupOn) === '1' ? driveLastLabel() : '';
 }
 
-// Categories and cards are still managed in Plan's tabs until the Plan redesign.
-function openManage(tab) {
-  showPage('budgets');
-  setPlanTab(tab);
+// Manage page: custom categories or cards & payment methods (opened from You).
+let manageKind = 'categories';
+function openManage(kind) {
+  manageKind = kind === 'methods' ? 'methods' : 'categories';
+  showPage('manage');
+}
+
+function renderManage() {
+  document.getElementById('manage-title').textContent = tr(manageKind === 'methods' ? 'you_cards' : 'pt_categories');
+  document.querySelectorAll('.manage-panel').forEach(p => { p.style.display = p.id === 'manage-' + manageKind ? '' : 'none'; });
+  if (manageKind === 'methods') renderPaymentMethods(); else renderCategoryList();
 }

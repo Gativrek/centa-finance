@@ -560,6 +560,10 @@ html.locked #lock-overlay { display: flex; }
   .entry-save { height: 52px; }
 }
 
+/* ── Plan tabs + Manage page ── */
+.plan-seg { margin: 4px 16px 14px; }
+.plan-seg button { height: 44px; }
+
 /* ── You page ── */
 .you-header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 .you-card { border: 1px solid var(--border); border-radius: 20px; }

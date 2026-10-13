@@ -8,8 +8,7 @@ let methodColor = METHOD_COLORS[0];
 function proCardsTap() {
   if (!isPro()) return;
   closeSheet('sheet-pro');
-  showPage('budgets');
-  setPlanTab('methods');
+  openManage('methods');
 }
 
 function proRolloverTap() {

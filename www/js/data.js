@@ -40,6 +40,7 @@ const KEYS = {
   driveBackupOn:     'ft_driveBackupOn',
   driveLastBackup:   'ft_driveLastBackup',
   // PIN app lock
+  planTab:           'ft_planTab',   // v4.0: last Plan tab opened
   lockOn:            'ft_lockOn',
   pinHash:           'ft_pinHash',
   pinSalt:           'ft_pinSalt',
