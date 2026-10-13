@@ -181,7 +181,12 @@ textarea { resize: none; height: 70px; }
 .pro-unlocked { text-align: center; font-size: 13px; font-weight: 600; color: var(--green); background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; margin-bottom: 12px; }
 .pro-feature { display: flex; gap: 12px; align-items: center; padding: 11px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; }
 .pro-feature.hl { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.pro-feature .pro-emoji { font-size: 22px; flex-shrink: 0; }
+.pro-feature .pro-emoji { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pro-hero-ico { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 18px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.lock-ico { width: 72px; height: 72px; margin-bottom: 14px; border-radius: 24px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.onb-logo { width: 80px; height: 80px; margin-bottom: 16px; border-radius: 26px; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; }
+.onb-ico { width: 44px; height: 44px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.review-x { display: flex; align-items: center; justify-content: center; }
 .pro-feature .pro-info { flex: 1; min-width: 0; }
 .pro-feature .pro-name { font-weight: 600; font-size: 14px; }
 .pro-feature .pro-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }

@@ -18,7 +18,7 @@ function showToast(msg, undoFn) {
   if (undoFn) {
     const btn = document.createElement('button');
     btn.textContent = 'Undo';
-    btn.style.cssText = 'background:var(--accent2);border:none;color:#fff;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0';
+    btn.style.cssText = 'background:var(--accent);border:none;color:var(--on-accent);padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0';
     btn.onclick = () => { undoFn(); t.style.opacity = '0'; };
     t.appendChild(btn);
   }

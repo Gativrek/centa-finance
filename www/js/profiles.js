@@ -131,10 +131,10 @@ function renderProfilesSheet() {
       <div style="display:flex;align-items:center;gap:10px">
         <button class="btn btn-outline" style="flex:1;justify-content:flex-start;text-align:left;font-size:15px;padding:10px 12px;${isActive ? 'font-weight:700' : ''}"
           onclick="switchProfile('${p.id}')">
-          ${iconSvg(safeIcon(p.icon, ICON_DEFAULT.profile), 18)} ${escapeHtml(p.name)} ${isActive ? '✓' : ''}
+          ${iconSvg(safeIcon(p.icon, ICON_DEFAULT.profile), 18)} ${escapeHtml(p.name)} ${isActive ? iconSvg('check', 16) : ''}
         </button>
-        <button class="btn btn-outline" style="font-size:13px;padding:10px 12px" onclick="promptRenameProfile('${p.id}')" aria-label="Rename">✏</button>
-        ${canDelete ? `<button class="btn btn-outline" style="font-size:13px;padding:10px 12px;color:var(--red);border-color:var(--red)" onclick="deleteProfile('${p.id}')" aria-label="Delete">🗑</button>` : ''}
+        <button class="btn btn-outline" style="font-size:13px;padding:10px 12px" onclick="promptRenameProfile('${p.id}')" aria-label="${tr('rename')}">${iconSvg('pencil', 16)}</button>
+        ${canDelete ? `<button class="btn btn-outline" style="font-size:13px;padding:10px 12px;color:var(--red);border-color:var(--red)" onclick="deleteProfile('${p.id}')" aria-label="${tr('delete')}">${iconSvg('trash', 16)}</button>` : ''}
       </div>
     </div>`;
   }).join('');

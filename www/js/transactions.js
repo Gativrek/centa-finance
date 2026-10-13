@@ -181,7 +181,7 @@ function deleteTx(id) {
   renderTransactions();
   renderPage('dashboard');
   const c = catInfo(tx.category);
-  showToast(`Deleted: ${c.label}`, () => {
+  showToast(tr('toast_tx_deleted', { name: c.label }), () => {
     if (!_deletedTx) return;
     state.transactions.push(_deletedTx);
     _deletedTx = null;

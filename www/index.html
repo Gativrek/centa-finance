@@ -535,33 +535,33 @@
     <div class="modal">
       <div class="modal-handle"></div>
       <div class="pro-hero">
-        <div style="font-size:44px">🌱</div>
+        <span class="pro-hero-ico" data-ico="sprout" data-ico-size="30"></span>
         <h2 data-i18n="pro_title">Centa Pro</h2>
         <p class="pro-pitch" data-i18n="pro_pitch">Centa is free, with no ads or tracking. Pro is a way to support development — with a few extras as a thank-you.</p>
       </div>
-      <div id="pro-unlocked-badge" class="pro-unlocked" style="display:none" data-i18n="pro_unlocked">Pro unlocked — thank you! 💚</div>
+      <div id="pro-unlocked-badge" class="pro-unlocked" style="display:none" data-i18n="pro_unlocked">Pro unlocked — thank you!</div>
       <div class="pro-feature" data-pro="themes" onclick="proThemesTap()">
-        <span class="pro-emoji">🎨</span>
+        <span class="pro-emoji" data-ico="palette"></span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_themes_t">Premium accent colors</div><div class="pro-desc" data-i18n="pro_f_themes_s">Ocean, Sunset, Grape &amp; Sky</div></div>
       </div>
       <div class="pro-feature" data-pro="drive" onclick="proDriveTap()">
-        <span class="pro-emoji">☁️</span>
+        <span class="pro-emoji" data-ico="cloud"></span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_drive_t">Auto-backup to Google Drive</div><div class="pro-desc" data-i18n="pro_f_drive_s">Your own Drive — Centa still has no servers</div></div>
       </div>
       <div class="pro-feature" data-pro="pdf" onclick="proPdfTap()">
-        <span class="pro-emoji">📄</span>
+        <span class="pro-emoji" data-ico="doc"></span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_pdf_t">PDF monthly report</div><div class="pro-desc" data-i18n="pro_f_pdf_s">A polished statement you can share</div></div>
       </div>
       <div class="pro-feature" data-pro="cards" onclick="proCardsTap()">
-        <span class="pro-emoji">💳</span>
+        <span class="pro-emoji" data-ico="card"></span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_cards_t">Cards &amp; payment methods</div><div class="pro-desc" data-i18n="pro_f_cards_s">Tag each spend: card, PIX, cash</div></div>
       </div>
       <div class="pro-feature" data-pro="rollover" onclick="proRolloverTap()">
-        <span class="pro-emoji">🔁</span>
+        <span class="pro-emoji" data-ico="repeat"></span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_roll_t">Budget rollover</div><div class="pro-desc" data-i18n="pro_f_roll_s">Unspent budget carries into next month</div></div>
       </div>
       <div class="pro-feature" data-pro="review" onclick="proReviewTap()">
-        <span class="pro-emoji">🎉</span>
+        <span class="pro-emoji" data-ico="star"></span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_review_t">Year in review</div><div class="pro-desc" data-i18n="pro_f_review_s">Your money story, wrapped up yearly</div></div>
       </div>
       <div id="pro-cta-wrap">
@@ -698,7 +698,7 @@
 
   <!-- ── LOCK SCREEN ── -->
   <div id="lock-overlay">
-    <div style="font-size:52px;margin-bottom:12px">🔒</div>
+    <span class="lock-ico" data-ico="lock" data-ico-size="36"></span>
     <h2 style="font-size:20px;font-weight:700;margin-bottom:4px" data-i18n="pin_enter_title">Enter your PIN</h2>
     <div class="pin-dots" id="lock-dots"></div>
     <div class="pin-pad" id="lock-pad"></div>
@@ -707,7 +707,7 @@
   <!-- ── YEAR IN REVIEW ── -->
   <div id="review-overlay">
     <div class="review-top">
-      <button class="review-x" onclick="closeReview()" aria-label="Close">✕</button>
+      <button class="review-x" onclick="closeReview()" data-i18n-aria="close" aria-label="Close"><span data-ico="x" data-ico-size="22"></span></button>
       <div class="review-yearnav">
         <button onclick="reviewYear(-1)" aria-label="Previous year">‹</button>
         <span id="review-year-label"></span>
@@ -723,20 +723,20 @@
 
   <!-- ── ONBOARDING ── -->
   <div id="onboarding-overlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:500;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center">
-    <div style="font-size:64px;margin-bottom:16px">💰</div>
+    <span class="onb-logo" data-ico="sprout" data-ico-size="40"></span>
     <h1 style="font-size:26px;font-weight:800;margin-bottom:8px" data-i18n="app_name">Centa</h1>
     <p style="color:var(--muted);font-size:15px;margin-bottom:32px;line-height:1.6" data-i18n-html="onb_sub">Your money, your data.<br>Everything stays on your device.</p>
     <div style="width:100%;max-width:320px;text-align:left;margin-bottom:32px;display:flex;flex-direction:column;gap:20px">
       <div style="display:flex;align-items:center;gap:14px">
-        <span style="font-size:28px">➕</span>
+        <span class="onb-ico" data-ico="plus" data-ico-size="22"></span>
         <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f1_t">Add transactions instantly</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f1_s">Income, expenses & savings in one tap</div></div>
       </div>
       <div style="display:flex;align-items:center;gap:14px">
-        <span style="font-size:28px">📋</span>
+        <span class="onb-ico" data-ico="target" data-ico-size="22"></span>
         <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f2_t">Plan with goals & budgets</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f2_s">Set targets and track subscriptions</div></div>
       </div>
       <div style="display:flex;align-items:center;gap:14px">
-        <span style="font-size:28px">📊</span>
+        <span class="onb-ico" data-ico="chart" data-ico-size="22"></span>
         <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f3_t">Visualize your money</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f3_s">Charts & spending insights every month</div></div>
       </div>
     </div>

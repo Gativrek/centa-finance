@@ -25,7 +25,7 @@ function renderPaymentMethods() {
   if (!isPro()) {
     if (addBtn) addBtn.style.display = 'none';
     wrap.innerHTML = `<div class="card card-sm" style="text-align:center;padding:20px">
-      <div style="font-size:34px;margin-bottom:8px">💳</div>
+      <div class="plan-empty">${iconSvg('card', 30)}</div>
       <div style="font-weight:700;margin-bottom:4px">${tr('pro_f_cards_t')}</div>
       <div style="font-size:13px;color:var(--muted);margin:0 auto 14px;line-height:1.5;max-width:260px">${tr('methods_pro_blurb')}</div>
       <button class="btn" onclick="openProPanel('cards')">${tr('pro_get')}</button>
@@ -43,8 +43,8 @@ function renderPaymentMethods() {
     return `<div class="method-item">
       <div class="method-swatch" style="background:${m.color || '#64748b'}">${iconSvg(methodKindMeta(m.kind).icon, 18)}</div>
       <div class="method-main"><div class="method-name">${escapeHtml(methodDisplayName(m))}</div><div class="method-sub">${escapeHtml(sub)}</div></div>
-      <button class="tx-edit" onclick="openMethodSheet('${m.id}')" aria-label="Edit">✏</button>
-      <button class="cat-item-del" onclick="deleteMethod('${m.id}')" aria-label="Delete">×</button>
+      <button class="tx-edit" onclick="openMethodSheet('${m.id}')" aria-label="${tr('edit')}">${iconSvg('pencil', 16)}</button>
+      <button class="cat-item-del" onclick="deleteMethod('${m.id}')" aria-label="${tr('delete')}">${iconSvg('trash', 16)}</button>
     </div>`;
   }).join('');
 }
@@ -208,7 +208,7 @@ function autoAddRecurring() {
       amount:      r.amount,
       category:    r.category,
       date,
-      notes:       `🔄 ${r.name}`,
+      notes:       r.name,
       method:      r.method || null,
       recurringId: r.id,
     });
