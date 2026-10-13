@@ -74,13 +74,26 @@
 
     <section class="card free-card" id="dash-free"></section>
 
-    <div class="section-title" data-i18n="budget_overview">Budget Overview</div>
-    <div class="card card-sm" id="dash-budgets"></div>
+    <section class="home-section" id="dash-bills"></section>
 
-    <div id="dash-recurring"></div>
+    <section class="home-section">
+      <div class="sec-head">
+        <h2 data-i18n="pt_budgets">Budgets</h2>
+        <button class="sec-link" onclick="openPlanTab('budgets')" data-i18n="see_all">See all</button>
+      </div>
+      <div class="card list-card" id="dash-budgets"></div>
+      <div class="pace-legend" id="dash-pace-legend"><i></i><span data-i18n="pace_legend">Today's mark — where an even pace would put you</span></div>
+    </section>
 
-    <div class="section-title" data-i18n="recent_tx">Recent Transactions</div>
-    <div class="card" style="padding:0;overflow:hidden" id="dash-recent"></div>
+    <section class="home-section" id="dash-goal"></section>
+
+    <section class="home-section">
+      <div class="sec-head">
+        <h2 data-i18n="recent">Recent</h2>
+        <button class="sec-link" onclick="showPage('transactions')" data-i18n="see_all_tx">See all</button>
+      </div>
+      <div class="card list-card" id="dash-recent"></div>
+    </section>
   </div>
 
   <!-- ── ADD ── -->

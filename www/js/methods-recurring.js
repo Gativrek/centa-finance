@@ -232,32 +232,37 @@ function autoAddRecurring() {
   if (changed) save();
 }
 
+// Home: "Próximas contas" strip — charges still due this month.
+function billWhenLabel(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const diff = Math.round((d - today) / 86400000);
+  if (diff === 0) return tr('bill_today');
+  if (diff === 1) return tr('bill_tomorrow');
+  if (diff <= 6) return tr('bill_in_days', { n: diff });
+  return d.toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
 function renderRecurringDashboard() {
-  const wrap   = document.getElementById('dash-recurring');
-  const active = state.recurring.filter(r => r.active);
-  if (!active.length) { wrap.innerHTML = ''; return; }
-
-  const today  = new Date();
-  const total  = active.reduce((s, r) => s + monthlyEquiv(r), 0);
-  const sorted = [...active].sort((a, b) => recurringDue(a, today).date.localeCompare(recurringDue(b, today).date));
-
-  wrap.innerHTML = `
-    <div class="section-title">${tr('monthly_subscriptions')}</div>
-    <div class="card card-sm">
-      <div class="recurring-header">
-        <span>${tr('subs_count', { n: active.length, s: active.length !== 1 ? 's' : '' })}</span>
-        <span><strong>${fmt(total)}</strong><span class="recurring-period">${tr('per_mo')}</span></span>
-      </div>
-      ${sorted.map(r => {
-        const billed = (state.recurringLog[r.id] || []).includes(recurringDue(r, today).period);
-        return `<div class="insight-row">
-          <span class="insight-cat">${iconSvg(safeIcon(r.icon, ICON_DEFAULT.recurring), 16)}${r.name}</span>
-          <span class="insight-pct" style="color:${billed ? 'var(--muted)' : 'var(--yellow)'}">
-            ${billed ? '✓' : '⏳ ' + recurringShortWhen(r)} · ${fmt(r.amount)}
-          </span>
-        </div>`;
-      }).join('')}
+  const wrap = document.getElementById('dash-bills');
+  if (!wrap) return;
+  const pos = monthPosition(state.currentMonth);
+  if (!state.recurring.some(r => r.active) || pos.state === 'past') { wrap.innerHTML = ''; return; }
+  const due = billsDue(state.currentMonth);
+  const total = due.reduce((s, b) => s + b.amount, 0);
+  const mask = v => balanceHidden ? '••••••' : v;
+  const head = `<div class="sec-head">
+      <h2>${tr('upcoming_bills')}</h2>
+      <button class="sec-link" onclick="openPlanTab('subs')">${due.length ? mask(tr(due.length === 1 ? 'bills_count_one' : 'bills_count', { n: due.length, amt: fmt(total) })) : tr('see_all')}</button>
     </div>`;
+  if (!due.length) { wrap.innerHTML = head + `<div class="card list-card"><div class="list-empty">${tr('no_bills_left')}</div></div>`; return; }
+  wrap.innerHTML = head + `<div class="bill-strip">${due.slice(0, 8).map((b, i) => `
+    <div class="bill-card">
+      <span class="bill-ico">${iconSvg(safeIcon(b.r.icon, ICON_DEFAULT.recurring), 18)}</span>
+      <span class="bill-name">${escapeHtml(b.r.name)}</span>
+      <span class="bill-when${i === 0 ? ' soon' : ''}">${billWhenLabel(b.date)}</span>
+      <span class="bill-amt">${mask(fmt(b.amount))}</span>
+    </div>`).join('')}</div>`;
 }
 
 function renderRecurringList() {

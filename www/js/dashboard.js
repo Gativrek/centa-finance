@@ -92,45 +92,132 @@ function renderDashboard() {
   renderBalanceSparkline();
   renderFreeCard(s);
 
-  // Subscriptions widget
-  renderRecurringDashboard();
-
-  // Carry-over row (balance from previous month)
-  const prev = prevMonth(state.currentMonth);
-  const carryAmt = cumulativeBalance(prev);
-  const carryHtml = carryAmt !== 0 ? buildCarryHtml(carryAmt, prev) : '';
-
-  // Recent transactions (last 8)
-  const recent = [...txs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
-  const list = document.getElementById('dash-recent');
-  if (recent.length === 0 && !carryHtml) {
-    list.innerHTML = `<div class="empty"><div class="icon">💸</div><p>${tr('no_tx_month')}</p></div>`;
-  } else {
-    list.innerHTML = carryHtml + recent.map(txHtml).join('');
-  }
-
-  // Budget mini-summary
+  renderRecurringDashboard(); // upcoming bills strip
   renderBudgetSummary(txs);
+  renderDashGoal();
+  renderRecentList(txs);
+}
+
+// ── Recent transactions, grouped by day ──────────────────
+// "Hoje" / "Ontem" / "dom, 11 out" for an ISO date.
+function dayLabel(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const diff = Math.round((today - d) / 86400000);
+  if (diff === 0) return tr('today');
+  if (diff === 1) return tr('yesterday');
+  return d.toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+// Signed effect of a transaction on the balance (savings leave the spendable balance).
+function txSigned(t) { return t.type === 'income' ? t.amount : -t.amount; }
+
+// One transaction row (tap → edit). Notes are the title when present.
+function txRowHtml(t) {
+  const c = catInfo(t.category);
+  const mi = methodInfo(t.method);
+  const note = (t.notes || '').replace(/^🔄\s*/, '');
+  const title = note || c.label;
+  const sub = [note ? c.label : null, mi ? mi.name : null].filter(Boolean).join(' · ');
+  const amt = t.type === 'income' ? '+' + fmt(t.amount) : t.type === 'savings' ? '→ ' + fmt(t.amount) : '−' + fmt(t.amount);
+  return `<button class="tx-row" onclick="openEditModal('${t.id}')">
+    <span class="tx-tile ${t.type}${c.custom ? ' custom' : ''}">${iconSvg(c.icon, 20)}</span>
+    <span class="tx-main"><span class="tx-title">${escapeHtml(title)}</span>${sub ? `<span class="tx-sub">${escapeHtml(sub)}</span>` : ''}</span>
+    <span class="tx-amt ${t.type}">${balanceHidden ? '••••••' : amt}</span>
+  </button>`;
+}
+
+// Day header + rows for a list of transactions (already sorted newest first).
+function groupedTxHtml(list) {
+  const days = [];
+  list.forEach(t => {
+    const last = days[days.length - 1];
+    if (last && last.date === t.date) last.items.push(t); else days.push({ date: t.date, items: [t] });
+  });
+  return days.map(d => {
+    const net = d.items.reduce((s, t) => s + txSigned(t), 0);
+    return `<div class="day-head"><span>${dayLabel(d.date)}</span><span>${balanceHidden ? '' : fmtSigned(net)}</span></div>${d.items.map(txRowHtml).join('')}`;
+  }).join('');
+}
+
+function renderRecentList(txs) {
+  const list = document.getElementById('dash-recent');
+  const recent = [...txs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  list.innerHTML = recent.length
+    ? groupedTxHtml(recent)
+    : `<div class="list-empty">${tr('no_tx_month')}</div>`;
+}
+
+// ── Goal card ────────────────────────────────────────────
+function renderDashGoal() {
+  const wrap = document.getElementById('dash-goal');
+  const active = state.goals.filter(g => !g.archived);
+  if (!active.length) { wrap.innerHTML = ''; return; }
+  const goal = active.find(g => g.id === dashGoalId) || active[0];
+  const prog = goalProgress(goal.id);
+  const pct = goal.target > 0 ? Math.min(prog / goal.target, 1) : 0;
+  const eta = goalEta(goal);
+  const C = 2 * Math.PI * 26;
+  const when = eta.done ? tr('goal_reached')
+    : eta.date ? tr('goal_eta', { when: eta.date.toLocaleDateString(dateLocale(), { month: 'short', year: 'numeric' }) })
+    : tr('goal_no_eta');
+  const mask = v => balanceHidden ? '••••••' : v;
+  wrap.innerHTML = `<button class="card goal-card" onclick="openPlanTab('goals')">
+    <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="${Math.round(pct * 100)}%">
+      <circle cx="32" cy="32" r="26" fill="none" stroke="var(--surface2)" stroke-width="8"/>
+      <circle cx="32" cy="32" r="26" fill="none" stroke="${eta.done ? 'var(--green)' : 'var(--sav-bar)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/>
+      <text x="32" y="36.5" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)" font-family="Barlow, sans-serif">${Math.round(pct * 100)}%</text>
+    </svg>
+    <span class="goal-card-main">
+      <span class="kicker">${tr('goal_label')}</span>
+      <span class="goal-card-name">${escapeHtml(goal.name)}</span>
+      <span class="goal-card-sub">${mask(tr('of_amt', { a: fmtWhole(prog), b: fmtWhole(goal.target) }))} · ${when}</span>
+    </span>
+    <span class="goal-card-chev">${iconSvg('chev', 18)}</span>
+  </button>`;
+}
+
+function openPlanTab(tab) {
+  showPage('budgets');
+  setPlanTab(tab);
+}
+
+// Top budgets (most at risk first) with a "today" pace marker on each bar.
+function budgetStatus(spent, limit, pos) {
+  const pct = limit > 0 ? spent / limit : 1;
+  const daysLeft = pos.state === 'current' ? pos.left + 1 : 0;
+  if (pct >= 1 && spent > limit) return { pct, cls: 'over', text: tr('over_by', { amt: fmt(spent - limit) }) };
+  if (pos.state === 'past') return { pct, cls: 'ok', text: tr('pace_within') };
+  const perDay = daysLeft ? (limit - spent) / daysLeft : 0;
+  const ahead = pos.state === 'current' && pct > pos.frac + 0.1;
+  return { pct, cls: ahead ? 'warn' : 'ok', text: `${tr(ahead ? 'pace_ahead' : 'pace_ok')} · ${tr('per_day_left', { amt: fmtWhole(perDay) })}` };
 }
 
 function renderBudgetSummary(txs) {
   const wrap = document.getElementById('dash-budgets');
-  const entries = Object.entries(state.budgets);
-  if (entries.length === 0) { wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px">${tr('no_budgets_set')}</div>`; return; }
+  const legend = document.getElementById('dash-pace-legend');
+  const pos = monthPosition(state.currentMonth);
+  const cats = Object.keys(state.budgets);
+  legend.style.display = cats.length && pos.state === 'current' ? '' : 'none';
+  if (!cats.length) { wrap.innerHTML = `<div class="list-empty">${tr('no_budgets_home')}</div>`; return; }
   const spent = {};
   txs.filter(t => t.type === 'expense').forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
-  wrap.innerHTML = entries.map(([cat]) => {
+  const mask = v => balanceHidden ? '••••••' : v;
+  const rank = { over: 0, warn: 1, ok: 2 };
+  const rows = cats.map(cat => {
     const { limit } = effectiveBudget(cat);
     const s = spent[cat] || 0;
-    const pct = limit > 0 ? Math.min((s / limit) * 100, 100) : 100;
-    const cls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : 'ok';
+    return { cat, limit, s, st: budgetStatus(s, limit, pos) };
+  }).sort((a, b) => rank[a.st.cls] - rank[b.st.cls] || b.st.pct - a.st.pct).slice(0, 3);
+  wrap.innerHTML = rows.map(({ cat, limit, s, st }) => {
     const c = catInfo(cat);
-    return `<div class="budget-item">
-      <div class="budget-row">
-        <div class="b-name">${iconSvg(c.icon, 16)}${c.label}</div>
-        <div class="b-amounts">${fmt(s)} / ${fmt(limit)}</div>
+    return `<div class="bud-row">
+      <div class="bud-top">
+        <span class="bud-name">${iconSvg(c.icon, 16)}${escapeHtml(c.label)}</span>
+        <span class="bud-amts">${mask(tr('of_amt', { a: `<strong>${fmt(s)}</strong>`, b: fmtWhole(limit) }))}</span>
       </div>
-      <div class="budget-bar"><div class="budget-fill ${cls}" style="width:${pct}%"></div></div>
+      <div class="bud-track"><div class="bud-fill ${st.cls}" style="width:${Math.min(st.pct, 1) * 100}%"></div>${pos.state === 'current' ? `<i class="bud-tick" style="left:${(pos.frac * 100).toFixed(1)}%"></i>` : ''}</div>
+      <div class="bud-status ${st.cls}">${balanceHidden ? '' : st.text}</div>
     </div>`;
   }).join('');
 }
