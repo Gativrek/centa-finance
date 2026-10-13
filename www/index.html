@@ -308,25 +308,9 @@
       <h2 data-i18n="new_category">New category</h2>
       <form id="cat-form">
         <div class="form-group">
-          <label data-i18n="emoji">Emoji</label>
-          <div class="emoji-picker" id="cat-emoji-picker">
-            <button type="button" class="emoji-btn active" data-emoji="📦">📦</button>
-            <button type="button" class="emoji-btn" data-emoji="🐾">🐾</button>
-            <button type="button" class="emoji-btn" data-emoji="💄">💄</button>
-            <button type="button" class="emoji-btn" data-emoji="✂️">✂️</button>
-            <button type="button" class="emoji-btn" data-emoji="🍺">🍺</button>
-            <button type="button" class="emoji-btn" data-emoji="🎸">🎸</button>
-            <button type="button" class="emoji-btn" data-emoji="🎨">🎨</button>
-            <button type="button" class="emoji-btn" data-emoji="🏆">🏆</button>
-            <button type="button" class="emoji-btn" data-emoji="🌿">🌿</button>
-            <button type="button" class="emoji-btn" data-emoji="🧘">🧘</button>
-            <button type="button" class="emoji-btn" data-emoji="⚽">⚽</button>
-            <button type="button" class="emoji-btn" data-emoji="🎂">🎂</button>
-            <button type="button" class="emoji-btn" data-emoji="👶">👶</button>
-            <button type="button" class="emoji-btn" data-emoji="🔧">🔧</button>
-            <button type="button" class="emoji-btn" data-emoji="🏠">🏠</button>
-          </div>
-          <input type="hidden" id="cat-emoji" value="📦" />
+          <label data-i18n="icon">Icon</label>
+          <div class="icon-picker" id="cat-icon-picker"></div>
+          <input type="hidden" id="cat-icon" value="" />
         </div>
         <div class="form-group">
           <label data-i18n="name">Name</label>
@@ -344,25 +328,9 @@
       <h2 data-i18n="new_goal">New goal</h2>
       <form id="goal-form">
         <div class="form-group">
-          <label data-i18n="emoji">Emoji</label>
-          <div class="emoji-picker" id="goal-emoji-picker">
-            <button type="button" class="emoji-btn active" data-emoji="🎯">🎯</button>
-            <button type="button" class="emoji-btn" data-emoji="✈️">✈️</button>
-            <button type="button" class="emoji-btn" data-emoji="🏠">🏠</button>
-            <button type="button" class="emoji-btn" data-emoji="🚗">🚗</button>
-            <button type="button" class="emoji-btn" data-emoji="💍">💍</button>
-            <button type="button" class="emoji-btn" data-emoji="🎓">🎓</button>
-            <button type="button" class="emoji-btn" data-emoji="🏖️">🏖️</button>
-            <button type="button" class="emoji-btn" data-emoji="💰">💰</button>
-            <button type="button" class="emoji-btn" data-emoji="📱">📱</button>
-            <button type="button" class="emoji-btn" data-emoji="💻">💻</button>
-            <button type="button" class="emoji-btn" data-emoji="🎁">🎁</button>
-            <button type="button" class="emoji-btn" data-emoji="🏋️">🏋️</button>
-            <button type="button" class="emoji-btn" data-emoji="🌎">🌎</button>
-            <button type="button" class="emoji-btn" data-emoji="🏥">🏥</button>
-            <button type="button" class="emoji-btn" data-emoji="🎨">🎨</button>
-          </div>
-          <input type="hidden" id="goal-emoji" value="🎯" />
+          <label data-i18n="icon">Icon</label>
+          <div class="icon-picker" id="goal-icon-picker"></div>
+          <input type="hidden" id="goal-icon" value="" />
         </div>
         <div class="form-group">
           <label data-i18n="name">Name</label>
@@ -384,25 +352,9 @@
       <h2 id="rec-sheet-title" data-i18n="add_subscription_title">Add subscription</h2>
       <form id="recurring-form">
         <div class="form-group">
-          <label data-i18n="emoji">Emoji</label>
-          <div class="emoji-picker" id="rec-emoji-picker">
-            <button type="button" class="emoji-btn active" data-emoji="💳">💳</button>
-            <button type="button" class="emoji-btn" data-emoji="🎬">🎬</button>
-            <button type="button" class="emoji-btn" data-emoji="🎵">🎵</button>
-            <button type="button" class="emoji-btn" data-emoji="📺">📺</button>
-            <button type="button" class="emoji-btn" data-emoji="🎮">🎮</button>
-            <button type="button" class="emoji-btn" data-emoji="💻">💻</button>
-            <button type="button" class="emoji-btn" data-emoji="📚">📚</button>
-            <button type="button" class="emoji-btn" data-emoji="🤖">🤖</button>
-            <button type="button" class="emoji-btn" data-emoji="☁️">☁️</button>
-            <button type="button" class="emoji-btn" data-emoji="📱">📱</button>
-            <button type="button" class="emoji-btn" data-emoji="🏋️">🏋️</button>
-            <button type="button" class="emoji-btn" data-emoji="🎓">🎓</button>
-            <button type="button" class="emoji-btn" data-emoji="🛒">🛒</button>
-            <button type="button" class="emoji-btn" data-emoji="📰">📰</button>
-            <button type="button" class="emoji-btn" data-emoji="🔐">🔐</button>
-          </div>
-          <input type="hidden" id="rec-emoji" value="💳" />
+          <label data-i18n="icon">Icon</label>
+          <div class="icon-picker" id="rec-icon-picker"></div>
+          <input type="hidden" id="rec-icon" value="" />
         </div>
         <div class="form-group">
           <label data-i18n="name">Name</label>
@@ -474,19 +426,8 @@
       <form id="profile-form">
         <div class="form-group">
           <label data-i18n="new_profile">New profile</label>
-          <div class="emoji-picker" id="prof-emoji-picker">
-            <button type="button" class="emoji-btn active" data-emoji="📊">📊</button>
-            <button type="button" class="emoji-btn" data-emoji="💼">💼</button>
-            <button type="button" class="emoji-btn" data-emoji="🏢">🏢</button>
-            <button type="button" class="emoji-btn" data-emoji="🛍️">🛍️</button>
-            <button type="button" class="emoji-btn" data-emoji="🏠">🏠</button>
-            <button type="button" class="emoji-btn" data-emoji="👤">👤</button>
-            <button type="button" class="emoji-btn" data-emoji="👨‍👩‍👧">👨‍👩‍👧</button>
-            <button type="button" class="emoji-btn" data-emoji="🚀">🚀</button>
-            <button type="button" class="emoji-btn" data-emoji="🌱">🌱</button>
-            <button type="button" class="emoji-btn" data-emoji="💡">💡</button>
-          </div>
-          <input type="hidden" id="prof-emoji" value="📊" />
+          <div class="icon-picker" id="prof-icon-picker"></div>
+          <input type="hidden" id="prof-icon" value="" />
           <input id="prof-name" type="text" data-i18n-ph="profile_name" placeholder="Business" required autocomplete="off" />
         </div>
         <button type="submit" class="btn" data-i18n="add_profile">+ Add profile</button>

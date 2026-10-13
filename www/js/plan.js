@@ -123,13 +123,13 @@ function addGoal(e) {
   state.goals.push({
     id:        'goal_' + uid(),
     name,
-    emoji:     document.getElementById('goal-emoji').value || '🎯',
+    icon:      document.getElementById('goal-icon').value || ICON_DEFAULT.goal,
     target:    goalRawCents / 100,
     archived:  false,
     createdAt: new Date().toISOString().slice(0, 10),
   });
   goalRawCents = 0;
-  resetEmojiPicker('goal-emoji-picker', 'goal-emoji');
+  resetIconPicker('goal-icon-picker', 'goal-icon');
   document.getElementById('goal-name').value   = '';
   document.getElementById('goal-amount').value = '';
   save();
@@ -323,12 +323,12 @@ function addCategory(e) {
   e.preventDefault();
   const name = document.getElementById('cat-name').value.trim();
   if (!name) return;
-  const emoji = document.getElementById('cat-emoji').value || '📦';
+  const icon = document.getElementById('cat-icon').value || ICON_DEFAULT.category;
   const id = 'cat_' + uid();
-  state.customCategories[catTab].push({ id, label: name, emoji });
+  state.customCategories[catTab].push({ id, label: name, icon });
   save();
   document.getElementById('cat-name').value = '';
-  resetEmojiPicker('cat-emoji-picker', 'cat-emoji');
+  resetIconPicker('cat-icon-picker', 'cat-icon');
   renderCategoryList();
   rebuildRecCategory();
   renderBudgets();

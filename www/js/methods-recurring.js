@@ -307,7 +307,7 @@ function openRecSheet() {
   document.getElementById('rec-name').value   = '';
   document.getElementById('rec-amount').value = '';
   recurringRawCents = 0;
-  resetEmojiPicker('rec-emoji-picker', 'rec-emoji');
+  resetIconPicker('rec-icon-picker', 'rec-icon');
   document.getElementById('rec-frequency').value = 'monthly';
   document.getElementById('rec-day').value     = '';
   document.getElementById('rec-weekday').value = '1';
@@ -327,7 +327,7 @@ function openEditRecurring(id) {
   document.getElementById('rec-sheet-title').textContent = tr('edit_subscription_title');
   document.getElementById('rec-submit-btn').textContent  = tr('save_changes');
   document.getElementById('rec-name').value = r.name;
-  setEmojiPicker('rec-emoji-picker', 'rec-emoji', r.emoji || '💳');
+  setIconPicker('rec-icon-picker', 'rec-icon', safeIcon(r.icon, ICON_DEFAULT.recurring));
   recurringRawCents = Math.round(r.amount * 100);
   document.getElementById('rec-amount').value   = fmt(r.amount);
   document.getElementById('rec-category').value = r.category;
@@ -351,7 +351,7 @@ function submitRecurring(e) {
 
   const def = {
     name,
-    emoji:      document.getElementById('rec-emoji').value || '💳',
+    icon:       document.getElementById('rec-icon').value || ICON_DEFAULT.recurring,
     amount:     recurringRawCents / 100,
     category:   document.getElementById('rec-category').value,
     frequency:  freq,

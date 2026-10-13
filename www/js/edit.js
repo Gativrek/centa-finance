@@ -1,31 +1,31 @@
-// edit.js — Emoji picker, edit-transaction modal, onboarding
+// edit.js — Icon picker, edit-transaction modal, onboarding
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
-// ── Emoji Picker ─────────────────────────────────────────
-function initEmojiPicker(pickerId, hiddenInputId) {
+// ── Icon Picker ──────────────────────────────────────────
+// Renders `set` (icon names from icons.js) as a grid of buttons into #pickerId and
+// keeps the hidden input #hiddenInputId holding the chosen icon name.
+function initIconPicker(pickerId, hiddenInputId, set) {
   const picker = document.getElementById(pickerId);
-  const input  = document.getElementById(hiddenInputId);
-  picker.querySelectorAll('.emoji-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      picker.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      input.value = btn.dataset.emoji;
-    });
+  picker.innerHTML = set.map(name =>
+    `<button type="button" class="icon-btn" data-icon="${name}" aria-label="${name}" aria-pressed="false">${iconSvg(name, 22)}</button>`).join('');
+  picker.querySelectorAll('.icon-btn').forEach(btn =>
+    btn.addEventListener('click', () => setIconPicker(pickerId, hiddenInputId, btn.dataset.icon)));
+  resetIconPicker(pickerId, hiddenInputId);
+}
+
+function resetIconPicker(pickerId, hiddenInputId) {
+  const first = document.querySelector(`#${pickerId} .icon-btn`);
+  setIconPicker(pickerId, hiddenInputId, first ? first.dataset.icon : '');
+}
+
+// Select a specific icon (for edit flows); highlights it if present.
+function setIconPicker(pickerId, hiddenInputId, icon) {
+  document.querySelectorAll(`#${pickerId} .icon-btn`).forEach(b => {
+    const on = b.dataset.icon === icon;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-}
-
-function resetEmojiPicker(pickerId, hiddenInputId) {
-  const picker = document.getElementById(pickerId);
-  const btns   = picker.querySelectorAll('.emoji-btn');
-  btns.forEach((b, i) => b.classList.toggle('active', i === 0));
-  document.getElementById(hiddenInputId).value = btns[0]?.dataset.emoji || '';
-}
-
-// Select a specific emoji in a picker (for edit flows); highlights it if present.
-function setEmojiPicker(pickerId, hiddenInputId, emoji) {
-  const picker = document.getElementById(pickerId);
-  picker.querySelectorAll('.emoji-btn').forEach(b => b.classList.toggle('active', b.dataset.emoji === emoji));
-  document.getElementById(hiddenInputId).value = emoji;
+  document.getElementById(hiddenInputId).value = icon;
 }
 
 // ── Edit Transaction ─────────────────────────────────────

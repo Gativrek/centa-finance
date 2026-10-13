@@ -8,9 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
   autoAddRecurring(); // auto-insert this month's subscriptions
   initAddPage();
 
-  // Profiles: switcher form + emoji picker + drawer chip
+  // Profiles: switcher form + icon picker + drawer chip
   document.getElementById('profile-form').onsubmit = addProfileFromForm;
-  initEmojiPicker('prof-emoji-picker', 'prof-emoji');
+  initIconPicker('prof-icon-picker', 'prof-icon', PROFILE_ICON_SET);
   updateDrawerProfile();
 
   // Nav
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Goal form
   document.getElementById('goal-form').onsubmit = addGoal;
   initGoalAmountInput();
-  initEmojiPicker('goal-emoji-picker', 'goal-emoji');
+  initIconPicker('goal-icon-picker', 'goal-icon', GOAL_ICON_SET);
 
   // Edit modal
   document.getElementById('edit-expense-btn').onclick = () => setEditType('expense');
@@ -43,12 +43,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Category form
   document.getElementById('cat-form').onsubmit = addCategory;
-  initEmojiPicker('cat-emoji-picker', 'cat-emoji');
+  initIconPicker('cat-icon-picker', 'cat-icon', CAT_ICON_SET);
 
   // Recurring / Subscriptions form
   document.getElementById('recurring-form').onsubmit = submitRecurring;
   initRecurringAmountInput();
-  initEmojiPicker('rec-emoji-picker', 'rec-emoji');
+  initIconPicker('rec-icon-picker', 'rec-icon', REC_ICON_SET);
   rebuildRecCategory();
   populateRecWhenSelects();
   syncRecFrequencyFields();

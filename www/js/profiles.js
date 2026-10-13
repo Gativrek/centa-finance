@@ -21,7 +21,7 @@ function storeKey(store, id = activeProfileId()) { return id === 'default' ? `ft
 // Seed the default profile on first run; self-heal a dangling active id. Idempotent.
 function ensureProfiles() {
   if (!localStorage.getItem(KEYS.profiles)) {
-    localStorage.setItem(KEYS.profiles, JSON.stringify([{ id: 'default', name: tr('personal_profile'), emoji: '👤', color: '#6366f1' }]));
+    localStorage.setItem(KEYS.profiles, JSON.stringify([{ id: 'default', name: tr('personal_profile'), icon: 'user', color: '#6366f1' }]));
   }
   migrateProfileIcons();
   const profs = getProfiles();
@@ -54,20 +54,20 @@ function load() {
 }
 
 // ── Profile CRUD + switching ─────────────────────────────
-function createProfile(name, emoji) {
+function createProfile(name, icon) {
   const profs = getProfiles();
   const id = 'prof_' + uid();
-  profs.push({ id, name: (name || '').trim() || tr('new_profile'), emoji: emoji || '📊', color: '#6366f1' });
+  profs.push({ id, name: (name || '').trim() || tr('new_profile'), icon: safeIcon(icon, 'chart'), color: '#6366f1' });
   localStorage.setItem(KEYS.profiles, JSON.stringify(profs));
   switchProfile(id); // new profile has no stored keys yet → load() yields empty state
 }
 
-function renameProfile(id, name, emoji) {
+function renameProfile(id, name, icon) {
   const profs = getProfiles();
   const p = profs.find(x => x.id === id);
   if (!p) return;
   if (name != null) p.name = name.trim() || p.name;
-  if (emoji != null) p.emoji = emoji || p.emoji;
+  if (icon != null) p.icon = safeIcon(icon, p.icon || ICON_DEFAULT.profile);
   localStorage.setItem(KEYS.profiles, JSON.stringify(profs));
   renderProfilesSheet();
   updateDrawerProfile();
@@ -143,11 +143,11 @@ function promptRenameProfile(id) {
 function addProfileFromForm(e) {
   e.preventDefault();
   const name  = document.getElementById('prof-name').value.trim();
-  const emoji = document.getElementById('prof-emoji').value || '📊';
+  const icon = document.getElementById('prof-icon').value || 'chart';
   if (!name) return;
-  createProfile(name, emoji);
+  createProfile(name, icon);
   document.getElementById('prof-name').value = '';
-  resetEmojiPicker('prof-emoji-picker', 'prof-emoji');
+  resetIconPicker('prof-icon-picker', 'prof-icon');
   showToast(tr('toast_profile_added'));
 }
 
