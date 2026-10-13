@@ -131,7 +131,7 @@ function renderBar() {
 function changeMonth(delta) {
   const [y, m] = state.currentMonth.split('-').map(Number);
   const d = new Date(y, m - 1 + delta, 1);
-  state.currentMonth = d.toISOString().slice(0, 7);
+  state.currentMonth = localYm(d);
   renderPage(currentPage);
 }
 

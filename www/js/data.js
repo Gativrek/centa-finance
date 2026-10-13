@@ -54,7 +54,7 @@ let state = {
   recurringLog:     {},   // { 'rec_id': ['2026-05', ...] } — months already auto-added
   customCategories: { expense: [], income: [] },
   paymentMethods:   [],   // Pro: { id, name, kind:'card'|'pix'|'cash'|'other', brand?, color? }
-  currentMonth: new Date().toISOString().slice(0, 7), // YYYY-MM
+  currentMonth: (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`)(new Date()), // YYYY-MM, local time
 };
 
 const CATEGORIES = {

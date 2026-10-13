@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet" />
   <script>
     (function () {
       try {
@@ -39,34 +39,40 @@
         <span class="profile-text"><span class="profile-kicker" data-i18n="profile_label">Profile</span><span class="profile-name" id="home-profile-name">Personal</span></span>
         <span data-ico="chevDown" data-ico-size="14"></span>
       </button>
+      <button class="header-icon-btn" onclick="toggleBalance()" data-i18n-aria="hide_amounts" aria-label="Hide amounts">
+        <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
     </div>
 
-    <div class="month-nav">
-      <button data-month-delta="-1">‹</button>
-      <span id="dash-month-label"></span>
-      <button data-month-delta="1">›</button>
-    </div>
-
-    <div class="card balance-card">
-      <div class="label" data-i18n="running_balance">Running Balance</div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:10px">
-        <div class="amount" id="dash-balance">$0.00</div>
-        <button onclick="toggleBalance()" aria-label="Toggle balance visibility" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,.6);padding:0;display:flex;align-items:center">
-          <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-          </svg>
-        </button>
+    <div class="home-month">
+      <div>
+        <h1 class="home-month-title" id="dash-month-label"></h1>
+        <div class="home-month-sub" id="dash-month-sub"></div>
       </div>
-      <div id="dash-balance-secondary" class="balance-secondary"></div>
-      <div id="balance-spark" class="balance-spark"></div>
-      <div class="sub">
-        <div><div class="s-label" data-i18n="s_income">↑ Income</div><div class="s-val" id="dash-income">$0.00</div></div>
-        <div><div class="s-label" data-i18n="s_expenses">↓ Expenses</div><div class="s-val" id="dash-expense">$0.00</div></div>
-        <div><div class="s-label" data-i18n="s_savings">🏦 Savings</div><div class="s-val" id="dash-savings">$0.00</div></div>
+      <div class="home-month-nav">
+        <button class="sq-btn" data-month-delta="-1" data-i18n-aria="prev_month" aria-label="Previous month"><span data-ico="back" data-ico-size="18"></span></button>
+        <button class="sq-btn" data-month-delta="1" data-i18n-aria="next_month" aria-label="Next month"><span data-ico="chev" data-ico-size="18"></span></button>
       </div>
     </div>
 
-    <div id="dash-donuts" class="donut-row"></div>
+    <section class="card hero-card">
+      <div class="hero-top">
+        <span class="kicker" data-i18n="running_balance">Running Balance</span>
+        <span class="hero-secondary" id="dash-balance-secondary"></span>
+      </div>
+      <div class="hero-amount" id="dash-balance">R$ 0,00</div>
+      <div class="hero-delta" id="dash-delta"></div>
+      <div id="balance-spark" class="hero-spark"></div>
+      <div class="hero-stats">
+        <div><div class="hs-label" data-i18n="lbl_income">Income</div><div class="hs-val inc" id="dash-income"></div></div>
+        <div><div class="hs-label" data-i18n="lbl_expenses">Expenses</div><div class="hs-val" id="dash-expense"></div></div>
+        <div><div class="hs-label" data-i18n="lbl_savings">Savings</div><div class="hs-val sav" id="dash-savings"></div></div>
+      </div>
+    </section>
+
+    <section class="card free-card" id="dash-free"></section>
 
     <div class="section-title" data-i18n="budget_overview">Budget Overview</div>
     <div class="card card-sm" id="dash-budgets"></div>

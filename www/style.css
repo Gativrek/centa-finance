@@ -415,13 +415,48 @@ html.locked #lock-overlay { display: flex; }
 .donut-empty { flex: 1; text-align: center; color: var(--muted); font-size: 14px; padding: 20px 0; display: flex; flex-direction: column; gap: 8px; align-items: center; }
 
 /* ── Home header: profile chip (opens the You page) ── */
-.home-header { padding: 12px 16px 4px; }
+.home-header { padding: 12px 12px 4px 16px; display: flex; align-items: center; justify-content: space-between; }
 .profile-chip { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px 0 0; background: none; border: none; color: var(--text); cursor: pointer; font-family: inherit; text-align: left; }
 .profile-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); color: var(--accent); display: flex; align-items: center; justify-content: center; }
 .profile-text { display: flex; flex-direction: column; line-height: 1.15; }
 .profile-kicker { font-size: 12px; color: var(--muted); }
 .profile-name { font-size: 15px; font-weight: 600; }
 .header-icon-btn { width: 44px; height: 44px; border-radius: 12px; border: none; background: none; color: var(--text2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+/* ── Home: month header, balance hero, free-to-spend ── */
+.home-month { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 16px 20px; }
+.home-month-title { font-size: 24px; font-weight: 700; letter-spacing: -.2px; }
+.home-month-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.home-month-nav { display: flex; gap: 4px; }
+.sq-btn { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.kicker { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; }
+.hero-card { padding: 20px; border-radius: 20px; border: 1px solid var(--border); }
+.hero-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hero-secondary { font-size: 13px; color: var(--muted); }
+.hero-amount { font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif; font-size: 50px; font-weight: 600; line-height: 1.05; letter-spacing: -.5px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.hero-delta { font-size: 14px; font-weight: 600; color: var(--green); margin-top: 4px; min-height: 18px; }
+.hero-delta.neg { color: var(--red); }
+.hero-spark { position: relative; height: 48px; margin-top: 12px; }
+.hero-spark:empty { display: none; }
+.hero-spark svg { display: block; }
+.hero-spark-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.hs-label { font-size: 12px; color: var(--muted); }
+.hs-val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-val.inc { color: var(--green); }
+.hs-val.sav { color: var(--savings); }
+.free-card { padding: 16px 20px 18px; border-radius: 20px; border: 1px solid var(--border); }
+.free-head { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.info-btn { width: 36px; height: 36px; margin-right: -8px; border-radius: 10px; border: none; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.free-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.free-amount { font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif; font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.free-amount.neg { color: var(--red); }
+.free-line { font-size: 14px; color: var(--text2); }
+.free-line strong { color: var(--accent); font-weight: 700; }
+.free-bar { display: flex; gap: 3px; height: 10px; margin-top: 14px; border-radius: 5px; overflow: hidden; }
+.free-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+.free-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.free-legend i { width: 8px; height: 8px; border-radius: 2px; }
 
 /* ── You page ── */
 .you-header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }

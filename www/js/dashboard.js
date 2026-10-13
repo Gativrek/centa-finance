@@ -15,28 +15,82 @@ function safeToSpend(ym) {
   return { income, spent, saved, bills, free, perDay: free > 0 ? free / days : 0, pos };
 }
 
+// "Dia 13 de 31 · faltam 18 dias" / month closed / not started.
+function monthSubLabel(pos) {
+  if (pos.state === 'past')   return tr('month_closed');
+  if (pos.state === 'future') return tr('month_future');
+  if (!pos.left) return tr('day_last');
+  return tr('day_of_month', { d: pos.day, n: pos.days, left: pos.left });
+}
+
+// "Livre para gastar" card: free amount, per-day allowance and where income went.
+// A past month shows what was left over instead; a future month hides the card.
+function renderFreeCard(s) {
+  const el = document.getElementById('dash-free');
+  if (!el) return;
+  const hasData = s.income || s.spent || s.saved;
+  if (s.pos.state === 'future' || !hasData) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const past = s.pos.state === 'past';
+  const amount = past ? s.income - s.spent - s.saved : s.free;
+  const mask = v => balanceHidden ? '••••••' : v;
+  const [y, m] = state.currentMonth.split('-').map(Number);
+  const end = new Date(y, m - 1, s.pos.days).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
+  let line = '';
+  if (!past) {
+    line = s.free > 0
+      ? tr('safe_per_day', { amt: `<strong>${mask(fmtWhole(s.perDay))}</strong>`, date: end })
+      : tr('safe_over');
+  }
+
+  // Bar: shares of income (or of everything committed, when income is smaller).
+  const free = Math.max(past ? amount : s.free, 0);
+  const parts = [
+    { key: 'leg_spent', v: s.spent, color: 'var(--ink)' },
+    { key: 'leg_saved', v: s.saved, color: 'var(--sav-bar)' },
+    { key: 'leg_bills', v: past ? 0 : s.bills, color: 'var(--grey)' },
+    { key: 'leg_free',  v: free, color: 'var(--accent)' },
+  ].filter(p => p.v > 0);
+  const total = parts.reduce((a, p) => a + p.v, 0) || 1;
+
+  el.innerHTML = `
+    <div class="free-head">
+      <span class="kicker">${tr(!past ? 'safe_title' : amount < 0 ? 'short_title' : 'left_over_title')}</span>
+      ${past ? '' : `<button class="info-btn" onclick="showToast(tr('safe_info'))" aria-label="${tr('safe_info_label')}">${iconSvg('info', 18)}</button>`}
+    </div>
+    <div class="free-main">
+      <span class="free-amount${amount < 0 ? ' neg' : ''}">${mask(fmt(past ? Math.abs(amount) : amount))}</span>
+      ${line ? `<span class="free-line">${line}</span>` : ''}
+    </div>
+    <div class="free-bar">${parts.map(p => `<div style="flex:${p.v / total};background:${p.color}"></div>`).join('')}</div>
+    <div class="free-legend">${parts.map(p => `<span><i style="background:${p.color}"></i>${tr(p.key)}</span>`).join('')}</div>`;
+}
+
 // ── Dashboard ────────────────────────────────────────────
 function renderDashboard() {
-  const txs = txForMonth(state.currentMonth);
-  const income  = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-  const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-  const savings = txs.filter(t => t.type === 'savings').reduce((s, t) => s + t.amount, 0);
-  const balance = cumulativeBalance(state.currentMonth); // running total up to end of this month
+  const ym  = state.currentMonth;
+  const txs = txForMonth(ym);
+  const s   = safeToSpend(ym);
+  const income = s.income, expense = s.spent, savings = s.saved;
+  const balance = cumulativeBalance(ym); // running total up to end of this month
 
   const mask = v => balanceHidden ? '••••••' : v;
   const balEl = document.getElementById('dash-balance');
   if (balanceHidden) { balEl.textContent = '••••••'; balEl._val = balance; }
   else animateValue(balEl, balance, v => fmt(v));
-  document.getElementById('dash-income').textContent   = mask(fmt(income));
-  document.getElementById('dash-expense').textContent  = mask(fmt(expense));
+  document.getElementById('dash-income').textContent   = mask('+' + fmt(income));
+  document.getElementById('dash-expense').textContent  = mask('−' + fmt(expense));
   document.getElementById('dash-savings').textContent  = mask(fmt(savings));
-  document.getElementById('dash-month-label').textContent = monthLabel(state.currentMonth);
+  const net = income - expense - savings;
+  const delta = document.getElementById('dash-delta');
+  delta.textContent = balanceHidden || !txs.length ? '' : tr('net_this_month', { amt: fmtSigned(net) });
+  delta.classList.toggle('neg', net < 0);
+  document.getElementById('dash-month-label').textContent = capFirst(monthLabel(ym));
+  document.getElementById('dash-month-sub').textContent = monthSubLabel(s.pos);
   const secEl = document.getElementById('dash-balance-secondary');
   if (secEl) secEl.textContent = balanceHidden ? '' : fmtSecondary(balance);
   renderBalanceSparkline();
-
-  // Spending + goal donuts (replaces goal carousel + insights list)
-  renderDashDonuts(txs);
+  renderFreeCard(s);
 
   // Subscriptions widget
   renderRecurringDashboard();

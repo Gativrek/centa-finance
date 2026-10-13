@@ -7,6 +7,15 @@ function fmt(n) {
   return new Intl.NumberFormat(c.locale, { style: 'currency', currency: c.code }).format(n);
 }
 
+// Whole-unit currency (e.g. "R$ 71") for compact figures like per-day allowances.
+function fmtWhole(n) {
+  const c = currencyConf();
+  return new Intl.NumberFormat(c.locale, { style: 'currency', currency: c.code, maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(n);
+}
+
+// Signed amount with a real minus sign: "+R$ 10,00" / "−R$ 10,00".
+function fmtSigned(n) { return (n < 0 ? '−' : '+') + fmt(Math.abs(n)); }
+
 // Sum of all transactions up to the last day of `ym` (YYYY-MM)
 function cumulativeBalance(ym) {
   const [y, m] = ym.split('-').map(Number);
@@ -143,31 +152,26 @@ function animateValue(el, to, fmtFn, dur = 420) {
   requestAnimationFrame(frame);
 }
 
-// Faint trend line of the running balance over the last 6 months, drawn on the
-// hero card. Hidden when balances are hidden.
+// Running balance through the month: solid line up to today, dashed guide to month end.
+// Hidden when balances are hidden or the month hasn't started.
 function renderBalanceSparkline() {
   const wrap = document.getElementById('balance-spark');
   if (!wrap) return;
-  if (balanceHidden) { wrap.innerHTML = ''; return; }
-
-  const months = [];
-  let ym = state.currentMonth;
-  for (let i = 0; i < 6; i++) { months.unshift(ym); ym = prevMonth(ym); }
-  const vals = months.map(m => cumulativeBalance(m));
+  const ym = state.currentMonth;
+  const pos = monthPosition(ym);
+  const vals = dailyBalanceSeries(ym);
+  if (balanceHidden || !vals.length) { wrap.innerHTML = ''; return; }
 
   const min = Math.min(...vals), max = Math.max(...vals);
   const range = (max - min) || 1;
-  const W = 100, H = 30, pad = 3;
-  const pts = vals.map((v, i) => [
-    pad + (i / (vals.length - 1)) * (W - 2 * pad),
-    pad + (1 - (v - min) / range) * (H - 2 * pad),
-  ]);
-  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  const area = `M${pts[0][0].toFixed(1)} ${H} ` + pts.map(p => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ') + ` L${pts[pts.length - 1][0].toFixed(1)} ${H} Z`;
-
-  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}">
-    <path d="${area}" fill="rgba(255,255,255,.13)"/>
-    <path d="${line}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
-  </svg>`;
+  const W = 300, H = 48, pad = 5;
+  const x = i => (pos.days > 1 ? i / (pos.days - 1) : 0) * W;
+  const y = v => pad + (1 - (v - min) / range) * (H - 2 * pad);
+  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const lx = x(vals.length - 1), ly = y(vals[vals.length - 1]);
+  const guide = pos.state === 'current' && lx < W
+    ? `<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${W}" y2="${ly.toFixed(1)}" stroke="var(--dashed)" stroke-width="2" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>` : '';
+  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" aria-hidden="true">
+    ${guide}<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  </svg><span class="hero-spark-dot" style="left:${(lx / W * 100).toFixed(2)}%;top:${ly.toFixed(1)}px"></span>`;
 }
-
