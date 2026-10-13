@@ -52,7 +52,7 @@ function buildCategorySelect(type) {
     const goalCats = state.goals.filter(g => !g.archived).map(g => ({ id: g.id, label: g.name, emoji: g.emoji || '🎯' }));
     cats = [...cats, ...goalCats];
   }
-  sel.innerHTML = cats.map(c => `<option value="${c.id}">${c.emoji} ${c.label}</option>`).join('');
+  sel.innerHTML = cats.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
 }
 
 function submitAdd(e) {
@@ -218,7 +218,7 @@ function deleteTx(id) {
   renderTransactions();
   renderPage('dashboard');
   const c = catInfo(tx.category);
-  showToast(`Deleted: ${c.emoji} ${c.label}`, () => {
+  showToast(`Deleted: ${c.label}`, () => {
     if (!_deletedTx) return;
     state.transactions.push(_deletedTx);
     _deletedTx = null;

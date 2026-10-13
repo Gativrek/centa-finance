@@ -31,10 +31,10 @@ function renderMethodDonut(txs) {
   section.style.display = '';
   const total = ids.reduce((s, id) => s + byMethod[id], 0);
   const mask = v => balanceHidden ? '••••••' : v;
-  const segs = ids.map(id => { const mi = methodInfo(id); return { amt: byMethod[id], emoji: mi.emoji, label: mi.name, color: mi.color }; });
+  const segs = ids.map(id => { const mi = methodInfo(id); return { amt: byMethod[id], icon: mi.icon, label: mi.name, color: mi.color }; });
   segs.sort((a, b) => b.amt - a.amt);
   segs.forEach(s => (s.frac = s.amt / total));
-  const ring = donutRing(segs.map(s => ({ frac: s.frac, color: s.color, emoji: s.emoji })), { labels: true });
+  const ring = donutRing(segs.map(s => ({ frac: s.frac, color: s.color, icon: s.icon })), { labels: true });
   const legend = segs.map(s => `<div class="donut-legend-item">
       <span class="dl-dot" style="background:${s.color}"></span>
       <span class="dl-label">${escapeHtml(s.label)}</span>
@@ -48,7 +48,7 @@ function renderMethodDonut(txs) {
   wrap.innerHTML = `<div class="donut-chart-svg">${ring}</div><div class="donut-legend">${legend}</div>`;
 }
 
-// Two-column category donut: SVG ring with emoji segments (left) + legend with % (right).
+// Two-column category donut: SVG ring with icon segments (left) + legend with % (right).
 function renderCategoryDonut(containerId, byCat, colors, emptyIcon, emptyMsg) {
   const wrap = document.getElementById(containerId);
   if (!wrap) return;
@@ -61,11 +61,11 @@ function renderCategoryDonut(containerId, byCat, colors, emptyIcon, emptyMsg) {
   }
 
   const mask = v => balanceHidden ? '••••••' : v;
-  const segs = ids.map(id => ({ amt: byCat[id], emoji: catInfo(id).emoji, label: catInfo(id).label }));
+  const segs = ids.map(id => ({ amt: byCat[id], icon: catInfo(id).icon, label: catInfo(id).label }));
   segs.sort((a, b) => b.amt - a.amt);
   segs.forEach((s, i) => { s.frac = s.amt / total; s.color = colors[i % colors.length]; });
 
-  const ring = donutRing(segs.map(s => ({ frac: s.frac, color: s.color, emoji: s.emoji })), { labels: true });
+  const ring = donutRing(segs.map(s => ({ frac: s.frac, color: s.color, icon: s.icon })), { labels: true });
   const legend = segs.map(s => `<div class="donut-legend-item">
       <span class="dl-dot" style="background:${s.color}"></span>
       <span class="dl-label">${s.label}</span>

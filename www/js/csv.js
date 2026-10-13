@@ -125,7 +125,7 @@ function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;
 
 function fillCatSelect(sel, type, preferred) {
   const cats = allCats(type);
-  sel.innerHTML = cats.map(c => `<option value="${c.id}">${c.emoji} ${escapeHtml(c.label)}</option>`).join('');
+  sel.innerHTML = cats.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
   if (cats.some(c => c.id === preferred)) sel.value = preferred;
 }
 

@@ -59,7 +59,7 @@ function renderBudgetSummary(txs) {
     const c = catInfo(cat);
     return `<div class="budget-item">
       <div class="budget-row">
-        <div class="b-name">${c.emoji} ${c.label}</div>
+        <div class="b-name">${iconSvg(c.icon, 16)}${c.label}</div>
         <div class="b-amounts">${fmt(s)} / ${fmt(limit)}</div>
       </div>
       <div class="budget-bar"><div class="budget-fill ${cls}" style="width:${pct}%"></div></div>
@@ -98,7 +98,7 @@ function renderChartsInsights(txs) {
         const flag  = over ? '🔴 ' : warn ? '⚠️ ' : '';
         const right = hasIncome ? `${flag}${Math.round(x.pct)}${tr('pct_of_income')}` : fmt(x.amt);
         return `<div class="insight-row">
-          <span class="insight-cat">${c.emoji} ${c.label}</span>
+          <span class="insight-cat">${iconSvg(c.icon, 16)}${c.label}</span>
           <span class="insight-pct" style="color:${color}">${right}</span>
         </div>`;
       }).join('')}
@@ -119,11 +119,11 @@ function donutRing(segments, opts = {}) {
   segments.forEach(s => {
     const len = Math.max(s.frac, 0) * C;
     arcs.push(`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${s.color}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"${cap}/>`);
-    if (opts.labels && s.emoji && s.frac >= 0.08) {
+    if (opts.labels && s.icon && s.frac >= 0.08) {
       const ang = (off + len / 2) / C * 2 * Math.PI - Math.PI / 2; // mid-angle, 0 = 12 o'clock
       const lx = 50 + r * Math.cos(ang);
       const ly = 50 + r * Math.sin(ang);
-      labels.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="11" text-anchor="middle" dominant-baseline="central">${s.emoji}</text>`);
+      labels.push(`<g transform="translate(${(lx - 5.5).toFixed(1)} ${(ly - 5.5).toFixed(1)}) scale(.458)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[s.icon] || ICONS.box}</g>`);
     }
     off += len;
   });
@@ -140,7 +140,7 @@ function renderDashDonuts(txs) {
   txs.filter(t => t.type === 'expense').forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
   const total = Object.values(spent).reduce((a, b) => a + b, 0);
   const segs = Object.entries(spent).sort((a, b) => b[1] - a[1])
-    .map(([cat, amt], i) => ({ frac: total ? amt / total : 0, color: DONUT_COLORS[i % DONUT_COLORS.length], emoji: catInfo(cat).emoji }));
+    .map(([cat, amt], i) => ({ frac: total ? amt / total : 0, color: DONUT_COLORS[i % DONUT_COLORS.length], icon: catInfo(cat).icon }));
   const spendCenter = total > 0
     ? ''
     : `<div class="donut-center"><div class="dc-sub" style="font-size:11px">${tr('no_expenses')}</div></div>`;
@@ -173,7 +173,7 @@ function renderDashDonuts(txs) {
       ? `<div class="donut-dots">${active.map(g => `<span class="dd${g.id === goal.id ? ' on' : ''}"></span>`).join('')}</div>`
       : `<div class="dt-cap">${tr('goal_progress')}</div>`;
     goalTile = `<div class="donut-tile" onclick="cycleDashGoal()">
-      <div class="dt-label">${goal.emoji || '🎯'} ${goal.name}</div>
+      <div class="dt-label">${iconSvg(safeIcon(goal.icon, ICON_DEFAULT.goal), 14)}<span>${goal.name}</span></div>
       <div class="donut-svg-wrap">${donutRing([{ frac: pct / 100, color }], { rounded: true })}<div class="donut-center">${center}</div></div>
       ${footer}
     </div>`;
@@ -196,18 +196,21 @@ function txHtml(t, allowDelete = false) {
   const bg   = t.type === 'income'  ? 'rgba(34,197,94,.15)'
              : t.type === 'savings' ? 'rgba(6,182,212,.15)'
              :                        'rgba(239,68,68,.15)';
+  const fg   = t.type === 'income'  ? 'var(--green)'
+             : t.type === 'savings' ? 'var(--savings)'
+             :                        'var(--text2)';
   const sign = t.type === 'income'  ? '+' : t.type === 'savings' ? '→' : '-';
   const actions = allowDelete ? `<div class="tx-actions">
       <button class="tx-edit" onclick="openEditModal('${t.id}')" aria-label="Edit">✏</button>
       <button class="tx-delete" onclick="deleteTx('${t.id}')" aria-label="Delete">🗑</button>
     </div>` : '';
   return `<div class="tx-item">
-    <div class="tx-icon" style="background:${bg}">${c.emoji}</div>
+    <div class="tx-icon" style="background:${bg};color:${fg}">${iconSvg(c.icon, 20)}</div>
     <div class="tx-info">
       <div class="tx-cat">${c.label}</div>
       <div class="tx-date">${new Date(t.date + 'T12:00:00').toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}</div>
       ${t.notes ? `<div class="tx-note">${t.notes}</div>` : ''}
-      ${mi ? `<div class="tx-method"><span class="dot" style="background:${mi.color}"></span>${mi.emoji} ${escapeHtml(mi.name)}</div>` : ''}
+      ${mi ? `<div class="tx-method"><span class="dot" style="background:${mi.color}"></span>${escapeHtml(mi.name)}</div>` : ''}
     </div>
     <div class="tx-right">
       <span class="tx-amount ${t.type}">${sign}${fmt(t.amount)}</span>

@@ -29,13 +29,13 @@ function renderGoalCarousel() {
   }</div>` : '';
 
   const inner = complete ? `
-    <div class="goal-header"><span class="goal-emoji">${goal.emoji||'🎯'}</span><span class="goal-name">${goal.name}</span></div>
+    <div class="goal-header"><span class="goal-emoji">${iconSvg(safeIcon(goal.icon, ICON_DEFAULT.goal), 20)}</span><span class="goal-name">${goal.name}</span></div>
     <div class="goal-complete-msg">🎉 Congratulations! Goal complete!</div>
     <div class="goal-bar-wrap"><div class="goal-bar-fill" style="width:100%"></div></div>
     <div class="goal-remaining" style="margin-top:4px">${fmt(prog)} / ${fmt(goal.target)}</div>
     <button onclick="archiveGoal('${goal.id}')" style="margin-top:10px;width:100%;padding:7px;background:var(--green);border:none;color:#fff;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer">Archive this goal ✓</button>
   ` : `
-    <div class="goal-header"><span class="goal-emoji">${goal.emoji||'🎯'}</span><span class="goal-name">${goal.name}</span></div>
+    <div class="goal-header"><span class="goal-emoji">${iconSvg(safeIcon(goal.icon, ICON_DEFAULT.goal), 20)}</span><span class="goal-name">${goal.name}</span></div>
     <div class="goal-pct">${Math.round(pct)}%</div>
     <div class="goal-bar-wrap"><div class="goal-bar-fill" style="width:${pct}%"></div></div>
     <div class="goal-remaining">${fmt(rem)} remaining · ${fmt(prog)} / ${fmt(goal.target)}</div>
@@ -89,7 +89,7 @@ function renderGoalList() {
     return `<div class="goal-list-item">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
         <div style="display:flex;align-items:center;gap:7px">
-          <span style="font-size:18px">${g.emoji||'🎯'}</span>
+          ${iconSvg(safeIcon(g.icon, ICON_DEFAULT.goal), 18)}
           <span style="font-weight:600;font-size:14px">${g.name}</span>
         </div>
         <span style="font-size:13px;font-weight:700;color:${fill}">${Math.round(pct)}%</span>
@@ -249,7 +249,7 @@ function renderBudgets() {
       const c = catInfo(cat);
       return `<div class="budget-item">
         <div class="budget-row">
-          <div class="b-name">${c.emoji} <strong>${c.label}</strong></div>
+          <div class="b-name">${iconSvg(c.icon, 16)}<strong>${c.label}</strong></div>
           <div style="display:flex;align-items:center;gap:8px">
             <div class="b-amounts">${fmt(s)} / ${fmt(limit)}</div>
             <button onclick="removeBudget('${cat}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">×</button>
@@ -266,7 +266,7 @@ function renderBudgets() {
   const sel = document.getElementById('budget-category');
   const available = allCats('expense').filter(c => !state.budgets[c.id]);
   sel.innerHTML = available.length
-    ? available.map(c => `<option value="${c.id}">${c.emoji} ${c.label}</option>`).join('')
+    ? available.map(c => `<option value="${c.id}">${c.label}</option>`).join('')
     : `<option value="">${tr('all_budgeted')}</option>`;
   document.getElementById('budget-submit').disabled = available.length === 0;
 
@@ -314,7 +314,7 @@ function renderCategoryList() {
   }
   wrap.innerHTML = `<div class="card card-sm">${customs.map(c => `
     <div class="cat-item">
-      <span class="cat-item-label">${c.emoji} ${c.label}</span>
+      <span class="cat-item-label">${iconSvg(safeIcon(c.icon, ICON_DEFAULT.category), 18)}${c.label}</span>
       <button class="cat-item-del" onclick="deleteCategory('${c.id}','${catTab}')">×</button>
     </div>`).join('')}</div>`;
 }
@@ -353,6 +353,6 @@ function deleteCategory(id, type) {
 function rebuildRecCategory() {
   const sel = document.getElementById('rec-category');
   if (!sel) return;
-  sel.innerHTML = allCats('expense').map(c => `<option value="${c.id}">${c.emoji} ${c.label}</option>`).join('');
+  sel.innerHTML = allCats('expense').map(c => `<option value="${c.id}">${c.label}</option>`).join('');
 }
 

@@ -54,7 +54,7 @@ function openEditModal(id) {
   const moveGroup = document.getElementById('edit-move-group');
   if (profs.length > 1) {
     document.getElementById('edit-move-profile').innerHTML =
-      profs.map(p => `<option value="${p.id}"${p.id === activeProfileId() ? ' selected' : ''}>${p.emoji} ${escapeHtml(p.name)}</option>`).join('');
+      profs.map(p => `<option value="${p.id}"${p.id === activeProfileId() ? ' selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
     moveGroup.style.display = '';
   } else {
     moveGroup.style.display = 'none';
@@ -79,7 +79,7 @@ function setEditType(type, selectedCat) {
     const goalCats = state.goals.filter(g => !g.archived).map(g => ({ id: g.id, label: g.name, emoji: g.emoji || '🎯' }));
     cats = [...cats, ...goalCats];
   }
-  sel.innerHTML = cats.map(c => `<option value="${c.id}"${c.id === selectedCat ? ' selected' : ''}>${c.emoji} ${c.label}</option>`).join('');
+  sel.innerHTML = cats.map(c => `<option value="${c.id}"${c.id === selectedCat ? ' selected' : ''}>${c.label}</option>`).join('');
 }
 
 function submitEditTx() {

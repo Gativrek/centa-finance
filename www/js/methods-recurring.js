@@ -42,7 +42,7 @@ function renderPaymentMethods() {
   wrap.innerHTML = list.map(m => {
     const sub = [methodKindLabel(m.kind), m.brand].filter(Boolean).join(' · ');
     return `<div class="method-item">
-      <div class="method-swatch" style="background:${m.color || '#64748b'}">${methodKindMeta(m.kind).emoji}</div>
+      <div class="method-swatch" style="background:${m.color || '#64748b'}">${iconSvg(methodKindMeta(m.kind).icon, 18)}</div>
       <div class="method-main"><div class="method-name">${escapeHtml(methodDisplayName(m))}</div><div class="method-sub">${escapeHtml(sub)}</div></div>
       <button class="tx-edit" onclick="openMethodSheet('${m.id}')" aria-label="Edit">✏</button>
       <button class="cat-item-del" onclick="deleteMethod('${m.id}')" aria-label="Delete">×</button>
@@ -54,7 +54,7 @@ function openMethodSheet(id) {
   if (!requirePro('cards')) return;
   editingMethodId = id || null;
   document.getElementById('method-kind').innerHTML =
-    METHOD_KINDS.map(k => `<option value="${k.id}">${k.emoji} ${appLang === 'pt' ? k.pt : k.en}</option>`).join('');
+    METHOD_KINDS.map(k => `<option value="${k.id}">${appLang === 'pt' ? k.pt : k.en}</option>`).join('');
   document.getElementById('method-color-row').innerHTML =
     METHOD_COLORS.map(c => `<button type="button" class="accent-dot method-color-dot" data-c="${c}" style="background:${c};color:${c}" onclick="pickMethodColor('${c}')"></button>`).join('');
   const m = id ? (state.paymentMethods || []).find(x => x.id === id) : null;
@@ -114,7 +114,7 @@ function deleteMethod(id) {
 // Add/Edit "paid with" selectors — Pro only, and only when methods exist.
 function rebuildMethodSelects() {
   const opts = `<option value="">${tr('method_none')}</option>` +
-    (state.paymentMethods || []).map(m => `<option value="${m.id}">${methodKindMeta(m.kind).emoji} ${escapeHtml(methodDisplayName(m))}</option>`).join('');
+    (state.paymentMethods || []).map(m => `<option value="${m.id}">${escapeHtml(methodDisplayName(m))}</option>`).join('');
   ['add-method', 'edit-method', 'rec-method'].forEach(id => { const s = document.getElementById(id); if (s) s.innerHTML = opts; });
   const showAdd = isPro() && (state.paymentMethods || []).length > 0;
   ['add-method-group', 'rec-method-group'].forEach(id => { const g = document.getElementById(id); if (g) g.style.display = showAdd ? '' : 'none'; });
@@ -218,13 +218,13 @@ function renderRecurringDashboard() {
     <div class="section-title">${tr('monthly_subscriptions')}</div>
     <div class="card card-sm">
       <div class="recurring-header">
-        <span>💳 ${tr('subs_count', { n: active.length, s: active.length !== 1 ? 's' : '' })}</span>
+        <span>${tr('subs_count', { n: active.length, s: active.length !== 1 ? 's' : '' })}</span>
         <span><strong>${fmt(total)}</strong><span class="recurring-period">${tr('per_mo')}</span></span>
       </div>
       ${sorted.map(r => {
         const billed = (state.recurringLog[r.id] || []).includes(recurringDue(r, today).period);
         return `<div class="insight-row">
-          <span class="insight-cat">${r.emoji || '💳'} ${r.name}</span>
+          <span class="insight-cat">${iconSvg(safeIcon(r.icon, ICON_DEFAULT.recurring), 16)}${r.name}</span>
           <span class="insight-pct" style="color:${billed ? 'var(--muted)' : 'var(--yellow)'}">
             ${billed ? '✓' : '⏳ ' + recurringShortWhen(r)} · ${fmt(r.amount)}
           </span>
@@ -245,11 +245,11 @@ function renderRecurringList() {
     const mi  = methodInfo(r.method);
     return `<div class="goal-list-item" style="${r.active ? '' : 'opacity:0.5'}">
       <div style="display:flex;align-items:center;justify-content:space-between">
-        <span style="font-size:15px">${r.emoji || '💳'} <strong>${r.name}</strong></span>
+        <span style="font-size:15px;display:flex;align-items:center;gap:8px">${iconSvg(safeIcon(r.icon, ICON_DEFAULT.recurring), 18)}<strong>${r.name}</strong></span>
         <span style="font-weight:600;color:var(--red)">-${fmt(r.amount)}</span>
       </div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px">${cat.emoji} ${cat.label} · ${recurringWhenLabel(r)}</div>
-      ${mi ? `<div class="tx-method" style="margin-top:4px"><span class="dot" style="background:${mi.color}"></span>${mi.emoji} ${escapeHtml(mi.name)}</div>` : ''}
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">${cat.label} · ${recurringWhenLabel(r)}</div>
+      ${mi ? `<div class="tx-method" style="margin-top:4px"><span class="dot" style="background:${mi.color}"></span>${escapeHtml(mi.name)}</div>` : ''}
       <div style="display:flex;gap:8px;margin-top:8px">
         <button class="btn btn-outline" style="flex:1;font-size:12px;padding:6px"
           onclick="openEditRecurring('${r.id}')">✏ ${tr('edit')}</button>
