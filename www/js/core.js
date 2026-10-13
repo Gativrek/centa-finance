@@ -30,9 +30,40 @@ function monthLabel(ym) {
   return new Date(+y, +m - 1, 1).toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' });
 }
 
+// YYYY-MM of a Date in LOCAL time (toISOString() is UTC and can shift the month).
+function localYm(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+
 function prevMonth(ym) {
   const [y, m] = ym.split('-').map(Number);
-  return new Date(y, m - 2, 1).toISOString().slice(0, 7);
+  return localYm(new Date(y, m - 2, 1));
+}
+
+// Where today sits inside month ym: days in the month, the day reached, whole days left
+// after today, and the fraction elapsed (1 for a past month, 0 for a future one).
+function monthPosition(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  const days = new Date(y, m, 0).getDate();
+  const now = new Date();
+  const cur = localYm(now);
+  if (ym < cur) return { days, day: days, left: 0, frac: 1, state: 'past' };
+  if (ym > cur) return { days, day: 0, left: days, frac: 0, state: 'future' };
+  const day = now.getDate();
+  return { days, day, left: days - day, frac: day / days, state: 'current' };
+}
+
+// Running balance at the end of each elapsed day of month ym (index 0 = day 1).
+function dailyBalanceSeries(ym) {
+  const pos = monthPosition(ym);
+  let bal = cumulativeBalance(prevMonth(ym));
+  const byDay = {};
+  state.transactions.forEach(t => {
+    if (!t.date.startsWith(ym)) return;
+    const d = +t.date.slice(8, 10);
+    byDay[d] = (byDay[d] || 0) + (t.type === 'income' ? t.amount : -t.amount);
+  });
+  const out = [];
+  for (let d = 1; d <= pos.day; d++) { bal += byDay[d] || 0; out.push(bal); }
+  return out;
 }
 
 function buildCarryHtml(amount, fromYm) {

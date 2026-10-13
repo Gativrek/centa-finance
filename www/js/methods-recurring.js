@@ -181,6 +181,33 @@ function recurringWhenLabel(r) {
 
 // Called at boot / on profile switch: inserts the current period's charge for any
 // active subscription whose billing moment has passed and isn't logged yet.
+// Charges still to come in month ym, as [{ r, date, amount }] sorted by date. Current
+// month: every active subscription billing after today and not yet logged. A future
+// month lists all of its charges; a past month has none.
+function billsDue(ym) {
+  const pos = monthPosition(ym);
+  if (pos.state === 'past') return [];
+  const [y, m] = ym.split('-').map(Number);
+  const after = pos.state === 'current' ? pos.day : 0; // only days strictly after this one
+  const iso = d => `${ym}-${String(d).padStart(2, '0')}`;
+  const out = [];
+  state.recurring.filter(r => r.active).forEach(r => {
+    const f = recFreq(r);
+    if (f === 'weekly') {
+      const wd = r.dayOfWeek == null ? 1 : r.dayOfWeek;
+      for (let d = after + 1; d <= pos.days; d++) {
+        if (new Date(y, m - 1, d).getDay() === wd) out.push({ r, date: iso(d), amount: r.amount });
+      }
+      return;
+    }
+    if (f === 'yearly' && (r.billMonth || 1) !== m) return;
+    const day = Math.min(r.dayOfMonth || 1, pos.days);
+    const period = f === 'yearly' ? 'Y' + y : ym;
+    if (day > after && !(state.recurringLog[r.id] || []).includes(period)) out.push({ r, date: iso(day), amount: r.amount });
+  });
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
 function autoAddRecurring() {
   const today = new Date();
   let changed = false;

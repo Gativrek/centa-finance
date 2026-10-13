@@ -9,6 +9,22 @@ function goalProgress(goalId) {
   return state.transactions.filter(t => t.category === goalId).reduce((s, t) => s + t.amount, 0);
 }
 
+// When a goal will be reached at the recent saving pace (average of the last 3 months,
+// current one included). { done } when reached; date null when nothing was saved lately.
+function goalEta(goal) {
+  const remaining = goal.target - goalProgress(goal.id);
+  if (remaining <= 0) return { done: true, perMonth: 0, date: null };
+  let ym = localYm(new Date()), total = 0;
+  for (let i = 0; i < 3; i++) {
+    total += state.transactions.filter(t => t.category === goal.id && t.date.startsWith(ym)).reduce((s, t) => s + t.amount, 0);
+    ym = prevMonth(ym);
+  }
+  const perMonth = total / 3;
+  if (perMonth <= 0) return { done: false, perMonth: 0, date: null };
+  const now = new Date();
+  return { done: false, perMonth, date: new Date(now.getFullYear(), now.getMonth() + Math.ceil(remaining / perMonth), 1) };
+}
+
 function renderGoalCarousel() {
   const wrap   = document.getElementById('dash-goals');
   const active = state.goals.filter(g => !g.archived);

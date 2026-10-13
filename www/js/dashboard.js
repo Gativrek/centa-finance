@@ -1,6 +1,20 @@
 // dashboard.js — Dashboard page: balance, sparkline, budget summary, spending & goal donuts
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
+// ── Free to spend ────────────────────────────────────────
+// What's left of month ym's income after spending, saving and the bills still due, plus
+// a per-day allowance across the days that remain (today included).
+function safeToSpend(ym) {
+  const txs = txForMonth(ym);
+  const sum = type => txs.filter(t => t.type === type).reduce((s, t) => s + t.amount, 0);
+  const income = sum('income'), spent = sum('expense'), saved = sum('savings');
+  const bills = billsDue(ym).reduce((s, b) => s + b.amount, 0);
+  const free = income - spent - saved - bills;
+  const pos = monthPosition(ym);
+  const days = pos.state === 'current' ? pos.left + 1 : pos.days;
+  return { income, spent, saved, bills, free, perDay: free > 0 ? free / days : 0, pos };
+}
+
 // ── Dashboard ────────────────────────────────────────────
 function renderDashboard() {
   const txs = txForMonth(state.currentMonth);
