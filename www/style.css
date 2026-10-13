@@ -96,10 +96,13 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 #app { height: 100%; max-width: 480px; margin: 0 auto; position: relative; overflow: hidden; }
 
 /* NAV */
-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: var(--nav-h); background: var(--surface); border-top: 1px solid var(--border); display: flex; z-index: 100; }
-nav button { flex: 1; background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; cursor: pointer; transition: color .2s; padding-bottom: 4px; }
-nav button.active { color: var(--accent2); }
+nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: var(--nav-h); background: var(--nav-bg); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; z-index: 100; padding: 0 8px; }
+nav button { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 500; min-height: 52px; cursor: pointer; transition: color .2s; font-family: inherit; }
+nav button.active { color: var(--accent); font-weight: 600; }
 nav button svg { width: 22px; height: 22px; }
+nav .nav-add-btn { width: 56px; height: 56px; border-radius: 18px; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; margin-top: -22px; box-shadow: var(--shadow); transition: transform .08s; }
+nav .nav-add:active .nav-add-btn { transform: scale(.93); }
+nav .nav-add-btn svg { width: 26px; height: 26px; }
 
 /* PAGES */
 .page { display: none; position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--nav-h) + 16px); }
@@ -434,12 +437,6 @@ html.locked #lock-overlay { display: flex; }
 .plan-panel { display: none; }
 .plan-panel.active { display: block; }
 .plan-add { display: block; width: auto; margin: 4px 16px 12px; }
-
-/* ── Floating action button ── */
-.fab-wrap { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: 0; pointer-events: none; z-index: 101; }
-.fab { pointer-events: auto; position: absolute; right: 16px; bottom: calc(var(--nav-h) + 16px); width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--on-accent); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.4); transition: transform .08s; }
-.fab:active { transform: scale(.93); }
-.fab svg { width: 26px; height: 26px; }
 
 /* ── Typography: Barlow + uppercased "system" text ──
    Chrome/labels get uppercase+bold; data (amounts, category names, notes) stays normal case. */

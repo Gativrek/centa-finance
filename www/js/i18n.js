@@ -78,7 +78,7 @@ const I18N = {
     toast_rollover_on: 'Budget rollover on 🔁', toast_rollover_off: 'Budget rollover off',
     about_text: 'Your money, your data — everything stays on your device. No accounts, no tracking.',
     drawer_data: 'Data', drawer_prefs: 'Preferences', export_csv: 'Export to CSV', export_backup: 'Export backup', import_backup: 'Import backup',
-    nav_home: 'Home', nav_history: 'History', nav_plan: 'Plan', nav_charts: 'Charts',
+    nav_home: 'Home', nav_history: 'History', nav_plan: 'Plan', nav_charts: 'Charts', nav_activity: 'Activity', nav_insights: 'Insights',
     onb_sub: 'Your money, your data.<br>Everything stays on your device.',
     onb_f1_t: 'Add transactions instantly', onb_f1_s: 'Income, expenses & savings in one tap',
     onb_f2_t: 'Plan with goals & budgets', onb_f2_s: 'Set targets and track subscriptions',
@@ -202,7 +202,7 @@ const I18N = {
     toast_rollover_on: 'Acúmulo de orçamento ativado 🔁', toast_rollover_off: 'Acúmulo de orçamento desativado',
     about_text: 'Seu dinheiro, seus dados — tudo fica no seu dispositivo. Sem contas, sem rastreamento.',
     drawer_data: 'Dados', drawer_prefs: 'Preferências', export_csv: 'Exportar CSV', export_backup: 'Exportar backup', import_backup: 'Importar backup',
-    nav_home: 'Início', nav_history: 'Histórico', nav_plan: 'Plano', nav_charts: 'Gráficos',
+    nav_home: 'Início', nav_history: 'Histórico', nav_plan: 'Plano', nav_charts: 'Gráficos', nav_activity: 'Atividade', nav_insights: 'Análises',
     onb_sub: 'Seu dinheiro, seus dados.<br>Tudo fica no seu dispositivo.',
     onb_f1_t: 'Adicione transações na hora', onb_f1_s: 'Receitas, despesas e poupança num toque',
     onb_f2_t: 'Planeje com metas e orçamentos', onb_f2_s: 'Defina objetivos e controle assinaturas',
@@ -281,6 +281,7 @@ function applyStaticI18n() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = tr(el.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = tr(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAria)); });
 }
 
 function setLang(code) {

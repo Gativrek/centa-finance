@@ -77,9 +77,11 @@ const pages = ['dashboard', 'add', 'transactions', 'budgets', 'charts'];
 function showPage(id) {
   currentPage = id;
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.page === id));
-  const fab = document.querySelector('.fab-wrap');
-  if (fab) fab.style.display = id === 'add' ? 'none' : 'block';
+  document.querySelectorAll('nav button[data-page]').forEach(b => {
+    const on = b.dataset.page === id;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   renderPage(id);
 }
 

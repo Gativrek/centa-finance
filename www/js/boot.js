@@ -14,12 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
   updateDrawerProfile();
 
   // Nav
-  document.querySelectorAll('nav button').forEach(btn => {
+  document.querySelectorAll('nav button[data-page]').forEach(btn => {
     btn.addEventListener('click', () => showPage(btn.dataset.page));
   });
-
-  // Floating add button
-  document.querySelector('.fab').addEventListener('click', () => showPage('add'));
+  // Center nav slot: add a transaction
+  document.getElementById('nav-add-btn').addEventListener('click', () => showPage('add'));
 
   // View tabs (List / Calendar)
   document.getElementById('view-list-btn').addEventListener('click', () => setTxView('list'));
