@@ -115,9 +115,9 @@ function deleteMethod(id) {
 function rebuildMethodSelects() {
   const opts = `<option value="">${tr('method_none')}</option>` +
     (state.paymentMethods || []).map(m => `<option value="${m.id}">${escapeHtml(methodDisplayName(m))}</option>`).join('');
-  ['add-method', 'edit-method', 'rec-method'].forEach(id => { const s = document.getElementById(id); if (s) s.innerHTML = opts; });
+  ['entry-method', 'edit-method', 'rec-method'].forEach(id => { const s = document.getElementById(id); if (s) s.innerHTML = opts; });
   const showAdd = isPro() && (state.paymentMethods || []).length > 0;
-  ['add-method-group', 'rec-method-group'].forEach(id => { const g = document.getElementById(id); if (g) g.style.display = showAdd ? '' : 'none'; });
+  ['rec-method-group'].forEach(id => { const g = document.getElementById(id); if (g) g.style.display = showAdd ? '' : 'none'; });
 }
 
 // ── Recurring Subscriptions ───────────────────────────────

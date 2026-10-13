@@ -96,49 +96,36 @@
     </section>
   </div>
 
-  <!-- ── ADD ── -->
-  <div id="page-add" class="page">
-    <div class="page-header">
-      <h1 data-i18n="add_transaction">Add Transaction</h1>
+  <!-- ── ENTRY SHEET: add / edit a transaction, keypad first (js/entry.js) ── -->
+  <div id="entry-sheet" class="entry-sheet" role="dialog" aria-modal="true" aria-labelledby="entry-title" aria-hidden="true">
+    <div class="entry-inner">
+      <header class="entry-head">
+        <button type="button" class="header-icon-btn" onclick="closeEntry()" data-i18n-aria="close" aria-label="Close"><span data-ico="x" data-ico-size="22"></span></button>
+        <h2 id="entry-title" data-i18n="entry_new">New transaction</h2>
+        <span class="entry-head-spacer"></span>
+      </header>
+      <div class="seg3" id="entry-types" role="group" data-i18n-aria="type" aria-label="Type">
+        <button type="button" data-type="expense" data-i18n="t_expense">Expense</button>
+        <button type="button" data-type="income" data-i18n="t_income">Income</button>
+        <button type="button" data-type="savings" data-i18n="t_savings">Savings</button>
+      </div>
+      <div class="entry-amount-wrap">
+        <div class="entry-amount" id="entry-amount" aria-live="polite">0,00</div>
+        <div class="entry-summary" id="entry-summary"></div>
+      </div>
+      <div class="cat-grid" id="entry-cats"></div>
+      <div class="chip-row" id="entry-dates">
+        <button type="button" class="chip" data-when="today" onclick="setEntryDate('today')" data-i18n="today">Today</button>
+        <button type="button" class="chip" data-when="yesterday" onclick="setEntryDate('yesterday')" data-i18n="yesterday">Yesterday</button>
+        <span class="chip chip-date" data-when="pick"><span data-ico="calendar" data-ico-size="15"></span><span id="entry-date-label">Pick a date</span><input type="date" id="entry-date" data-i18n-aria="date" aria-label="Date"></span>
+        <span class="chip chip-select" id="entry-method-chip"><span data-ico="card" data-ico-size="15"></span><select id="entry-method" data-i18n-aria="method_paid_with" aria-label="Paid with"></select></span>
+      </div>
+      <label class="entry-note"><span data-ico="pencil" data-ico-size="18"></span><span class="sr-only" data-i18n="notes_optional">Notes (optional)</span><input type="text" id="entry-notes" data-i18n-ph="ph_note" placeholder="Add a note…" autocomplete="off"></label>
+      <div class="entry-edit-actions" id="entry-edit-actions" style="display:none"></div>
+      <div class="entry-spacer"></div>
+      <div class="keypad" id="entry-keypad"></div>
+      <button type="button" class="btn entry-save" id="entry-save" onclick="submitEntry()"></button>
     </div>
-
-    <form id="add-form" class="card">
-      <div class="form-group">
-        <label data-i18n="type">Type</label>
-        <div class="type-toggle">
-          <button type="button" id="add-expense-btn" class="type-btn active-expense" data-i18n="t_expense">Expense</button>
-          <button type="button" id="add-income-btn"  class="type-btn" data-i18n="t_income">Income</button>
-          <button type="button" id="add-savings-btn" class="type-btn" data-i18n="t_savings">Savings</button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label data-i18n="amount">Amount</label>
-        <input id="add-amount" type="text" inputmode="numeric" placeholder="R$ 0,00" required autocomplete="off" autocorrect="off" spellcheck="false" />
-      </div>
-
-      <div class="form-group">
-        <label data-i18n="category">Category</label>
-        <select id="add-category"></select>
-      </div>
-
-      <div class="form-group">
-        <label data-i18n="date">Date</label>
-        <input id="add-date" type="date" required />
-      </div>
-
-      <div class="form-group" id="add-method-group" style="display:none">
-        <label data-i18n="method_paid_with">Paid with</label>
-        <select id="add-method"></select>
-      </div>
-
-      <div class="form-group">
-        <label data-i18n="notes_optional">Notes (optional)</label>
-        <textarea id="add-notes" placeholder="Add a note…" data-i18n-ph="ph_note"></textarea>
-      </div>
-
-      <button type="submit" class="btn" data-i18n="add_transaction">Add Transaction</button>
-    </form>
   </div>
 
   <!-- ── TRANSACTIONS ── -->
@@ -825,6 +812,7 @@
 <script src="js/core.js"></script>
 <script src="js/dashboard.js"></script>
 <script src="js/transactions.js"></script>
+<script src="js/entry.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/plan.js"></script>
 <script src="js/charts.js"></script>

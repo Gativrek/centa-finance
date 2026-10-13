@@ -87,6 +87,14 @@ const ICONS = {
   info:      '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   pencil:    '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   plus:      '<path d="M12 5v14M5 12h14"/>',
+  x:         '<path d="M6 6l12 12M18 6L6 18"/>',
+  chevUp:    '<path d="M18 15l-6-6-6 6"/>',
+  more:      '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  backspace: '<path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 6M12 9l5 6"/>',
+  calendar:  '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  copy:      '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  trash:     '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  swap:      '<path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/>',
 };
 
 // Icon choices offered by each picker (order = grid order).

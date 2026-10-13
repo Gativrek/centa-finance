@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ensureProfiles();   // seed the default profile before first load
   load();
   autoAddRecurring(); // auto-insert this month's subscriptions
-  initAddPage();
+  initEntrySheet();
 
   // Profiles: switcher form + icon picker + header/You chips
   document.getElementById('profile-form').onsubmit = addProfileFromForm;
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => showPage(btn.dataset.page));
   });
   // Center nav slot: add a transaction
-  document.getElementById('nav-add-btn').addEventListener('click', () => showPage('add'));
+  document.getElementById('nav-add-btn').addEventListener('click', () => openEntry());
 
   // View tabs (List / Calendar)
   document.getElementById('view-list-btn').addEventListener('click', () => setTxView('list'));

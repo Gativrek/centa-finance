@@ -112,7 +112,7 @@ function toggleBalance() {
 
 // ── Navigation ───────────────────────────────────────────
 let currentPage = 'dashboard';
-const pages = ['dashboard', 'add', 'transactions', 'budgets', 'charts', 'you'];
+const pages = ['dashboard', 'transactions', 'budgets', 'charts', 'you'];
 
 function showPage(id) {
   currentPage = id;
