@@ -3,8 +3,7 @@
 
 // ── Transactions Page ────────────────────────────────────
 let txFilter = 'all';
-let txView = 'calendar';
-let calSelectedDay = null;
+let calSelectedDay = null; // ISO date picked on the heat calendar (filters the list)
 let txSearch = ''; // free-text search; when set, results span ALL months
 
 function onTxSearch(q) {
@@ -20,113 +19,85 @@ function txMatchesSearch(t, needle) {
   return hay.includes(needle);
 }
 
-function setTxView(v) {
-  txView = v;
-  document.getElementById('view-list-btn').classList.toggle('active', v === 'list');
-  document.getElementById('view-cal-btn').classList.toggle('active', v === 'calendar');
-  document.getElementById('tx-list-view').style.display = v === 'list' ? '' : 'none';
-  document.getElementById('tx-cal-view').style.display  = v === 'calendar' ? '' : 'none';
-  renderTransactions();
-}
-
+// Atividade: month header, spending heat calendar, then the (filtered) list by day.
 function renderTransactions() {
-  document.getElementById('tx-month-label').textContent = monthLabel(state.currentMonth);
-
-  if (txView === 'calendar') {
-    renderCalendar();
-    return;
-  }
+  const ym = state.currentMonth;
+  const monthTxs = txForMonth(ym);
+  document.getElementById('tx-month-label').textContent =
+    `${capFirst(monthLabel(ym))} · ${tr(monthTxs.length === 1 ? 'n_tx_one' : 'n_tx', { n: monthTxs.length })}`;
+  if (calSelectedDay && !calSelectedDay.startsWith(ym)) calSelectedDay = null;
 
   // Search spans all months; without it we stay scoped to the current month.
   const searching = txSearch.length > 0;
-  let filtered = searching ? [...state.transactions] : txForMonth(state.currentMonth);
-  if (txFilter === 'income')  filtered = filtered.filter(t => t.type === 'income');
-  if (txFilter === 'expense') filtered = filtered.filter(t => t.type === 'expense');
-  if (txFilter === 'savings') filtered = filtered.filter(t => t.type === 'savings');
+  document.getElementById('tx-heat').style.display = searching ? 'none' : '';
+  if (!searching) renderHeat(monthTxs);
+
+  let list = searching ? [...state.transactions] : monthTxs;
+  if (txFilter !== 'all') list = list.filter(t => t.type === txFilter);
+  if (!searching && calSelectedDay) list = list.filter(t => t.date === calSelectedDay);
   if (searching) {
     const needle = txSearch.toLowerCase();
-    filtered = filtered.filter(t => txMatchesSearch(t, needle));
+    list = list.filter(t => txMatchesSearch(t, needle));
   }
-  filtered.sort((a, b) => b.date.localeCompare(a.date));
+  list.sort((a, b) => b.date.localeCompare(a.date));
 
   const hint = document.getElementById('tx-search-hint');
-  if (hint) {
-    hint.style.display = searching ? '' : 'none';
-    if (searching) hint.textContent = tr('search_results', { n: filtered.length });
-  }
+  hint.style.display = searching ? '' : 'none';
+  if (searching) hint.textContent = tr('search_results', { n: list.length });
 
-  const list = document.getElementById('tx-list');
-  if (filtered.length === 0) {
-    list.innerHTML = `<div class="empty"><div class="icon">🔍</div><p>${tr('no_tx_found')}</p></div>`;
-  } else {
-    list.innerHTML = filtered.map(t => txHtml(t, true)).join('');
-  }
+  const emptyKey = searching ? 'no_tx_found' : calSelectedDay ? 'no_transactions' : 'no_tx_month';
+  document.getElementById('tx-list').innerHTML = list.length ? groupedTxHtml(list) : `<div class="list-empty">${tr(emptyKey)}</div>`;
 
   document.querySelectorAll('.filter-chip').forEach(chip => {
-    chip.classList.toggle('active', chip.dataset.filter === txFilter);
+    const on = chip.dataset.filter === txFilter;
+    chip.classList.toggle('active', on);
+    chip.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
 }
 
-function renderCalendar() {
-  // Clear selection if it belongs to a different month
-  if (calSelectedDay && !calSelectedDay.startsWith(state.currentMonth)) calSelectedDay = null;
-
-  const [y, m] = state.currentMonth.split('-').map(Number);
-  const txs = txForMonth(state.currentMonth);
-
-  // Group by day string "01"…"31"
-  const byDay = {};
-  txs.forEach(t => {
-    const d = t.date.slice(8, 10);
-    (byDay[d] = byDay[d] || []).push(t);
-  });
-
-  const firstWeekday = new Date(y, m - 1, 1).getDay(); // 0=Sun
-  const daysInMonth  = new Date(y, m, 0).getDate();
-  const todayStr     = new Date().toISOString().slice(0, 10);
-
-  let html = '<div class="cal-day empty"></div>'.repeat(firstWeekday);
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const pad     = String(d).padStart(2, '0');
-    const dateStr = `${state.currentMonth}-${pad}`;
-    const dayTxs  = byDay[pad] || [];
-    const isToday = dateStr === todayStr;
-    const isSel   = dateStr === calSelectedDay;
-    const cls     = ['cal-day', isToday ? 'today' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
-
-    html += `<div class="${cls}" onclick="selectCalDay('${dateStr}')">
-      <span class="cal-day-num">${d}</span>
-      <div class="cal-dots">
-        ${dayTxs.some(t => t.type === 'income')  ? '<span class="cal-dot income"></span>'  : ''}
-        ${dayTxs.some(t => t.type === 'expense') ? '<span class="cal-dot expense"></span>' : ''}
-        ${dayTxs.some(t => t.type === 'savings') ? '<span class="cal-dot savings"></span>' : ''}
-      </div>
-    </div>`;
+// Heat calendar: each day shaded by how much was spent (quartiles of the month's
+// spending days), today ringed, future days dimmed. Tapping a day filters the list.
+function renderHeat(txs) {
+  const ym = state.currentMonth;
+  const [y, m] = ym.split('-').map(Number);
+  const pos = monthPosition(ym);
+  const spent = {};
+  txs.filter(t => t.type === 'expense').forEach(t => { const d = +t.date.slice(8, 10); spent[d] = (spent[d] || 0) + t.amount; });
+  const sorted = Object.values(spent).filter(v => v > 0).sort((a, b) => a - b);
+  const level = v => {
+    if (!v) return 0;
+    const rank = sorted.indexOf(v) / Math.max(sorted.length - 1, 1);
+    return rank < .25 ? 1 : rank < .5 ? 2 : rank < .75 ? 3 : 4;
+  };
+  const today = todayIso();
+  const lead = new Date(y, m - 1, 1).getDay();
+  const mask = v => balanceHidden ? '••••••' : v;
+  let cells = '<span></span>'.repeat(lead);
+  for (let d = 1; d <= pos.days; d++) {
+    const iso = `${ym}-${String(d).padStart(2, '0')}`;
+    const future = iso > today;
+    const lv = future ? 0 : level(spent[d] || 0);
+    const cls = ['heat-day', 'lv' + lv, future ? 'future' : '', iso === today ? 'today' : '', iso === calSelectedDay ? 'sel' : ''].filter(Boolean).join(' ');
+    const label = new Date(y, m - 1, d).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' }) +
+      (future ? '' : ' · ' + mask(fmt(spent[d] || 0)));
+    cells += `<button type="button" class="${cls}" ${future ? 'disabled' : `onclick="selectCalDay('${iso}')"`} aria-label="${label}" aria-pressed="${iso === calSelectedDay}">${d}</button>`;
   }
-
-  document.getElementById('cal-grid').innerHTML = html;
-
-  if (calSelectedDay) renderCalDetail(calSelectedDay, txs);
-  else document.getElementById('cal-detail').innerHTML = '';
+  const weekdays = ['cal_sun', 'cal_mon', 'cal_tue', 'cal_wed', 'cal_thu', 'cal_fri', 'cal_sat'].map(k => `<span>${tr(k).charAt(0)}</span>`).join('');
+  const sel = calSelectedDay
+    ? `<span>${tr('showing_day', { day: entryDateLabel(calSelectedDay), amt: mask('−' + fmt(spent[+calSelectedDay.slice(8, 10)] || 0)) })}</span>
+       <button type="button" class="chip heat-clear" onclick="selectCalDay(null)">${tr('clear')}</button>`
+    : `<span>${tr('tap_day_hint')}</span>`;
+  document.getElementById('tx-heat').innerHTML = `
+    <div class="heat-top"><h2>${tr('daily_spending')}</h2>
+      <span class="heat-legend" aria-hidden="true">${tr('heat_less')}<i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i>${tr('heat_more')}</span></div>
+    <div class="heat-week" aria-hidden="true">${weekdays}</div>
+    <div class="heat-grid">${cells}</div>
+    <div class="heat-sel">${sel}</div>`;
 }
 
-function selectCalDay(dateStr) {
-  calSelectedDay = calSelectedDay === dateStr ? null : dateStr;
-  renderCalendar();
-}
-
-function renderCalDetail(dateStr, txs) {
-  const dayTxs = txs.filter(t => t.date === dateStr).sort((a, b) => a.id.localeCompare(b.id));
-  const label  = new Date(dateStr + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'long', month: 'long', day: 'numeric' });
-  const detail = document.getElementById('cal-detail');
-  if (!dayTxs.length) {
-    detail.innerHTML = `<div class="section-title">${label}</div><div class="card"><div class="empty" style="padding:8px"><p>${tr('no_transactions')}</p></div></div>`;
-    return;
-  }
-  detail.innerHTML = `
-    <div class="section-title">${label}</div>
-    <div class="card" style="padding:0;overflow:hidden">${dayTxs.map(t => txHtml(t, true)).join('')}</div>`;
+function selectCalDay(iso) {
+  calSelectedDay = iso && calSelectedDay !== iso ? iso : null;
+  renderTransactions();
 }
 
 let _deletedTx = null;

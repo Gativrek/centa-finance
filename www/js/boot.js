@@ -20,10 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Center nav slot: add a transaction
   document.getElementById('nav-add-btn').addEventListener('click', () => openEntry());
 
-  // View tabs (List / Calendar)
-  document.getElementById('view-list-btn').addEventListener('click', () => setTxView('list'));
-  document.getElementById('view-cal-btn').addEventListener('click',  () => setTxView('calendar'));
-
   // Filter chips
   document.querySelectorAll('.filter-chip').forEach(chip => {
     chip.addEventListener('click', () => { txFilter = chip.dataset.filter; renderTransactions(); });

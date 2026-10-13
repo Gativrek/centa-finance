@@ -130,48 +130,31 @@
 
   <!-- ── TRANSACTIONS ── -->
   <div id="page-transactions" class="page">
-    <div class="page-header">
-      <h1 data-i18n="history">Transactions</h1>
-    </div>
-
-    <div class="month-nav">
-      <button data-month-delta="-1">‹</button>
-      <span id="tx-month-label"></span>
-      <button data-month-delta="1">›</button>
-    </div>
-
-    <div class="view-tabs">
-      <button class="view-tab active" id="view-cal-btn" data-i18n="view_calendar">📅 Calendar</button>
-      <button class="view-tab" id="view-list-btn" data-i18n="view_list">≡ List</button>
-    </div>
-
-    <!-- List view -->
-    <div id="tx-list-view" style="display:none">
-      <div class="form-group" style="margin-bottom:8px">
-        <input id="tx-search" type="search" placeholder="Search transactions…" data-i18n-ph="search_tx"
-          autocomplete="off" oninput="onTxSearch(this.value)" />
+    <div class="page-header act-header">
+      <div>
+        <h1 data-i18n="nav_activity">Activity</h1>
+        <div class="home-month-sub" id="tx-month-label"></div>
       </div>
-      <div class="filter-row">
-        <button class="filter-chip active" data-filter="all" data-i18n="f_all">All</button>
-        <button class="filter-chip" data-filter="expense" data-i18n="f_expenses">Expenses</button>
-        <button class="filter-chip" data-filter="income" data-i18n="f_income">Income</button>
-        <button class="filter-chip" data-filter="savings" data-i18n="f_savings">Savings</button>
+      <div class="home-month-nav">
+        <button class="sq-btn" data-month-delta="-1" data-i18n-aria="prev_month" aria-label="Previous month"><span data-ico="back" data-ico-size="18"></span></button>
+        <button class="sq-btn" data-month-delta="1" data-i18n-aria="next_month" aria-label="Next month"><span data-ico="chev" data-ico-size="18"></span></button>
       </div>
-      <div id="tx-search-hint" style="display:none;font-size:12px;color:var(--muted);margin:0 2px 8px"></div>
-      <div class="card" style="padding:0;overflow:hidden" id="tx-list"></div>
     </div>
 
-    <!-- Calendar view -->
-    <div id="tx-cal-view">
-      <div class="card" style="padding:12px 8px">
-        <div class="cal-header">
-          <span data-i18n="cal_sun">Sun</span><span data-i18n="cal_mon">Mon</span><span data-i18n="cal_tue">Tue</span><span data-i18n="cal_wed">Wed</span><span data-i18n="cal_thu">Thu</span><span data-i18n="cal_fri">Fri</span><span data-i18n="cal_sat">Sat</span>
-        </div>
-        <div class="cal-grid" id="cal-grid"></div>
-      </div>
-      <div id="cal-detail"></div>
+    <div class="act-search">
+      <label class="entry-note"><span data-ico="search" data-ico-size="18"></span><span class="sr-only" data-i18n="search_label">Search transactions</span>
+        <input id="tx-search" type="search" placeholder="Search transactions…" data-i18n-ph="search_tx" autocomplete="off" oninput="onTxSearch(this.value)" /></label>
+    </div>
+    <div class="chip-row act-filters">
+      <button type="button" class="chip filter-chip active" data-filter="all" data-i18n="f_all">All</button>
+      <button type="button" class="chip filter-chip" data-filter="expense" data-i18n="f_expenses">Expenses</button>
+      <button type="button" class="chip filter-chip" data-filter="income" data-i18n="f_income">Income</button>
+      <button type="button" class="chip filter-chip" data-filter="savings" data-i18n="f_savings">Savings</button>
     </div>
 
+    <section class="card plan-card heat-card" id="tx-heat"></section>
+    <div class="act-hint" id="tx-search-hint" style="display:none"></div>
+    <div class="card list-card plan-list" id="tx-list"></div>
   </div>
 
   <!-- ── PLAN ── -->

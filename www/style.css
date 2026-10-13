@@ -652,6 +652,34 @@ html.locked #lock-overlay { display: flex; }
 .label-note { font-weight: 400; color: var(--muted); }
 .cat-color-row { justify-content: space-between; flex-wrap: nowrap; gap: 4px; }
 
+/* ── Activity ── */
+.act-header { display: flex; align-items: center; justify-content: space-between; padding-right: 12px; }
+.act-search { padding: 4px 16px 0; }
+.act-search input::-webkit-search-cancel-button { cursor: pointer; }
+.act-filters { padding: 12px 16px 12px; }
+.act-hint { margin: -2px 20px 8px; font-size: 12px; color: var(--muted); }
+.heat-card { padding: 16px; }
+.heat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.heat-top h2 { font-size: 15px; font-weight: 700; }
+.heat-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.heat-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.heat-week, .heat-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.heat-week { margin-top: 12px; font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; }
+.heat-grid { margin-top: 6px; }
+.heat-day { height: 40px; padding: 0; border-radius: 10px; border: 2px solid transparent; background: var(--surface2); color: var(--text); font-weight: 600; font-size: 13px; font-family: inherit; cursor: pointer; }
+.heat-day.future { background: transparent; border-color: var(--surface2); color: var(--faint); cursor: default; }
+.heat-day.today { border-color: var(--accent); }
+.heat-day.sel { border-color: var(--text); }
+.lv1 { background: rgba(var(--accent-rgb), .12) !important; }
+.lv2 { background: rgba(var(--accent-rgb), .30) !important; }
+.lv3 { background: rgba(var(--accent-rgb), .60) !important; }
+.lv4 { background: rgba(var(--accent-rgb), .95) !important; color: var(--on-accent) !important; }
+:root[data-theme="dark"] .lv1 { background: rgba(var(--accent-rgb), .18) !important; }
+:root[data-theme="dark"] .lv2 { background: rgba(var(--accent-rgb), .38) !important; }
+:root[data-theme="dark"] .lv3 { background: rgba(var(--accent-rgb), .62) !important; }
+.heat-sel { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; min-height: 34px; font-size: 13px; color: var(--text2); }
+.heat-clear { height: 32px; color: var(--accent); }
+
 /* ── You page ── */
 .you-header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 .you-card { border: 1px solid var(--border); border-radius: 20px; }
