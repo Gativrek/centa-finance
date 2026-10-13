@@ -75,17 +75,6 @@ function dailyBalanceSeries(ym) {
   return out;
 }
 
-function buildCarryHtml(amount, fromYm) {
-  const sign = amount >= 0 ? '+' : '';
-  return `<div class="tx-item">
-    <div class="tx-icon" style="background:rgba(168,85,247,.15)">↩</div>
-    <div class="tx-info">
-      <div class="tx-cat" style="color:var(--carry)">${tr('carried_over')}</div>
-      <div class="tx-note">${tr('balance_from', { month: monthLabel(fromYm) })}</div>
-    </div>
-    <span class="tx-amount carry">${sign}${fmt(amount)}</span>
-  </div>`;
-}
 
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2);

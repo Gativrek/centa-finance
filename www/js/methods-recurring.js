@@ -164,19 +164,6 @@ function monthlyEquiv(r) {
   return f === 'weekly' ? r.amount * 52 / 12 : f === 'yearly' ? r.amount / 12 : r.amount;
 }
 
-// Compact "when" for the dashboard row; full cadence label for the Plan list.
-function recurringShortWhen(r) {
-  const f = recFreq(r);
-  if (f === 'weekly') return weekdayName(r.dayOfWeek || 0, 'short');
-  if (f === 'yearly') return monthName(r.billMonth || 1, 'short') + ' ' + (r.dayOfMonth || 1);
-  return tr('day') + ' ' + (r.dayOfMonth || 1);
-}
-function recurringWhenLabel(r) {
-  const f = recFreq(r);
-  if (f === 'weekly') return tr('freq_weekly') + ' · ' + weekdayName(r.dayOfWeek || 0);
-  if (f === 'yearly') return tr('freq_yearly') + ' · ' + monthName(r.billMonth || 1) + ' ' + (r.dayOfMonth || 1);
-  return tr('freq_monthly') + ' · ' + tr('day') + ' ' + (r.dayOfMonth || 1);
-}
 
 // Called at boot / on profile switch: inserts the current period's charge for any
 // active subscription whose billing moment has passed and isn't logged yet.

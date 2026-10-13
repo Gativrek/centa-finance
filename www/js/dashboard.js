@@ -236,32 +236,4 @@ function renderBudgetSummary(txs) {
 const DONUT_COLORS = ['#6366f1','#ef4444','#f59e0b','#06b6d4','#22c55e','#a855f7','#f97316','#ec4899','#14b8a6','#94a3b8'];
 let dashGoalId = localStorage.getItem(KEYS.dashGoalId) || null; // goal shown on Home
 
-function txHtml(t, allowDelete = false) {
-  const c = catInfo(t.category);
-  const mi = methodInfo(t.method);
-  const bg   = t.type === 'income'  ? 'rgba(34,197,94,.15)'
-             : t.type === 'savings' ? 'rgba(6,182,212,.15)'
-             :                        'rgba(239,68,68,.15)';
-  const fg   = t.type === 'income'  ? 'var(--green)'
-             : t.type === 'savings' ? 'var(--savings)'
-             :                        'var(--text2)';
-  const sign = t.type === 'income'  ? '+' : t.type === 'savings' ? '→' : '-';
-  const actions = allowDelete ? `<div class="tx-actions">
-      <button class="tx-edit" onclick="openEditModal('${t.id}')" aria-label="Edit">✏</button>
-      <button class="tx-delete" onclick="deleteTx('${t.id}')" aria-label="Delete">🗑</button>
-    </div>` : '';
-  return `<div class="tx-item">
-    <div class="tx-icon" style="background:${bg};color:${fg}">${iconSvg(c.icon, 20)}</div>
-    <div class="tx-info">
-      <div class="tx-cat">${c.label}</div>
-      <div class="tx-date">${new Date(t.date + 'T12:00:00').toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' })}</div>
-      ${t.notes ? `<div class="tx-note">${t.notes}</div>` : ''}
-      ${mi ? `<div class="tx-method"><span class="dot" style="background:${mi.color}"></span>${escapeHtml(mi.name)}</div>` : ''}
-    </div>
-    <div class="tx-right">
-      <span class="tx-amount ${t.type}">${sign}${fmt(t.amount)}</span>
-      ${actions}
-    </div>
-  </div>`;
-}
 
