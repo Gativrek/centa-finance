@@ -33,9 +33,12 @@
 
   <!-- ── DASHBOARD ── -->
   <div id="page-dashboard" class="page">
-    <div class="page-header">
-      <h1 data-i18n="app_name">Centa</h1>
-      <span style="font-size:11px;opacity:0.45;position:absolute;right:16px;top:50%;transform:translateY(-50%)">v3.1</span>
+    <div class="page-header home-header">
+      <button class="profile-chip" onclick="showPage('you')" data-i18n-aria="you_open" aria-label="Profile and settings">
+        <span class="profile-avatar" id="home-profile-icon"></span>
+        <span class="profile-text"><span class="profile-kicker" data-i18n="profile_label">Profile</span><span class="profile-name" id="home-profile-name">Personal</span></span>
+        <span data-ico="chevDown" data-ico-size="14"></span>
+      </button>
     </div>
 
     <div class="month-nav">
@@ -258,6 +261,117 @@
     </div>
   </div>
 
+  <!-- ── YOU: profiles, support, data, preferences (replaces drawer + settings sheet) ── -->
+  <div id="page-you" class="page">
+    <div class="page-header you-header">
+      <button class="header-icon-btn" onclick="showPage('dashboard')" data-i18n-aria="back" aria-label="Back"><span data-ico="back" data-ico-size="22"></span></button>
+      <h1 data-i18n="you_title">You</h1>
+    </div>
+
+    <div class="card you-card">
+      <div class="you-label" data-i18n="profiles">Profiles</div>
+      <div class="you-profiles" id="you-profiles"></div>
+    </div>
+
+    <div class="card you-card you-pro">
+      <div class="you-pro-head">
+        <span class="you-pro-ico" data-ico="sprout" data-ico-size="22"></span>
+        <div>
+          <div class="you-pro-title" data-i18n="you_support_title">Support Centa</div>
+          <div class="you-pro-sub" data-i18n="you_support_sub">One-time · no ads, no tracking, ever</div>
+        </div>
+      </div>
+      <p class="you-pro-body" id="you-pro-body" data-i18n="you_support_body">Everything you use today stays free.</p>
+      <button class="btn" id="you-pro-btn" onclick="openProPanel()" data-i18n="pro_cta">Support &amp; unlock</button>
+    </div>
+
+    <h2 class="you-section" data-i18n="you_manage">Manage</h2>
+    <div class="card you-group">
+      <button class="you-row" onclick="openManage('categories')"><span class="you-row-ico" data-ico="grid"></span><span class="you-row-label"><span data-i18n="pt_categories">Categories</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+      <button class="you-row" onclick="openManage('methods')"><span class="you-row-ico" data-ico="card"></span><span class="you-row-label"><span data-i18n="you_cards">Cards &amp; payment methods</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+    </div>
+
+    <h2 class="you-section" data-i18n="you_data">Your data</h2>
+    <div class="card you-group">
+      <button class="you-row" onclick="openDriveSheet()"><span class="you-row-ico" data-ico="cloud"></span><span class="you-row-label"><span data-i18n="drive_title">Google Drive backup</span><span class="you-row-sub" id="you-drive-sub"></span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+      <button class="you-row" onclick="exportPDF()"><span class="you-row-ico" data-ico="doc"></span><span class="you-row-label"><span data-i18n="pdf_report">Export PDF report</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+      <button class="you-row" onclick="exportCSV()"><span class="you-row-ico" data-ico="download"></span><span class="you-row-label"><span data-i18n="export_csv">Export to CSV</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+      <button class="you-row" onclick="exportBackup()"><span class="you-row-ico" data-ico="download"></span><span class="you-row-label"><span data-i18n="export_backup">Export backup</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+      <button class="you-row" onclick="document.getElementById('csv-file').click()"><span class="you-row-ico" data-ico="upload"></span><span class="you-row-label"><span data-i18n="import_csv">Import from CSV</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+      <button class="you-row" onclick="document.getElementById('restore-file').click()"><span class="you-row-ico" data-ico="upload"></span><span class="you-row-label"><span data-i18n="import_backup">Import backup</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+    </div>
+
+    <h2 class="you-section" data-i18n="you_appearance">Appearance</h2>
+    <div class="card you-card" id="you-appearance">
+      <div class="form-group">
+        <label data-i18n="theme">Theme</label>
+        <div class="theme-seg" id="theme-seg">
+          <button type="button" data-theme-mode="light" onclick="setTheme('light')" data-i18n="theme_light">Light</button>
+          <button type="button" data-theme-mode="dark" onclick="setTheme('dark')" data-i18n="theme_dark">Dark</button>
+          <button type="button" data-theme-mode="system" onclick="setTheme('system')" data-i18n="theme_system">System</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="accent">Accent</label>
+        <div class="accent-row" id="accent-row">
+          <button type="button" class="accent-dot" data-a="indigo" onclick="setAccent('indigo')" aria-label="Indigo"></button>
+          <button type="button" class="accent-dot" data-a="emerald" onclick="setAccent('emerald')" aria-label="Emerald"></button>
+          <button type="button" class="accent-dot" data-a="rose" onclick="setAccent('rose')" aria-label="Rose"></button>
+          <button type="button" class="accent-dot" data-a="amber" onclick="setAccent('amber')" aria-label="Amber"></button>
+          <button type="button" class="accent-dot" data-a="ocean" onclick="setAccent('ocean')" aria-label="Ocean"></button>
+          <button type="button" class="accent-dot" data-a="sunset" onclick="setAccent('sunset')" aria-label="Sunset"></button>
+          <button type="button" class="accent-dot" data-a="grape" onclick="setAccent('grape')" aria-label="Grape"></button>
+          <button type="button" class="accent-dot" data-a="sky" onclick="setAccent('sky')" aria-label="Sky"></button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="you-section" data-i18n="you_region">Region</h2>
+    <div class="card you-card">
+      <div class="form-group">
+        <label data-i18n="language">Language</label>
+        <select id="setting-language">
+          <option value="en">English</option>
+          <option value="pt">Português (BR)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label data-i18n="currency">Currency</label>
+        <select id="setting-currency"></select>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="currency_note">Changes how amounts are displayed. Your existing amounts aren't converted.</p>
+      <div class="form-group">
+        <label><span data-i18n="second_currency">Also show in</span> <span class="pro-tag" id="second-currency-pro-tag">PRO</span></label>
+        <select id="setting-second-currency"></select>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="second_currency_note">Shows your balance converted at today's rate. Needs internet to update.</p>
+      <div class="form-group">
+        <label data-i18n="export_dest">Export files</label>
+        <select id="setting-export">
+          <option value="share" data-i18n="export_share">Share sheet</option>
+          <option value="device" data-i18n="export_device">Save to device (choose folder)</option>
+        </select>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="export_note">Applies to CSV, backup and PDF exports.</p>
+    </div>
+
+    <h2 class="you-section" data-i18n="you_privacy">Privacy</h2>
+    <div class="card you-card">
+        <div class="lock-row">
+          <span data-i18n="app_lock">App lock (PIN)</span>
+          <button type="button" id="lock-switch" class="switch" role="switch" aria-checked="false" onclick="toggleLock()"><span class="knob"></span></button>
+        </div>
+        <button type="button" id="change-pin-btn" class="btn btn-outline" style="display:none;width:100%;margin-top:0" onclick="openPinSheet('change')" data-i18n="change_pin">Change PIN</button>
+        <p id="pin-note" style="display:none;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5" data-i18n="pin_note">Don't forget your PIN — it can't be recovered.</p>
+    </div>
+    <p class="you-note" data-i18n="you_privacy_note">Everything stays on this phone. Centa has no servers and no account.</p>
+
+    <div class="you-footer">
+      <button class="you-link" onclick="openSheet('sheet-about')"><span data-i18n="about">About</span> · v3.1</button>
+      <button class="you-link you-link-accent" onclick="openReview()" data-i18n="review_title">Year in Review</button>
+    </div>
+  </div>
+
   <!-- ── EDIT TRANSACTION MODAL ── -->
   <div id="edit-overlay" class="modal-overlay" onclick="if(event.target===this)closeEditModal()">
     <div class="modal">
@@ -433,70 +547,6 @@
         <button type="submit" class="btn" data-i18n="add_profile">+ Add profile</button>
       </form>
       <button class="btn btn-outline" onclick="closeSheet('sheet-profiles')" data-i18n="done">Done</button>
-    </div>
-  </div>
-
-  <!-- ── SETTINGS SHEET ── -->
-  <div id="sheet-settings" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-settings')">
-    <div class="modal">
-      <div class="modal-handle"></div>
-      <h2 data-i18n="settings">Settings</h2>
-      <div class="form-group">
-        <label data-i18n="theme">Theme</label>
-        <div class="theme-seg" id="theme-seg">
-          <button type="button" data-theme-mode="light" onclick="setTheme('light')" data-i18n="theme_light">Light</button>
-          <button type="button" data-theme-mode="dark" onclick="setTheme('dark')" data-i18n="theme_dark">Dark</button>
-          <button type="button" data-theme-mode="system" onclick="setTheme('system')" data-i18n="theme_system">System</button>
-        </div>
-      </div>
-      <div class="form-group">
-        <label data-i18n="accent">Accent</label>
-        <div class="accent-row" id="accent-row">
-          <button type="button" class="accent-dot" data-a="indigo" onclick="setAccent('indigo')" aria-label="Indigo"></button>
-          <button type="button" class="accent-dot" data-a="emerald" onclick="setAccent('emerald')" aria-label="Emerald"></button>
-          <button type="button" class="accent-dot" data-a="rose" onclick="setAccent('rose')" aria-label="Rose"></button>
-          <button type="button" class="accent-dot" data-a="amber" onclick="setAccent('amber')" aria-label="Amber"></button>
-          <button type="button" class="accent-dot" data-a="ocean" onclick="setAccent('ocean')" aria-label="Ocean"></button>
-          <button type="button" class="accent-dot" data-a="sunset" onclick="setAccent('sunset')" aria-label="Sunset"></button>
-          <button type="button" class="accent-dot" data-a="grape" onclick="setAccent('grape')" aria-label="Grape"></button>
-          <button type="button" class="accent-dot" data-a="sky" onclick="setAccent('sky')" aria-label="Sky"></button>
-        </div>
-      </div>
-      <div class="form-group">
-        <label data-i18n="language">Language</label>
-        <select id="setting-language">
-          <option value="en">English</option>
-          <option value="pt">Português (BR)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label data-i18n="currency">Currency</label>
-        <select id="setting-currency"></select>
-      </div>
-      <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="currency_note">Changes how amounts are displayed. Your existing amounts aren't converted.</p>
-      <div class="form-group">
-        <label><span data-i18n="second_currency">Also show in</span> <span class="pro-tag" id="second-currency-pro-tag">PRO</span></label>
-        <select id="setting-second-currency"></select>
-      </div>
-      <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="second_currency_note">Shows your balance converted at today's rate. Needs internet to update.</p>
-      <div class="form-group">
-        <label data-i18n="export_dest">Export files</label>
-        <select id="setting-export">
-          <option value="share" data-i18n="export_share">Share sheet</option>
-          <option value="device" data-i18n="export_device">Save to device (choose folder)</option>
-        </select>
-      </div>
-      <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="export_note">Applies to CSV, backup and PDF exports.</p>
-      <div class="form-group">
-        <label data-i18n="security">Security</label>
-        <div class="lock-row">
-          <span data-i18n="app_lock">App lock (PIN)</span>
-          <button type="button" id="lock-switch" class="switch" role="switch" aria-checked="false" onclick="toggleLock()"><span class="knob"></span></button>
-        </div>
-        <button type="button" id="change-pin-btn" class="btn btn-outline" style="display:none;width:100%;margin-top:0" onclick="openPinSheet('change')" data-i18n="change_pin">Change PIN</button>
-        <p id="pin-note" style="display:none;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5" data-i18n="pin_note">Don't forget your PIN — it can't be recovered.</p>
-      </div>
-      <button class="btn" onclick="closeSheet('sheet-settings')" data-i18n="done">Done</button>
     </div>
   </div>
 
@@ -713,37 +763,9 @@
     <button onclick="dismissOnboarding()" class="btn" style="width:100%;max-width:320px;font-size:17px" data-i18n="get_started">Get Started →</button>
   </div>
 
-  <!-- ── UTILITY DRAWER ── -->
-  <button class="drawer-btn" aria-label="Open menu" onclick="openDrawer()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-  </button>
+  <!-- File inputs for CSV / backup import (triggered from the You page) -->
   <input type="file" id="restore-file" accept=".json" style="display:none" />
   <input type="file" id="csv-file" accept=".csv,text/csv,text/plain" style="display:none" />
-  <div id="drawer-overlay" class="drawer-overlay" onclick="if(event.target===this)closeDrawer()">
-    <aside class="drawer">
-      <div class="drawer-head">
-        <span class="drawer-title" data-i18n="app_name">Centa</span>
-        <span class="drawer-ver">v3.1</span>
-      </div>
-      <button class="drawer-item drawer-profile" id="drawer-profile-btn" onclick="closeDrawer();openSheet('sheet-profiles');renderProfilesSheet()">
-        <span id="drawer-profile-emoji">👤</span>
-        <span id="drawer-profile-name" style="flex:1;text-align:left">Personal</span>
-        <span style="color:var(--muted);font-size:12px" data-i18n="switch_profile">Switch</span>
-      </button>
-      <button class="drawer-item" onclick="closeDrawer();openProPanel()"><span>⭐</span> <span id="drawer-pro-label">Get Centa Pro</span></button>
-      <button class="drawer-item" onclick="closeDrawer();openReview()"><span>🎉</span> <span data-i18n="review_title">Year in Review</span></button>
-      <div class="drawer-section" data-i18n="drawer_data">Data</div>
-      <button class="drawer-item" onclick="exportCSV();closeDrawer()"><span>⬇</span> <span data-i18n="export_csv">Export to CSV</span></button>
-      <button class="drawer-item" onclick="closeDrawer();document.getElementById('csv-file').click()"><span>🧾</span> <span data-i18n="import_csv">Import from CSV</span></button>
-      <button class="drawer-item" onclick="closeDrawer();exportPDF()"><span>📄</span> <span data-i18n="pdf_report">Export PDF report</span></button>
-      <button class="drawer-item" onclick="exportBackup();closeDrawer()"><span>📦</span> <span data-i18n="export_backup">Export backup</span></button>
-      <button class="drawer-item" onclick="document.getElementById('restore-file').click();closeDrawer()"><span>📥</span> <span data-i18n="import_backup">Import backup</span></button>
-      <button class="drawer-item" onclick="closeDrawer();openDriveSheet()"><span>☁️</span> <span data-i18n="drive_title">Google Drive backup</span></button>
-      <div class="drawer-section" data-i18n="drawer_prefs">Preferences</div>
-      <button class="drawer-item" onclick="closeDrawer();openSheet('sheet-settings')"><span>⚙️</span> <span data-i18n="settings">Settings</span></button>
-      <button class="drawer-item" onclick="closeDrawer();openSheet('sheet-about')"><span>ℹ️</span> <span data-i18n="about">About</span></button>
-    </aside>
-  </div>
 
   <!-- ── NAV ── (center slot opens Add; the other four are pages) -->
   <nav aria-label="Main">

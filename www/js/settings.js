@@ -96,3 +96,20 @@ function setAccent(a) {
   applyTheme();
 }
 
+
+// ── You page ─────────────────────────────────────────────
+// Profiles, support card, data actions and preferences live here (v4.0 replaces the
+// utility drawer + settings sheet). The preference controls keep their old ids, so the
+// wiring in boot.js / lock.js / pro.js is unchanged.
+function renderYou() {
+  updateProfileUI();
+  syncProUI();
+  const sub = document.getElementById('you-drive-sub');
+  if (sub) sub.textContent = localStorage.getItem(KEYS.driveBackupOn) === '1' ? driveLastLabel() : '';
+}
+
+// Categories and cards are still managed in Plan's tabs until the Plan redesign.
+function openManage(tab) {
+  showPage('budgets');
+  setPlanTab(tab);
+}

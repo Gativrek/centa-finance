@@ -171,8 +171,6 @@ function setPlanTab(tab) {
 function openSheet(id)  { document.getElementById(id).classList.add('open'); }
 function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
 
-function openDrawer()  { document.getElementById('drawer-overlay').classList.add('open'); }
-function closeDrawer() { document.getElementById('drawer-overlay').classList.remove('open'); }
 
 // ── Budget rollover (Centa Pro) ──────────────────────────
 // Effective budget = base limit + last month's leftover (or minus overspend).

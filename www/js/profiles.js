@@ -70,7 +70,7 @@ function renameProfile(id, name, icon) {
   if (icon != null) p.icon = safeIcon(icon, p.icon || ICON_DEFAULT.profile);
   localStorage.setItem(KEYS.profiles, JSON.stringify(profs));
   renderProfilesSheet();
-  updateDrawerProfile();
+  updateProfileUI();
 }
 
 function deleteProfile(id) {
@@ -81,7 +81,7 @@ function deleteProfile(id) {
   profs = profs.filter(p => p.id !== id);
   localStorage.setItem(KEYS.profiles, JSON.stringify(profs));
   if (activeProfileId() === id) switchProfile(profs[0].id);
-  else { renderProfilesSheet(); updateDrawerProfile(); }
+  else { renderProfilesSheet(); updateProfileUI(); }
 }
 
 function switchProfile(id) {
@@ -96,18 +96,26 @@ function switchProfile(id) {
   renderPage(currentPage);
   renderDashboard();
   renderProfilesSheet();
-  updateDrawerProfile();
+  updateProfileUI();
   closeSheet('sheet-profiles');
-  closeDrawer();
 }
 
-// Reflect the active profile on the drawer chip.
-function updateDrawerProfile() {
+// Reflect the active profile on the Home header chip and the You page chips.
+function updateProfileUI() {
   const p = activeProfile();
-  const emo = document.getElementById('drawer-profile-emoji');
-  const nam = document.getElementById('drawer-profile-name');
-  if (emo) emo.innerHTML = iconSvg(safeIcon(p && p.icon, ICON_DEFAULT.profile), 18);
+  const ico = document.getElementById('home-profile-icon');
+  const nam = document.getElementById('home-profile-name');
+  if (ico) ico.innerHTML = iconSvg(safeIcon(p && p.icon, ICON_DEFAULT.profile), 18);
   if (nam) nam.textContent = p ? p.name : tr('personal_profile');
+
+  const wrap = document.getElementById('you-profiles');
+  if (!wrap) return;
+  const active = activeProfileId();
+  wrap.innerHTML = getProfiles().map(x => {
+    const on = x.id === active;
+    return `<button class="prof-chip${on ? ' active' : ''}" aria-pressed="${on}" onclick="switchProfile('${x.id}')">
+      <span class="prof-chip-ico">${iconSvg(safeIcon(x.icon, ICON_DEFAULT.profile), 18)}</span>${escapeHtml(x.name)}</button>`;
+  }).join('') + `<button class="prof-chip prof-chip-manage" onclick="openSheet('sheet-profiles');renderProfilesSheet()" aria-label="${tr('manage_profiles')}">${iconSvg('pencil', 18)}</button>`;
 }
 
 // Render the profile picker list: tap a row to switch; rename / delete controls.

@@ -75,6 +75,18 @@ const ICONS = {
   bulb:      '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
   star:      '<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"/>',
   repeat:    '<path d="M17 2l4 4-4 4"/><path d="M3 12v-2a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 12v2a4 4 0 0 1-4 4H3"/>',
+
+  // ── UI chrome ──
+  doc:       '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  download:  '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
+  upload:    '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/>',
+  grid:      '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  chev:      '<path d="M9 18l6-6-6-6"/>',
+  chevDown:  '<path d="M6 9l6 6 6-6"/>',
+  back:      '<path d="M15 18l-6-6 6-6"/>',
+  info:      '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  pencil:    '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  plus:      '<path d="M12 5v14M5 12h14"/>',
 };
 
 // Icon choices offered by each picker (order = grid order).
@@ -93,6 +105,11 @@ const ICON_DEFAULT = { category: 'box', goal: 'target', recurring: 'card', profi
 function iconSvg(name, size = 20) {
   const body = ICONS[name] || ICONS.box;
   return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
+// Static markup marks icon slots with data-ico="<name>"; fill them once at boot.
+function fillStaticIcons(root = document) {
+  root.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = iconSvg(el.dataset.ico, +(el.dataset.icoSize || 20)); });
 }
 
 // A stored icon name, or the fallback when missing/unknown.

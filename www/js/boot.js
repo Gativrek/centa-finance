@@ -8,10 +8,10 @@ document.addEventListener('DOMContentLoaded', () => {
   autoAddRecurring(); // auto-insert this month's subscriptions
   initAddPage();
 
-  // Profiles: switcher form + icon picker + drawer chip
+  // Profiles: switcher form + icon picker + header/You chips
   document.getElementById('profile-form').onsubmit = addProfileFromForm;
   initIconPicker('prof-icon-picker', 'prof-icon', PROFILE_ICON_SET);
-  updateDrawerProfile();
+  updateProfileUI();
 
   // Nav
   document.querySelectorAll('nav button[data-page]').forEach(btn => {
@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => changeMonth(+btn.dataset.monthDelta));
   });
 
-  // Backup file input (export/backup/restore are triggered from the utility drawer)
+  // Backup file input (export/backup/restore are triggered from the You page)
   document.getElementById('restore-file').addEventListener('change', importBackup);
 
   // CSV import (free): file input + live-preview on any mapping change
@@ -106,6 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applyTheme();
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (appTheme === 'system') applyTheme(); });
 
+  fillStaticIcons();
   applyStaticI18n();
   syncProUI();
   initLock();

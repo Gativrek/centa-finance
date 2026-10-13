@@ -3,7 +3,7 @@
 
 // ── Centa Pro ────────────────────────────────────────────
 // Positioning: "donation with benefits" — no nag screens, no FOMO. The panel and
-// the single drawer entry are the only touchpoints (see docs/CENTA_PRO_SPEC.md).
+// the You-page support card are the only touchpoints (see docs/CENTA_PRO_SPEC.md).
 // Entitlement source of truth will be Play Billing (M4); ft_pro is the offline cache.
 const PRO_ACCENTS = ['ocean', 'sunset', 'grape', 'sky'];
 // ⚠️ MUST be false for the Play Store build (Gabriel's decision) — the 7-tap
@@ -29,7 +29,8 @@ function openProPanel(highlightKey) {
 function proThemesTap() {
   if (!isPro()) return;
   closeSheet('sheet-pro');
-  openSheet('sheet-settings');
+  showPage('you');
+  document.getElementById('you-appearance').scrollIntoView({ block: 'center' });
 }
 
 function proPdfTap() {
@@ -93,7 +94,10 @@ async function restorePro() {
 
 function syncProUI() {
   const pro = isPro();
-  document.getElementById('drawer-pro-label').textContent = tr(pro ? 'pro_manage' : 'pro_get');
+  const youBody = document.getElementById('you-pro-body');
+  const youBtn  = document.getElementById('you-pro-btn');
+  if (youBody) youBody.textContent = tr(pro ? 'you_pro_thanks' : 'you_support_body');
+  if (youBtn)  youBtn.textContent  = tr(pro ? 'you_pro_see' : 'pro_cta');
   document.getElementById('pro-cta-wrap').style.display = pro ? 'none' : 'block';
   document.getElementById('pro-unlocked-badge').style.display = pro ? 'block' : 'none';
   document.querySelectorAll('.accent-dot').forEach(d => d.classList.toggle('locked', !pro && PRO_ACCENTS.includes(d.dataset.a)));

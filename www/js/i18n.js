@@ -49,6 +49,12 @@ const I18N = {
     pin_mismatch: "PINs didn't match — try again",
     toast_pin_set: 'App lock enabled 🔒', toast_pin_changed: 'PIN changed ✓', toast_lock_off: 'App lock disabled',
     pro_title: 'Centa Pro', pro_get: 'Get Centa Pro', pro_manage: 'Centa Pro',
+    you_title: 'You', you_open: 'Profile and settings', profile_label: 'Profile', back: 'Back', manage_profiles: 'Manage profiles',
+    you_manage: 'Manage', you_cards: 'Cards & payment methods', you_data: 'Your data', you_appearance: 'Appearance', you_region: 'Region', you_privacy: 'Privacy',
+    you_privacy_note: 'Everything stays on this phone. Centa has no servers and no account.',
+    you_support_title: 'Support Centa', you_support_sub: 'One-time · no ads, no tracking, ever',
+    you_support_body: 'Everything you use today stays free. As a thank-you, supporting unlocks Drive backup, PDF reports, cards, budget rollover, extra accents and Year in Review.',
+    you_pro_thanks: 'Thank you for supporting Centa! Your extras are unlocked.', you_pro_see: 'See your extras',
     pro_pitch: 'Centa is free, with no ads or tracking. Pro is a way to support development — with a few extras as a thank-you.',
     pro_unlocked: 'Pro unlocked — thank you! 💚', pro_cta: 'Support & unlock', pro_restore: 'Restore purchase',
     pro_cta_soon: 'Purchases arrive with the Play Store release 🙂', pro_soon_chip: 'Soon',
@@ -173,6 +179,12 @@ const I18N = {
     pin_mismatch: 'Os PINs não coincidem — tente novamente',
     toast_pin_set: 'Bloqueio ativado 🔒', toast_pin_changed: 'PIN alterado ✓', toast_lock_off: 'Bloqueio desativado',
     pro_title: 'Centa Pro', pro_get: 'Conheça o Centa Pro', pro_manage: 'Centa Pro',
+    you_title: 'Você', you_open: 'Perfil e ajustes', profile_label: 'Perfil', back: 'Voltar', manage_profiles: 'Gerenciar perfis',
+    you_manage: 'Gerenciar', you_cards: 'Cartões e formas de pagamento', you_data: 'Seus dados', you_appearance: 'Aparência', you_region: 'Região', you_privacy: 'Privacidade',
+    you_privacy_note: 'Tudo fica neste celular. O Centa não tem servidores nem conta.',
+    you_support_title: 'Apoie o Centa', you_support_sub: 'Pagamento único · sem anúncios, sem rastreamento',
+    you_support_body: 'Tudo o que você usa hoje continua grátis. Como agradecimento, o apoio libera backup no Drive, relatório em PDF, cartões, acúmulo de orçamento, cores extras e a Retrospectiva do Ano.',
+    you_pro_thanks: 'Obrigado por apoiar o Centa! Seus extras estão liberados.', you_pro_see: 'Ver seus extras',
     pro_pitch: 'O Centa é gratuito, sem anúncios e sem rastreamento. O Pro é uma forma de apoiar o desenvolvimento — com alguns extras de agradecimento.',
     pro_unlocked: 'Pro desbloqueado — obrigado! 💚', pro_cta: 'Apoiar e desbloquear', pro_restore: 'Restaurar compra',
     pro_cta_soon: 'As compras chegam com o lançamento na Play Store 🙂', pro_soon_chip: 'Em breve',
@@ -290,7 +302,7 @@ function setLang(code) {
   const ls = document.getElementById('setting-language');
   if (ls) ls.value = code;
   applyStaticI18n();
-  syncProUI(); // drawer Pro label is set dynamically, not via data-i18n
+  syncProUI(); // You-page Pro card text is set dynamically, not via data-i18n
   buildCategorySelect(addType);  // Add-page category dropdown
   rebuildRecCategory();          // Subscription category dropdown
   renderBudgets();               // Plan lists + budget-category dropdown
