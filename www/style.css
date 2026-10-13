@@ -689,6 +689,54 @@ html.locked #lock-overlay { display: flex; }
 .swipe-front { position: relative; background: var(--surface); transition: transform .2s ease; touch-action: pan-y; }
 .swipe.open .swipe-front { background: var(--raised); }
 
+/* ── Insights ── */
+.sec-meta { font-size: 12px; color: var(--muted); }
+.story-card { padding: 20px; }
+.story-text { font-size: 19px; line-height: 1.4; font-weight: 500; color: var(--text2); }
+.story-text strong { color: var(--text); font-weight: 700; }
+.story-text strong.up { color: var(--up); }
+.story-text strong.down { color: var(--green); }
+.story-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.story-stats div { padding: 10px; border-radius: 12px; background: var(--surface2); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.story-stats span { font-size: 11px; font-weight: 600; color: var(--muted); }
+.story-stats strong { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-card { padding: 6px 16px; }
+.rank-row { padding: 10px 0; }
+.rank-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rank-name { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; min-width: 0; }
+.rank-name .ico { color: var(--muted); }
+.rank-name small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.rank-vals { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank-vals small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.rank-vals small.up { color: var(--up); }
+.rank-vals strong { font-size: 14px; font-weight: 600; min-width: 84px; text-align: right; }
+.rank-track { height: 6px; border-radius: 3px; background: var(--surface2); margin-top: 6px; }
+.rank-fill { height: 6px; border-radius: 3px; background: var(--ink); }
+.rank-fill.tinted { background: var(--tint); }
+.six-card { padding: 16px; }
+.six-vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.six-vals span { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.six-vals strong { display: block; font-size: 15px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.six-vals i { width: 8px; height: 8px; border-radius: 2px; }
+.six-vals i.frame { border: 1.5px solid var(--grey); box-sizing: border-box; }
+.six-vals i.ink { background: var(--ink); }
+.six-vals i.sav { background: var(--sav-bar); }
+.six-cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; height: 190px; margin-top: 16px; align-items: end; }
+.six-col { height: 190px; padding: 0; border: none; background: none; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; cursor: pointer; font-family: inherit; }
+.six-frame { width: 34px; box-sizing: border-box; border: 1.5px solid var(--grey); border-radius: 8px; padding: 2px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
+.six-col.on .six-frame { border-color: var(--accent); }
+.six-sav { display: block; border-radius: 4px; background: var(--sav-bar); }
+.six-out { display: block; border-radius: 4px; background: var(--ink); }
+.six-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.six-col.on .six-label { color: var(--text); }
+.six-note { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.4; }
+.card-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin-top: 14px; font-size: 13px; }
+.card-legend span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.card-legend i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.card-legend strong { margin-left: auto; font-weight: 600; }
+.tx-row.static { cursor: default; }
+.review-card { background: var(--raised); }
+
 /* ── You page ── */
 .you-header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 .you-card { border: 1px solid var(--border); border-radius: 20px; }

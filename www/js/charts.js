@@ -1,130 +1,180 @@
-// charts.js — Charts page (Chart.js) + month navigation
+// charts.js — Insights page (Análises) + month navigation
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
+//
+// Everything here is plain HTML/CSS (no chart library), so it renders offline and
+// follows the theme tokens. "This month so far" is always compared with the SAME
+// point of the previous month (day ≤ today), so mid-month numbers are fair.
 
-// ── Charts ───────────────────────────────────────────────
-let barChart = null;
+let insightsSel = 5; // selected column in the 6-month chart (5 = the viewed month)
 
-// Expense palette matches the dashboard donut so slice colors are consistent Home ↔ Charts.
-const EXPENSE_COLORS = ['#6366f1','#ef4444','#f59e0b','#06b6d4','#22c55e','#a855f7','#f97316','#ec4899','#14b8a6','#94a3b8'];
-const SAVE_COLORS    = ['#06b6d4','#0ea5e9','#38bdf8','#67e8f9','#22d3ee','#7dd3fc'];
+// Expenses by category for month ym, optionally only up to day `upto`.
+function spendByCat(ym, upto) {
+  const out = {};
+  txForMonth(ym).forEach(t => {
+    if (t.type !== 'expense' || (upto && +t.date.slice(8, 10) > upto)) return;
+    out[t.category] = (out[t.category] || 0) + t.amount;
+  });
+  return out;
+}
+
+function ymName(ym, style = 'long') {
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString(dateLocale(), { month: style });
+}
 
 function renderCharts() {
-  const txs = txForMonth(state.currentMonth);
-  document.getElementById('charts-month-label').textContent = monthLabel(state.currentMonth);
-  renderExpensePie(txs);
-  renderChartsInsights(txs);
-  renderMethodDonut(txs);
-  renderSavingsPie(txs);
-  renderBar();
+  const ym = state.currentMonth;
+  const pos = monthPosition(ym);
+  document.getElementById('charts-month-label').textContent =
+    capFirst(monthLabel(ym)) + ' · ' + (pos.state === 'current' ? tr('insights_through', { d: pos.day }) : tr('insights_full'));
+  renderStory(ym, pos);
+  renderWhereWent(ym, pos);
+  renderSixMonths(ym);
+  renderByCard(ym);
+  renderSavingsWhere(ym);
+  const rv = document.getElementById('insights-review-title');
+  if (rv) rv.textContent = tr('review_teaser', { year: ym.slice(0, 4) });
 }
 
-// Spending grouped by payment method (Pro) — uses each method's own colour.
-// Hidden entirely when no transaction in the month is tagged with a method.
-function renderMethodDonut(txs) {
-  const section = document.getElementById('method-chart-section');
-  const wrap = document.getElementById('method-chart');
-  if (!section || !wrap) return;
-  const byMethod = {};
-  txs.filter(t => t.type === 'expense' && methodInfo(t.method)).forEach(t => { byMethod[t.method] = (byMethod[t.method] || 0) + t.amount; });
-  const ids = Object.keys(byMethod);
-  if (!ids.length) { section.style.display = 'none'; return; }
-  section.style.display = '';
-  const total = ids.reduce((s, id) => s + byMethod[id], 0);
+// Sentence + three stats.
+function renderStory(ym, pos) {
+  const el = document.getElementById('insights-story');
   const mask = v => balanceHidden ? '••••••' : v;
-  const segs = ids.map(id => { const mi = methodInfo(id); return { amt: byMethod[id], icon: mi.icon, label: mi.name, color: mi.color }; });
-  segs.sort((a, b) => b.amt - a.amt);
-  segs.forEach(s => (s.frac = s.amt / total));
-  const ring = donutRing(segs.map(s => ({ frac: s.frac, color: s.color, icon: s.icon })), { labels: true });
-  const legend = segs.map(s => `<div class="donut-legend-item">
-      <span class="dl-dot" style="background:${s.color}"></span>
-      <span class="dl-label">${escapeHtml(s.label)}</span>
-      <span class="dl-amt">${mask(fmt(s.amt))}</span>
-    </div>`).join('')
-    + `<div class="donut-legend-item dl-total">
-      <span class="dl-dot" style="background:transparent"></span>
-      <span class="dl-label">${tr('total')}</span>
-      <span class="dl-amt">${mask(fmt(total))}</span>
-    </div>`;
-  wrap.innerHTML = `<div class="donut-chart-svg">${ring}</div><div class="donut-legend">${legend}</div>`;
-}
+  const upto = pos.state === 'current' ? pos.day : 0;
+  const prev = prevMonth(ym);
+  const now = spendByCat(ym, upto), before = spendByCat(prev, upto);
+  const total = Object.values(now).reduce((a, b) => a + b, 0);
+  const prevTotal = Object.values(before).reduce((a, b) => a + b, 0);
+  const txs = txForMonth(ym);
+  if (!txs.length) { el.innerHTML = `<p class="story-text">${tr('no_tx_month')}</p>`; return; }
 
-// Two-column category donut: SVG ring with icon segments (left) + legend with % (right).
-function renderCategoryDonut(containerId, byCat, colors, emptyIcon, emptyMsg) {
-  const wrap = document.getElementById(containerId);
-  if (!wrap) return;
-  const ids   = Object.keys(byCat);
-  const total = ids.reduce((s, id) => s + byCat[id], 0);
-
-  if (!total) {
-    wrap.innerHTML = `<div class="donut-empty"><div style="font-size:36px">${emptyIcon}</div>${emptyMsg}</div>`;
-    return;
+  let sentence = tr(pos.state === 'current' ? 'story_now' : 'story_past', { amt: `<strong>${mask(fmt(total))}</strong>`, month: ymName(ym) });
+  if (prevTotal > 0) {
+    const diff = total - prevTotal;
+    const sfx = pos.state === 'current' ? '_now' : '_past';
+    if (Math.abs(diff) < Math.max(1, prevTotal * 0.02)) {
+      sentence += ' — ' + tr('compare_same' + sfx, { prev: ymName(prev) });
+    } else {
+      sentence += ` — <strong class="${diff > 0 ? 'up' : 'down'}">${tr((diff > 0 ? 'compare_more' : 'compare_less') + sfx, { amt: mask(fmtWhole(Math.abs(diff))), prev: ymName(prev) })}</strong>`;
+      // The category that moved the most in the same direction.
+      let best = null, bestD = 0;
+      new Set([...Object.keys(now), ...Object.keys(before)]).forEach(c => {
+        const d = (now[c] || 0) - (before[c] || 0);
+        if (Math.sign(d) === Math.sign(diff) && Math.abs(d) > Math.abs(bestD)) { best = c; bestD = d; }
+      });
+      if (best) sentence += tr('mainly_in', { cat: escapeHtml(catInfo(best).label) });
+    }
   }
+  sentence += '.';
 
+  const sum = type => txs.filter(t => t.type === type).reduce((s, t) => s + t.amount, 0);
+  const income = sum('income'), saved = sum('savings');
+  const days = pos.state === 'current' ? pos.day : pos.days;
+  const spentDays = new Set(txs.filter(t => t.type === 'expense' && (!upto || +t.date.slice(8, 10) <= upto)).map(t => t.date)).size;
+  const stats = [
+    ['stat_savings_rate', income > 0 ? Math.round(saved / income * 100) + '%' : '—'],
+    ['stat_avg_day', days ? mask(fmtWhole(total / days)) : '—'],
+    ['stat_no_spend', tr('of_amt', { a: Math.max(days - spentDays, 0), b: days })],
+  ];
+  el.innerHTML = `<p class="story-text">${sentence}</p>
+    <div class="story-stats">${stats.map(([k, v]) => `<div><span>${tr(k)}</span><strong>${v}</strong></div>`).join('')}</div>`;
+}
+
+// Ranked categories with share and change vs the previous month (same point).
+function renderWhereWent(ym, pos) {
+  const wrap = document.getElementById('insights-cats');
+  const meta = document.getElementById('insights-cats-meta');
   const mask = v => balanceHidden ? '••••••' : v;
-  const segs = ids.map(id => ({ amt: byCat[id], icon: catInfo(id).icon, label: catInfo(id).label }));
-  segs.sort((a, b) => b.amt - a.amt);
-  segs.forEach((s, i) => { s.frac = s.amt / total; s.color = colors[i % colors.length]; });
-
-  const ring = donutRing(segs.map(s => ({ frac: s.frac, color: s.color, icon: s.icon })), { labels: true });
-  const legend = segs.map(s => `<div class="donut-legend-item">
-      <span class="dl-dot" style="background:${s.color}"></span>
-      <span class="dl-label">${s.label}</span>
-      <span class="dl-amt">${mask(fmt(s.amt))}</span>
-    </div>`).join('')
-    + `<div class="donut-legend-item dl-total">
-      <span class="dl-dot" style="background:transparent"></span>
-      <span class="dl-label">${tr('total')}</span>
-      <span class="dl-amt">${mask(fmt(total))}</span>
+  const upto = pos.state === 'current' ? pos.day : 0;
+  const prev = prevMonth(ym);
+  const now = spendByCat(ym, 0), before = spendByCat(prev, upto);
+  const nowUpto = upto ? spendByCat(ym, upto) : now;
+  const rows = Object.entries(now).sort((a, b) => b[1] - a[1]);
+  meta.textContent = tr(upto ? 'vs_prev_same_day' : 'vs_prev', { prev: ymName(prev, 'short') });
+  if (!rows.length) { wrap.innerHTML = `<div class="list-empty">${tr('no_spend_month')}</div>`; return; }
+  const total = rows.reduce((a, r) => a + r[1], 0), max = rows[0][1];
+  wrap.innerHTML = rows.map(([cat, amt]) => {
+    const c = catInfo(cat);
+    const d = (nowUpto[cat] || 0) - (before[cat] || 0);
+    const delta = Math.abs(d) < 1 ? tr('same') : (d > 0 ? '+' : '−') + fmtWhole(Math.abs(d));
+    return `<div class="rank-row">
+      <div class="rank-top">
+        <span class="rank-name">${iconSvg(c.icon, 15)}${escapeHtml(c.label)} <small>${Math.max(1, Math.round(amt / total * 100))}%</small></span>
+        <span class="rank-vals"><small class="${d > 0 && Math.abs(d) >= 1 ? 'up' : ''}">${mask(delta)}</small><strong>${mask(fmt(amt))}</strong></span>
+      </div>
+      <div class="rank-track"><div class="rank-fill${catTint(c)}" style="width:${(amt / max * 100).toFixed(1)}%"></div></div>
     </div>`;
-
-  wrap.innerHTML = `<div class="donut-chart-svg">${ring}</div><div class="donut-legend">${legend}</div>`;
+  }).join('');
 }
 
-function renderExpensePie(txs) {
-  const byCat = {};
-  txs.filter(t => t.type === 'expense').forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.amount; });
-  renderCategoryDonut('expense-chart', byCat, EXPENSE_COLORS, '📊', tr('no_expense_data'));
-}
-
-function renderSavingsPie(txs) {
-  const byCat = {};
-  txs.filter(t => t.type === 'savings').forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + t.amount; });
-  renderCategoryDonut('savings-chart', byCat, SAVE_COLORS, '🏦', tr('no_savings_month'));
-}
-
-function renderBar() {
+// Six columns ending at the viewed month: income frame, spent + saved stacked inside.
+function renderSixMonths(ym) {
+  const wrap = document.getElementById('insights-six');
   const months = [];
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date();
-    d.setMonth(d.getMonth() - i);
-    months.push(d.toISOString().slice(0, 7));
-  }
-  const sum    = (m, type) => txForMonth(m).filter(t => t.type === type).reduce((s, t) => s + t.amount, 0);
-  const incomes  = months.map(m => sum(m, 'income'));
-  const expenses = months.map(m => sum(m, 'expense'));
-  const savings  = months.map(m => sum(m, 'savings'));
-  const labels   = months.map(m => { const [y, mo] = m.split('-'); return new Date(+y, +mo-1,1).toLocaleDateString(dateLocale(),{month:'short'}); });
-
-  const ctx = document.getElementById('bar-chart').getContext('2d');
-  if (barChart) barChart.destroy();
-  barChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        { label: 'Income',  data: incomes,  backgroundColor: 'rgba(34,197,94,.7)',  borderRadius: 4 },
-        { label: 'Expense', data: expenses, backgroundColor: 'rgba(239,68,68,.7)', borderRadius: 4 },
-        { label: 'Savings', data: savings,  backgroundColor: 'rgba(6,182,212,.7)', borderRadius: 4 },
-      ],
-    },
-    options: {
-      plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
-      scales: {
-        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,.05)' } },
-        y: { ticks: { color: '#94a3b8', callback: v => currencyConf().symbol + v }, grid: { color: 'rgba(255,255,255,.05)' } },
-      },
-    },
+  let m = ym;
+  for (let i = 0; i < 6; i++) { months.unshift(m); m = prevMonth(m); }
+  const data = months.map(mm => {
+    const txs = txForMonth(mm);
+    const s = type => txs.filter(t => t.type === type).reduce((a, t) => a + t.amount, 0);
+    return { ym: mm, inc: s('income'), out: s('expense'), sav: s('savings') };
   });
+  const top = Math.max(...data.map(d => Math.max(d.inc, d.out + d.sav)), 1);
+  const H = 150;
+  const mask = v => balanceHidden ? '••••••' : v;
+  const sel = data[insightsSel] || data[5];
+  wrap.innerHTML = `
+    <div class="six-vals">
+      <div><span><i class="frame"></i>${tr('lbl_income')}</span><strong>${mask(fmtWhole(sel.inc))}</strong></div>
+      <div><span><i class="ink"></i>${tr('leg_spent')}</span><strong>${mask(fmtWhole(sel.out))}</strong></div>
+      <div><span><i class="sav"></i>${tr('leg_saved')}</span><strong>${mask(fmtWhole(sel.sav))}</strong></div>
+    </div>
+    <div class="six-cols">${data.map((d, i) => {
+      const frameH = Math.max(d.inc, d.out + d.sav) / top * H;
+      const on = i === insightsSel;
+      return `<button type="button" class="six-col${on ? ' on' : ''}" onclick="pickInsightsMonth(${i})" aria-pressed="${on}"
+          aria-label="${capFirst(ymName(d.ym))}: ${tr('lbl_income')} ${mask(fmtWhole(d.inc))}, ${tr('leg_spent')} ${mask(fmtWhole(d.out))}, ${tr('leg_saved')} ${mask(fmtWhole(d.sav))}">
+        <span class="six-frame" style="height:${Math.max(frameH, 6).toFixed(1)}px">
+          <span class="six-sav" style="height:${(d.sav / top * H).toFixed(1)}px"></span>
+          <span class="six-out" style="height:${(d.out / top * H).toFixed(1)}px"></span>
+        </span>
+        <span class="six-label">${ymName(d.ym, 'short').replace('.', '')}</span>
+      </button>`;
+    }).join('')}</div>
+    <p class="six-note">${tr('gap_note')}</p>`;
+}
+
+function pickInsightsMonth(i) { insightsSel = i; renderSixMonths(state.currentMonth); }
+
+// Spending per card / payment method (Pro), in each method's own color.
+function renderByCard(ym) {
+  const sec = document.getElementById('insights-cards');
+  const by = {};
+  txForMonth(ym).filter(t => t.type === 'expense' && methodInfo(t.method)).forEach(t => { by[t.method] = (by[t.method] || 0) + t.amount; });
+  const ids = Object.keys(by).sort((a, b) => by[b] - by[a]);
+  if (!isPro() || !ids.length) { sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  const total = ids.reduce((a, id) => a + by[id], 0);
+  const mask = v => balanceHidden ? '••••••' : v;
+  document.getElementById('insights-cards-body').innerHTML = `
+    <div class="free-bar">${ids.map(id => `<div style="flex:${by[id] / total};background:${methodInfo(id).color}"></div>`).join('')}</div>
+    <div class="card-legend">${ids.map(id => { const mi = methodInfo(id); return `<span><i style="background:${mi.color}"></i>${escapeHtml(mi.name)}<strong>${mask(fmtWhole(by[id]))}</strong></span>`; }).join('')}</div>`;
+}
+
+// Where the month's savings went (savings categories and goals).
+function renderSavingsWhere(ym) {
+  const sec = document.getElementById('insights-savings');
+  const by = {};
+  txForMonth(ym).filter(t => t.type === 'savings').forEach(t => { by[t.category] = (by[t.category] || 0) + t.amount; });
+  const ids = Object.keys(by).sort((a, b) => by[b] - by[a]);
+  if (!ids.length) { sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  const mask = v => balanceHidden ? '••••••' : v;
+  document.getElementById('insights-savings-body').innerHTML = ids.map(id => {
+    const c = catInfo(id);
+    return `<div class="tx-row static"><span class="tx-tile savings">${iconSvg(c.icon, 20)}</span>
+      <span class="tx-main"><span class="tx-title">${escapeHtml(c.label)}</span></span>
+      <span class="tx-amt savings">${mask(fmt(by[id]))}</span></div>`;
+  }).join('');
 }
 
 // ── Month Navigation ─────────────────────────────────────
@@ -132,6 +182,6 @@ function changeMonth(delta) {
   const [y, m] = state.currentMonth.split('-').map(Number);
   const d = new Date(y, m - 1 + delta, 1);
   state.currentMonth = localYm(d);
+  insightsSel = 5;
   renderPage(currentPage);
 }
-

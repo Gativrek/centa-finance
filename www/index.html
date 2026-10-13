@@ -227,41 +227,46 @@
 
   <!-- ── CHARTS ── -->
   <div id="page-charts" class="page">
-    <div class="page-header">
-      <h1 data-i18n="charts">Charts</h1>
-    </div>
-
-    <div class="month-nav">
-      <button data-month-delta="-1">‹</button>
-      <span id="charts-month-label"></span>
-      <button data-month-delta="1">›</button>
-    </div>
-
-    <div class="section-title" data-i18n="chart_expenses">Expenses by Category</div>
-    <div class="card">
-      <div class="donut-chart-row" id="expense-chart"></div>
-    </div>
-
-    <div id="charts-insights"></div>
-
-    <div id="method-chart-section" style="display:none">
-      <div class="section-title" data-i18n="chart_methods">Spending by Payment Method</div>
-      <div class="card">
-        <div class="donut-chart-row" id="method-chart"></div>
+    <div class="page-header act-header">
+      <div>
+        <h1 data-i18n="nav_insights">Insights</h1>
+        <div class="home-month-sub" id="charts-month-label"></div>
+      </div>
+      <div class="home-month-nav">
+        <button class="sq-btn" data-month-delta="-1" data-i18n-aria="prev_month" aria-label="Previous month"><span data-ico="back" data-ico-size="18"></span></button>
+        <button class="sq-btn" data-month-delta="1" data-i18n-aria="next_month" aria-label="Next month"><span data-ico="chev" data-ico-size="18"></span></button>
       </div>
     </div>
 
-    <div class="section-title" data-i18n="chart_savings">Savings Breakdown</div>
-    <div class="card">
-      <div class="donut-chart-row" id="savings-chart"></div>
-    </div>
+    <section class="card plan-card story-card" id="insights-story"></section>
 
-    <div class="section-title" data-i18n="chart_bar">Income vs Expenses vs Savings — Last 6 Months</div>
-    <div class="card">
-      <div class="chart-wrap">
-        <canvas id="bar-chart"></canvas>
-      </div>
-    </div>
+    <section class="home-section">
+      <div class="sec-head"><h2 data-i18n="where_went">Where it went</h2><span class="sec-meta" id="insights-cats-meta"></span></div>
+      <div class="card list-card rank-card" id="insights-cats"></div>
+    </section>
+
+    <section class="home-section">
+      <div class="sec-head"><h2 data-i18n="last6">Last 6 months</h2><span class="sec-meta" data-i18n="tap_month">Tap a month</span></div>
+      <div class="card plan-card six-card" id="insights-six"></div>
+    </section>
+
+    <section class="home-section" id="insights-cards" style="display:none">
+      <div class="sec-head"><h2 data-i18n="by_card">By card</h2><span class="pro-tag">PRO</span></div>
+      <div class="card plan-card" id="insights-cards-body"></div>
+    </section>
+
+    <section class="home-section" id="insights-savings" style="display:none">
+      <div class="sec-head"><h2 data-i18n="savings_where">Where savings went</h2></div>
+      <div class="card list-card" id="insights-savings-body"></div>
+    </section>
+
+    <section class="home-section">
+      <button class="card goal-card review-card" onclick="openReview()">
+        <span class="you-pro-ico" data-ico="star" data-ico-size="22"></span>
+        <span class="goal-card-main"><span class="goal-card-name" id="insights-review-title">Year in review</span><span class="goal-card-sub" data-i18n="review_teaser_sub">A shareable recap of your year</span></span>
+        <span class="goal-card-chev" data-ico="chev" data-ico-size="18"></span>
+      </button>
+    </section>
   </div>
 
   <!-- ── YOU: profiles, support, data, preferences (replaces drawer + settings sheet) ── -->
@@ -766,7 +771,6 @@
   </nav>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
 <!-- Centa app modules — plain scripts, no bundler; load ORDER MATTERS.
      data first (defines state/consts used at load time), boot LAST (the init).
