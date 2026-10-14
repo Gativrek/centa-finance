@@ -578,6 +578,13 @@ html.locked #lock-overlay { display: flex; }
 .tx-row.static { cursor: default; }
 .review-card { background: var(--raised); }
 
+.prof-list { margin: 0; }
+.prof-row { display: flex; align-items: center; padding-right: 6px; border-bottom: 1px solid var(--border); }
+.prof-row:last-child { border-bottom: none; }
+.prof-row-main { flex: 1; min-width: 0; }
+.tx-tile.prof-on { background: var(--accent-soft); color: var(--accent); }
+.prof-del { color: var(--red); }
+
 /* ── You page ── */
 .you-header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 .you-card { border: 1px solid var(--border); border-radius: 20px; }

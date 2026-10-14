@@ -3,6 +3,8 @@ package app.centa.finance;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -38,6 +40,20 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         super.onCreate(savedInstanceState);
 
+        // Back button: let the web app go back first (close a sheet, previous screen).
+        // core.js centaBack() returns false only on Home, where Android leaves the app.
+        // Without this, Android's default closes the app on every back press.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView webView = getBridge() == null ? null : getBridge().getWebView();
+                if (webView == null) { leaveApp(this); return; }
+                webView.evaluateJavascript(
+                    "(typeof centaBack === 'function' && centaBack()) ? 1 : 0",
+                    value -> { if (!"1".equals(value)) leaveApp(this); });
+            }
+        });
+
         // Colour the bars to match the app theme
         getWindow().setStatusBarColor(COLOR_BG);
         getWindow().setNavigationBarColor(COLOR_SURFACE);
@@ -67,6 +83,13 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
                     .setInsets(types, Insets.NONE)
                     .build();
         });
+    }
+
+    // Hand the back press to Android's default (moves the app to the background).
+    private void leaveApp(OnBackPressedCallback callback) {
+        callback.setEnabled(false);
+        getOnBackPressedDispatcher().onBackPressed();
+        callback.setEnabled(true);
     }
 
     // Forward Google authorization results (Drive scope consent) to the plugin.

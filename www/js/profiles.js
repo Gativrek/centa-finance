@@ -115,7 +115,7 @@ function updateProfileUI() {
     const on = x.id === active;
     return `<button class="prof-chip${on ? ' active' : ''}" aria-pressed="${on}" onclick="switchProfile('${x.id}')">
       <span class="prof-chip-ico">${iconSvg(safeIcon(x.icon, ICON_DEFAULT.profile), 18)}</span>${escapeHtml(x.name)}</button>`;
-  }).join('') + `<button class="prof-chip prof-chip-manage" onclick="openSheet('sheet-profiles');renderProfilesSheet()" aria-label="${tr('manage_profiles')}">${iconSvg('pencil', 18)}</button>`;
+  }).join('') + `<button class="prof-chip prof-chip-manage" onclick="openProfilesSheet()" aria-label="${tr('manage_profiles')}">${iconSvg('pencil', 18)}</button>`;
 }
 
 // Render the profile picker list: tap a row to switch; rename / delete controls.
@@ -125,37 +125,64 @@ function renderProfilesSheet() {
   const profs = getProfiles();
   const active = activeProfileId();
   const canDelete = profs.length > 1;
-  wrap.innerHTML = profs.map(p => {
-    const isActive = p.id === active;
-    return `<div class="goal-list-item" style="${isActive ? 'border-color:var(--accent)' : ''}">
-      <div style="display:flex;align-items:center;gap:10px">
-        <button class="btn btn-outline" style="flex:1;justify-content:flex-start;text-align:left;font-size:15px;padding:10px 12px;${isActive ? 'font-weight:700' : ''}"
-          onclick="switchProfile('${p.id}')">
-          ${iconSvg(safeIcon(p.icon, ICON_DEFAULT.profile), 18)} ${escapeHtml(p.name)} ${isActive ? iconSvg('check', 16) : ''}
-        </button>
-        <button class="btn btn-outline" style="font-size:13px;padding:10px 12px" onclick="promptRenameProfile('${p.id}')" aria-label="${tr('rename')}">${iconSvg('pencil', 16)}</button>
-        ${canDelete ? `<button class="btn btn-outline" style="font-size:13px;padding:10px 12px;color:var(--red);border-color:var(--red)" onclick="deleteProfile('${p.id}')" aria-label="${tr('delete')}">${iconSvg('trash', 16)}</button>` : ''}
-      </div>
+  wrap.innerHTML = `<div class="card list-card prof-list">${profs.map(p => {
+    const on = p.id === active;
+    const name = escapeHtml(p.name);
+    return `<div class="prof-row">
+      <button class="tx-row prof-row-main" onclick="switchProfile('${p.id}')" aria-pressed="${on}">
+        <span class="tx-tile${on ? ' prof-on' : ''}">${iconSvg(safeIcon(p.icon, ICON_DEFAULT.profile), 20)}</span>
+        <span class="tx-main"><span class="tx-title">${name}</span><span class="tx-sub">${tr(on ? 'profile_active' : 'switch_profile')}</span></span>
+      </button>
+      <button class="header-icon-btn" onclick="editProfile('${p.id}')" aria-label="${tr('rename')} ${name}">${iconSvg('pencil', 18)}</button>
+      ${canDelete ? `<button class="header-icon-btn prof-del" onclick="deleteProfile('${p.id}')" aria-label="${tr('delete')} ${name}">${iconSvg('trash', 18)}</button>` : ''}
     </div>`;
-  }).join('');
+  }).join('')}</div>`;
 }
 
-function promptRenameProfile(id) {
+// The sheet's form adds a profile, or edits one (name + icon) after its pencil is tapped.
+let editingProfileId = null;
+
+function openProfilesSheet() {
+  resetProfileForm();
+  renderProfilesSheet();
+  openSheet('sheet-profiles');
+}
+
+function editProfile(id) {
   const p = getProfiles().find(x => x.id === id);
   if (!p) return;
-  const name = prompt(tr('profile_name'), p.name);
-  if (name == null) return; // cancelled
-  renameProfile(id, name, null);
+  editingProfileId = id;
+  document.getElementById('prof-form-label').textContent = tr('edit_profile');
+  document.getElementById('prof-submit').textContent = tr('save_changes');
+  document.getElementById('prof-cancel-edit').style.display = '';
+  setIconPicker('prof-icon-picker', 'prof-icon', safeIcon(p.icon, ICON_DEFAULT.profile));
+  const input = document.getElementById('prof-name');
+  input.value = p.name;
+  input.focus();
+  input.select();
+}
+
+function resetProfileForm() {
+  editingProfileId = null;
+  document.getElementById('prof-form-label').textContent = tr('new_profile');
+  document.getElementById('prof-submit').textContent = tr('add_profile');
+  document.getElementById('prof-cancel-edit').style.display = 'none';
+  document.getElementById('prof-name').value = '';
+  resetIconPicker('prof-icon-picker', 'prof-icon');
 }
 
 function addProfileFromForm(e) {
   e.preventDefault();
-  const name  = document.getElementById('prof-name').value.trim();
+  const name = document.getElementById('prof-name').value.trim();
   const icon = document.getElementById('prof-icon').value || 'chart';
   if (!name) return;
-  createProfile(name, icon);
-  document.getElementById('prof-name').value = '';
-  resetIconPicker('prof-icon-picker', 'prof-icon');
-  showToast(tr('toast_profile_added'));
+  if (editingProfileId) {
+    renameProfile(editingProfileId, name, icon);
+    showToast(tr('toast_profile_saved'));
+  } else {
+    createProfile(name, icon);
+    showToast(tr('toast_profile_added'));
+  }
+  resetProfileForm();
 }
 

@@ -519,12 +519,13 @@
       <div id="profiles-list" style="margin-bottom:16px"></div>
       <form id="profile-form">
         <div class="form-group">
-          <label data-i18n="new_profile">New profile</label>
+          <label id="prof-form-label" data-i18n="new_profile">New profile</label>
           <div class="icon-picker" id="prof-icon-picker"></div>
           <input type="hidden" id="prof-icon" value="" />
           <input id="prof-name" type="text" data-i18n-ph="profile_name" placeholder="Business" required autocomplete="off" />
         </div>
-        <button type="submit" class="btn" data-i18n="add_profile">+ Add profile</button>
+        <button type="submit" class="btn" id="prof-submit" data-i18n="add_profile">+ Add profile</button>
+        <button type="button" class="btn btn-outline" id="prof-cancel-edit" onclick="resetProfileForm()" data-i18n="cancel" style="display:none">Cancel</button>
       </form>
       <button class="btn btn-outline" onclick="closeSheet('sheet-profiles')" data-i18n="done">Done</button>
     </div>

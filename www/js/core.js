@@ -103,7 +103,14 @@ function toggleBalance() {
 let currentPage = 'dashboard';
 const pages = ['dashboard', 'transactions', 'budgets', 'charts', 'you', 'manage'];
 
-function showPage(id) {
+// Pages visited before the current one (newest last), for the Android back button.
+const pageHistory = [];
+
+function showPage(id, opts = {}) {
+  if (!opts.back && id !== currentPage) {
+    pageHistory.push(currentPage);
+    if (pageHistory.length > 30) pageHistory.shift();
+  }
   currentPage = id;
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
   const tab = (id === 'you' || id === 'manage') ? 'dashboard' : id; // reached from Home, so Home stays lit
@@ -113,6 +120,32 @@ function showPage(id) {
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   renderPage(id);
+}
+
+// Android back button (called by MainActivity). Closes the topmost overlay, else goes
+// to the previous screen (Home when there is none). Returns false only on Home (and on
+// the lock / onboarding screens), which lets Android leave the app.
+function centaBack() {
+  if (document.documentElement.classList.contains('locked')) return false;
+  const onboarding = document.getElementById('onboarding-overlay');
+  if (onboarding && onboarding.style.display === 'flex') return false;
+  if (document.getElementById('review-overlay').classList.contains('open')) { closeReview(); return true; }
+  if (document.getElementById('entry-sheet').classList.contains('open')) { closeEntry(); return true; }
+  const sheets = [...document.querySelectorAll('.modal-overlay.open')];
+  if (sheets.length) {
+    const top = sheets[sheets.length - 1];
+    if (top.id === 'sheet-pin') cancelPinFlow(); else closeSheet(top.id);
+    return true;
+  }
+  if (document.querySelector('.swipe.open')) { closeOpenSwipes(); return true; }
+  if (currentPage === 'dashboard') return false;
+  let prev = null;
+  while (pageHistory.length && !prev) {
+    const p = pageHistory.pop();
+    if (p !== currentPage) prev = p;
+  }
+  showPage(prev || 'dashboard', { back: true });
+  return true;
 }
 
 function renderPage(id) {
