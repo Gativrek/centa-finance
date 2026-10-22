@@ -87,7 +87,20 @@ function applyTheme() {
   document.documentElement.dataset.accent = appAccent;
   document.querySelectorAll('#theme-seg button').forEach(b => b.classList.toggle('active', b.dataset.themeMode === appTheme));
   document.querySelectorAll('.accent-dot').forEach(d => d.classList.toggle('active', d.dataset.a === appAccent));
+  paintHomeBand();
   syncSystemBars();
+}
+
+// The Home band is the accent's big surface: a very dark shade of it in light theme, a
+// very pale tint in dark theme. Mixed here (not with CSS color-mix) so the status bar
+// can be given the same plain hex.
+function paintHomeBand() {
+  const band = document.getElementById('home-band');
+  if (!band) return;
+  const hex = h => h.replace('#', '').match(/../g).map(x => parseInt(x, 16));
+  const accent = hex(getComputedStyle(band).getPropertyValue('--accent').trim()); // band's (inverse) shade
+  const [base, amt] = resolveTheme() === 'dark' ? [[246, 247, 249], .12] : [[11, 13, 18], .2];
+  band.style.setProperty('--bg', '#' + base.map((b, i) => Math.round(b + (accent[i] - b) * amt).toString(16).padStart(2, '0')).join(''));
 }
 
 // Match the browser/OS chrome to the theme: <meta name="theme-color"> on the web, and

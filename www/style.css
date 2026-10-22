@@ -282,6 +282,9 @@ html.locked #lock-overlay { display: flex; }
    overlaps its rounded bottom edge (band-tight when that card is hidden). */
 .home-band { border-radius: 0 0 28px 28px; padding-bottom: 60px; }
 .home-band.band-tight { padding-bottom: 20px; }
+/* The band's colour is an accent mix (paintHomeBand), so its insets/lines are translucent. */
+:root[data-theme="light"] .home-band.inverse { --surface2: rgba(255,255,255,.09); --border: rgba(255,255,255,.12); }
+:root[data-theme="dark"] .home-band.inverse { --surface2: rgba(10,12,16,.06); --border: rgba(10,12,16,.10); }
 .home-band .sq-btn { border-color: transparent; background: var(--surface2); }
 .home-band .profile-avatar { border-color: transparent; }
 .hero-card { padding: 4px 20px 0; margin: 0; border-radius: 0; background: none; }
@@ -455,6 +458,7 @@ html.locked #lock-overlay { display: flex; }
 /* ── Plan tabs + Manage page ── */
 .plan-seg { margin: 4px 16px 14px; }
 .plan-seg button { height: 44px; }
+.plan-seg button.active { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 
 .plan-card { margin: 0 16px 10px; padding: 18px; border-radius: 20px; border: 1px solid var(--border); }
 .plan-sum-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
