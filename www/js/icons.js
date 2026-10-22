@@ -117,10 +117,12 @@ const CAT_COLORS = [
   ['violet', '#6d28d9', '#c4b5fd', 'Violet', 'Violeta'],  ['slate', '#475569', '#cbd5e1', 'Slate', 'Ardósia'],
 ];
 function catColorIds() { return CAT_COLORS.map(c => c[0]); }
+// Built-in categories may also use these two (not offered in the custom picker).
+const BUILTIN_TINTS = ['orange', 'teal'];
 
-// " tinted tint-<color>" for a custom category with a color (class suffix for tiles).
+// " tinted tint-<color>" for a category with a color (class suffix for tiles).
 function catTint(c) {
-  return c && c.custom && catColorIds().includes(c.color) ? ` tinted tint-${c.color}` : '';
+  return c && (catColorIds().includes(c.color) || BUILTIN_TINTS.includes(c.color)) ? ` tinted tint-${c.color}` : '';
 }
 
 // Default icon per entity kind (also the migration fallback).

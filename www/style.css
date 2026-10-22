@@ -468,7 +468,7 @@ html.locked #lock-overlay { display: flex; }
 .sheet-actions { display: flex; gap: 8px; margin-top: 8px; }
 .sheet-actions .btn { flex: 1; margin-top: 0; }
 
-/* Custom-category tints (tiles get .tinted.tint-<color>) */
+/* Category tints (tiles get .tinted.tint-<color>) */
 .tint-indigo { --tint: #4338ca; --tint-bg: rgba(67,56,202,.10); }
 .tint-sky { --tint: #0369a1; --tint-bg: rgba(3,105,161,.10); }
 .tint-emerald { --tint: #047857; --tint-bg: rgba(4,120,87,.10); }
@@ -477,6 +477,10 @@ html.locked #lock-overlay { display: flex; }
 .tint-pink { --tint: #be185d; --tint-bg: rgba(190,24,93,.10); }
 .tint-violet { --tint: #6d28d9; --tint-bg: rgba(109,40,217,.10); }
 .tint-slate { --tint: #475569; --tint-bg: rgba(71,85,105,.10); }
+.tint-orange { --tint: #c2410c; --tint-bg: rgba(194,65,12,.10); }
+.tint-teal { --tint: #0f766e; --tint-bg: rgba(15,118,110,.10); }
+:root[data-theme="dark"] .tint-orange { --tint: #fdba74; --tint-bg: rgba(253,186,116,.14); }
+:root[data-theme="dark"] .tint-teal { --tint: #5eead4; --tint-bg: rgba(94,234,212,.14); }
 :root[data-theme="dark"] .tint-indigo { --tint: #a5b4fc; --tint-bg: rgba(165,180,252,.14); }
 :root[data-theme="dark"] .tint-sky { --tint: #7dd3fc; --tint-bg: rgba(125,211,252,.14); }
 :root[data-theme="dark"] .tint-emerald { --tint: #6ee7b7; --tint-bg: rgba(110,231,183,.14); }

@@ -382,7 +382,7 @@ function setLang(code) {
 
 function allCats(type) {
   // Built-in labels are translated per language; custom categories keep the user's text.
-  const base   = (CATEGORIES[type] || []).map(c => ({ id: c.id, emoji: c.emoji, icon: c.icon, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][c.id]) || c.label }));
+  const base   = (CATEGORIES[type] || []).map(c => ({ id: c.id, emoji: c.emoji, icon: c.icon, color: c.color, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][c.id]) || c.label }));
   const custom = ((state.customCategories && state.customCategories[type]) || [])
     .map(c => ({ ...c, icon: safeIcon(c.icon, ICON_DEFAULT.category), custom: true }));
   return [...base, ...custom];
@@ -391,7 +391,7 @@ function allCats(type) {
 // { label, icon, emoji?, custom?, color? } for any category id — built-in, custom, or a goal.
 function catInfo(id) {
   const found = [...CATEGORIES.expense, ...CATEGORIES.income, ...CATEGORIES.savings].find(c => c.id === id);
-  if (found) return { emoji: found.emoji, icon: found.icon, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][id]) || found.label };
+  if (found) return { emoji: found.emoji, icon: found.icon, color: found.color, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][id]) || found.label };
   for (const type of ['expense', 'income']) {
     const c = (state.customCategories[type] || []).find(c => c.id === id);
     if (c) return { ...c, icon: safeIcon(c.icon, ICON_DEFAULT.category), custom: true };
