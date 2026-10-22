@@ -4,8 +4,9 @@
    Light is the primary design; dark mirrors it. JS always sets data-theme to
    "light" or "dark" (it resolves "system"), and data-accent to an accent id.
    Legacy names (--surface2, --green, --red, --yellow, --savings, --accent2,
-   --grad1/2) are kept as aliases so older rules keep working. */
-:root {
+   --grad1/2) are kept as aliases so older rules keep working. An `.inverse` element
+   gets the other theme's tokens. */
+:root, :root[data-theme="dark"] .inverse {
   --bg: #f6f7f9;
   --surface: #ffffff;
   --surface2: #f0f2f5;   /* icon tiles, tracks, inset fields */
@@ -24,6 +25,8 @@
   --savings: #0e7490;    /* savings text */
   --sav-bar: #0891b2;    /* savings bars/rings */
   --up: #c2410c;         /* "more than last month" */
+  --red-soft: rgba(220,38,38,.10);
+  --yellow-soft: rgba(180,83,9,.12);
   --carry: #7e22ce;
   --nav-bg: #ffffff;
   --seg-track: #eceef2;
@@ -36,7 +39,7 @@
   --accent: #4f46e5; --accent-rgb: 79,70,229;
   --grad1: #4f46e5; --grad2: #7c3aed;
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"], :root[data-theme="light"] .inverse {
   --bg: #0e1116;
   --surface: #161a21;
   --surface2: #1e232c;
@@ -55,6 +58,8 @@
   --savings: #22d3ee;
   --sav-bar: #22d3ee;
   --up: #fb923c;
+  --red-soft: rgba(248,113,113,.14);
+  --yellow-soft: rgba(251,191,36,.14);
   --carry: #c084fc;
   --nav-bg: #12151b;
   --seg-track: #161a21;
@@ -65,22 +70,24 @@
 }
 
 /* Accents: a darker shade on light (contrast with white), a lighter one on dark. */
-:root[data-accent="emerald"] { --accent: #047857; --accent-rgb: 4,120,87;   --grad1: #0f766e; --grad2: #15803d; }
-:root[data-accent="rose"]    { --accent: #e11d48; --accent-rgb: 225,29,72;  --grad1: #e11d48; --grad2: #be123c; }
-:root[data-accent="amber"]   { --accent: #b45309; --accent-rgb: 180,83,9;   --grad1: #d97706; --grad2: #b45309; }
+:root[data-accent="emerald"], :root[data-theme="dark"][data-accent="emerald"] .inverse { --accent: #047857; --accent-rgb: 4,120,87;   --grad1: #0f766e; --grad2: #15803d; }
+:root[data-accent="rose"], :root[data-theme="dark"][data-accent="rose"] .inverse { --accent: #e11d48; --accent-rgb: 225,29,72;  --grad1: #e11d48; --grad2: #be123c; }
+:root[data-accent="amber"], :root[data-theme="dark"][data-accent="amber"] .inverse { --accent: #b45309; --accent-rgb: 180,83,9;   --grad1: #d97706; --grad2: #b45309; }
 /* Premium accents (Centa Pro) */
-:root[data-accent="ocean"]   { --accent: #0f766e; --accent-rgb: 15,118,110; --grad1: #0d9488; --grad2: #0369a1; }
-:root[data-accent="sunset"]  { --accent: #c2410c; --accent-rgb: 194,65,12;  --grad1: #ea580c; --grad2: #db2777; }
-:root[data-accent="grape"]   { --accent: #7e22ce; --accent-rgb: 126,34,206; --grad1: #9333ea; --grad2: #6d28d9; }
-:root[data-accent="sky"]     { --accent: #0369a1; --accent-rgb: 3,105,161;  --grad1: #0284c7; --grad2: #4f46e5; }
-:root[data-theme="dark"][data-accent="emerald"] { --accent: #34d399; --accent-rgb: 52,211,153; }
-:root[data-theme="dark"][data-accent="rose"]    { --accent: #fb7185; --accent-rgb: 251,113,133; }
-:root[data-theme="dark"][data-accent="amber"]   { --accent: #fbbf24; --accent-rgb: 251,191,36; }
-:root[data-theme="dark"][data-accent="ocean"]   { --accent: #2dd4bf; --accent-rgb: 45,212,191; }
-:root[data-theme="dark"][data-accent="sunset"]  { --accent: #fb923c; --accent-rgb: 251,146,60; }
-:root[data-theme="dark"][data-accent="grape"]   { --accent: #c084fc; --accent-rgb: 192,132,252; }
-:root[data-theme="dark"][data-accent="sky"]     { --accent: #38bdf8; --accent-rgb: 56,189,248; }
-:root { --accent2: var(--accent); --accent-soft: rgba(var(--accent-rgb), .12); }
+:root[data-accent="ocean"], :root[data-theme="dark"][data-accent="ocean"] .inverse { --accent: #0f766e; --accent-rgb: 15,118,110; --grad1: #0d9488; --grad2: #0369a1; }
+:root[data-accent="sunset"], :root[data-theme="dark"][data-accent="sunset"] .inverse { --accent: #c2410c; --accent-rgb: 194,65,12;  --grad1: #ea580c; --grad2: #db2777; }
+:root[data-accent="grape"], :root[data-theme="dark"][data-accent="grape"] .inverse { --accent: #7e22ce; --accent-rgb: 126,34,206; --grad1: #9333ea; --grad2: #6d28d9; }
+:root[data-accent="sky"], :root[data-theme="dark"][data-accent="sky"] .inverse { --accent: #0369a1; --accent-rgb: 3,105,161;  --grad1: #0284c7; --grad2: #4f46e5; }
+:root[data-theme="dark"][data-accent="emerald"], :root[data-theme="light"][data-accent="emerald"] .inverse { --accent: #34d399; --accent-rgb: 52,211,153; }
+:root[data-theme="dark"][data-accent="rose"], :root[data-theme="light"][data-accent="rose"] .inverse { --accent: #fb7185; --accent-rgb: 251,113,133; }
+:root[data-theme="dark"][data-accent="amber"], :root[data-theme="light"][data-accent="amber"] .inverse { --accent: #fbbf24; --accent-rgb: 251,191,36; }
+:root[data-theme="dark"][data-accent="ocean"], :root[data-theme="light"][data-accent="ocean"] .inverse { --accent: #2dd4bf; --accent-rgb: 45,212,191; }
+:root[data-theme="dark"][data-accent="sunset"], :root[data-theme="light"][data-accent="sunset"] .inverse { --accent: #fb923c; --accent-rgb: 251,146,60; }
+:root[data-theme="dark"][data-accent="grape"], :root[data-theme="light"][data-accent="grape"] .inverse { --accent: #c084fc; --accent-rgb: 192,132,252; }
+:root[data-theme="dark"][data-accent="sky"], :root[data-theme="light"][data-accent="sky"] .inverse { --accent: #38bdf8; --accent-rgb: 56,189,248; }
+:root, .inverse { --accent2: var(--accent); --accent-soft: rgba(var(--accent-rgb), .12); }
+/* .inverse: a block drawn in the opposite theme (the dark band on Home in light mode). */
+.inverse { background: var(--bg); color: var(--text); }
 
 :root[data-theme="light"] nav { box-shadow: 0 -1px 0 var(--border); }
 
@@ -271,7 +278,15 @@ html.locked #lock-overlay { display: flex; }
 .home-month-nav { display: flex; gap: 4px; }
 .sq-btn { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text2); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .kicker { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; }
-.hero-card { padding: 20px; border-radius: 20px; border: 1px solid var(--border); }
+/* Home band: header + month + balance in the opposite theme; the free-to-spend card
+   overlaps its rounded bottom edge (band-tight when that card is hidden). */
+.home-band { border-radius: 0 0 28px 28px; padding-bottom: 60px; }
+.home-band.band-tight { padding-bottom: 20px; }
+.home-band .sq-btn { border-color: transparent; background: var(--surface2); }
+.home-band .profile-avatar { border-color: transparent; }
+.hero-card { padding: 4px 20px 0; margin: 0; border-radius: 0; background: none; }
+.home-band .hero-spark-dot { box-shadow: 0 0 0 2px var(--bg); }
+.home-band + .free-card { position: relative; margin-top: -44px; border: none; box-shadow: 0 12px 28px -12px rgba(10,12,16,.35); }
 .hero-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .hero-secondary { font-size: 13px; color: var(--muted); }
 .hero-amount { font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif; font-size: 50px; font-weight: 600; line-height: 1.05; letter-spacing: -.5px; margin-top: 6px; font-variant-numeric: tabular-nums; }
@@ -309,14 +324,24 @@ html.locked #lock-overlay { display: flex; }
 .home-section .card { margin: 0; }
 .list-card { padding: 0; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
 .list-empty { padding: 16px; font-size: 13px; color: var(--muted); text-align: center; }
-.bill-strip { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 4px 16px; scrollbar-width: none; }
-.bill-strip::-webkit-scrollbar { display: none; }
-.bill-card { flex: 0 0 128px; display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
-.bill-ico { width: 32px; height: 32px; border-radius: 10px; background: var(--surface2); color: var(--text2); display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
-.bill-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bill-when { font-size: 12px; color: var(--muted); }
-.bill-when.soon { color: var(--accent); font-weight: 600; }
-.bill-amt { font-size: 15px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.bill-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+.bill-row:last-child { border-bottom: none; }
+.bill-row:active { background: var(--surface2); }
+.bill-date { width: 40px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 700; line-height: 1.1; text-transform: uppercase; color: var(--muted); }
+.bill-date b { font-size: 19px; color: var(--text); }
+.bill-date.soon, .bill-date.soon b, .tx-sub.soon { color: var(--up); }
+.tx-sub.soon { font-weight: 600; }
+.bud-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bud-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 12px 6px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: inherit; text-align: center; cursor: pointer; }
+.bud-tile.over { background: var(--red-soft); border-color: transparent; }
+.bud-tile.warn { background: var(--yellow-soft); border-color: transparent; }
+.bud-tile-pct { font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text2); }
+.bud-tile.over .bud-tile-pct { color: var(--red); }
+.bud-tile.warn .bud-tile-pct { color: var(--yellow); }
+.bud-tile-name { max-width: 100%; font-size: 13px; font-weight: 600; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; }
+.bud-tile-ico { color: var(--text2); margin-bottom: 2px; }
+.bud-tile-ico.tinted { color: var(--tint); }
+.bud-tile-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .bud-row { padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .bud-row:last-child { border-bottom: none; }
 .bud-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -332,8 +357,6 @@ html.locked #lock-overlay { display: flex; }
 .bud-status { font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 15px; }
 .bud-status.warn { color: var(--yellow); font-weight: 600; }
 .bud-status.over { color: var(--red); font-weight: 600; }
-.pace-legend { display: flex; align-items: center; gap: 6px; padding: 8px 4px 0; font-size: 12px; color: var(--muted); }
-.pace-legend i { width: 2px; height: 12px; border-radius: 1px; background: var(--text); flex-shrink: 0; }
 .goal-card { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px; border-radius: 20px; border: 1px solid var(--border); color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
 .goal-card svg { flex-shrink: 0; }
 .goal-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }

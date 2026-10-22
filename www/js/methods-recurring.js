@@ -242,13 +242,18 @@ function renderRecurringDashboard() {
       <button class="sec-link" onclick="openPlanTab('subs')">${due.length ? mask(tr(due.length === 1 ? 'bills_count_one' : 'bills_count', { n: due.length, amt: fmt(total) })) : tr('see_all')}</button>
     </div>`;
   if (!due.length) { wrap.innerHTML = head + `<div class="card list-card"><div class="list-empty">${tr('no_bills_left')}</div></div>`; return; }
-  wrap.innerHTML = head + `<div class="bill-strip">${due.slice(0, 8).map((b, i) => `
-    <div class="bill-card">
-      <span class="bill-ico">${iconSvg(safeIcon(b.r.icon, ICON_DEFAULT.recurring), 18)}</span>
-      <span class="bill-name">${escapeHtml(b.r.name)}</span>
-      <span class="bill-when${i === 0 ? ' soon' : ''}">${billWhenLabel(b.date)}</span>
-      <span class="bill-amt">${mask(fmt(b.amount))}</span>
-    </div>`).join('')}</div>`;
+  // Up to four rows, each with a calendar-style date badge; due within 2 days is highlighted.
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  wrap.innerHTML = head + `<div class="card list-card">${due.slice(0, 4).map(b => {
+    const d = new Date(b.date + 'T12:00:00');
+    const soon = Math.round((d - today) / 86400000) <= 2;
+    const mon = d.toLocaleDateString(dateLocale(), { month: 'short' }).replace('.', '');
+    return `<button class="bill-row" onclick="openPlanTab('subs')">
+      <span class="bill-date${soon ? ' soon' : ''}"><b>${d.getDate()}</b>${mon}</span>
+      <span class="tx-main"><span class="tx-title">${escapeHtml(b.r.name)}</span><span class="tx-sub${soon ? ' soon' : ''}">${billWhenLabel(b.date)}</span></span>
+      <span class="tx-amt">${mask(fmt(b.amount))}</span>
+    </button>`;
+  }).join('')}</div>`;
 }
 
 // Next date a subscription will charge (today included if not billed yet).

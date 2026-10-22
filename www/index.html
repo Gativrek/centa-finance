@@ -33,6 +33,8 @@
 
   <!-- ── DASHBOARD ── -->
   <div id="page-dashboard" class="page">
+    <!-- Top band in the opposite theme: header, month and balance -->
+    <div class="home-band inverse" id="home-band">
     <div class="page-header home-header">
       <button class="profile-chip" onclick="showPage('you')" data-i18n-aria="you_open" aria-label="Profile and settings">
         <span class="profile-avatar" id="home-profile-icon"></span>
@@ -71,6 +73,7 @@
         <div><div class="hs-label" data-i18n="lbl_savings">Savings</div><div class="hs-val sav" id="dash-savings"></div></div>
       </div>
     </section>
+    </div>
 
     <section class="card free-card" id="dash-free"></section>
 
@@ -81,8 +84,7 @@
         <h2 data-i18n="pt_budgets">Budgets</h2>
         <button class="sec-link" onclick="openPlanTab('budgets')" data-i18n="see_all">See all</button>
       </div>
-      <div class="card list-card" id="dash-budgets"></div>
-      <div class="pace-legend" id="dash-pace-legend"><i></i><span data-i18n="pace_legend">Today's mark — where an even pace would put you</span></div>
+      <div class="bud-tiles" id="dash-budgets"></div>
     </section>
 
     <section class="home-section" id="dash-goal"></section>

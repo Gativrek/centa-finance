@@ -91,15 +91,29 @@ function applyTheme() {
 }
 
 // Match the browser/OS chrome to the theme: <meta name="theme-color"> on the web, and
-// the Android status + navigation bars via the native SystemBars plugin.
-function syncSystemBars() {
+// the Android status + navigation bars via the native SystemBars plugin. On Home, while
+// the band is on screen, the status bar takes the band's (opposite-theme) colour.
+let barsKey = '';
+function statusOverBand() {
+  const band = document.getElementById('home-band');
+  return currentPage === 'dashboard' && !!band &&
+    document.getElementById('page-dashboard').scrollTop < band.offsetHeight - 40;
+}
+
+function syncSystemBars(force = true) {
+  const onBand = statusOverBand();
+  const dark = resolveTheme() === 'dark';
+  const key = `${onBand}|${dark}|${appAccent}`;
+  if (!force && key === barsKey) return; // scroll calls: only when crossing the band edge
+  barsKey = key;
   const css = getComputedStyle(document.documentElement);
   const bg  = css.getPropertyValue('--bg').trim();
   const nav = css.getPropertyValue('--nav-bg').trim();
+  const status = onBand ? getComputedStyle(document.getElementById('home-band')).getPropertyValue('--bg').trim() : bg;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = bg;
+  if (meta) meta.content = status;
   const P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SystemBars;
-  if (P && P.setColors) P.setColors({ status: bg, nav, dark: resolveTheme() === 'dark' }).catch(() => {});
+  if (P && P.setColors) P.setColors({ status, nav, dark, statusDark: onBand ? !dark : dark }).catch(() => {});
 }
 
 function setTheme(mode) { appTheme = mode;  localStorage.setItem(KEYS.theme, mode); applyTheme(); }

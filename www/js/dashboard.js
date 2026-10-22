@@ -29,7 +29,9 @@ function renderFreeCard(s) {
   const el = document.getElementById('dash-free');
   if (!el) return;
   const hasData = s.income || s.spent || s.saved;
-  if (s.pos.state === 'future' || !hasData) { el.style.display = 'none'; return; }
+  const hide = s.pos.state === 'future' || !hasData;
+  document.getElementById('home-band').classList.toggle('band-tight', hide); // nothing overlaps its edge
+  if (hide) { el.style.display = 'none'; return; }
   el.style.display = '';
   const past = s.pos.state === 'past';
   const amount = past ? s.income - s.spent - s.saved : s.free;
@@ -202,13 +204,13 @@ function budgetStatus(spent, limit, pos) {
   return { pct, cls: ahead ? 'warn' : 'ok', text: `${tr(ahead ? 'pace_ahead' : 'pace_ok')} · ${tr('per_day_left', { amt: fmtWhole(perDay) })}` };
 }
 
+// Home shows the three most at-risk budgets as tiles: percent used, name, and how much
+// is left (or over). Tile colour carries the status: red over, amber ahead of pace.
 function renderBudgetSummary(txs) {
   const wrap = document.getElementById('dash-budgets');
-  const legend = document.getElementById('dash-pace-legend');
   const pos = monthPosition(state.currentMonth);
   const cats = Object.keys(state.budgets);
-  legend.style.display = cats.length && pos.state === 'current' ? '' : 'none';
-  if (!cats.length) { wrap.innerHTML = `<div class="list-empty">${tr('no_budgets_home')}</div>`; return; }
+  if (!cats.length) { wrap.innerHTML = `<div class="card list-card"><div class="list-empty">${tr('no_budgets_home')}</div></div>`; return; }
   const spent = {};
   txs.filter(t => t.type === 'expense').forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
   const mask = v => balanceHidden ? '••••••' : v;
@@ -220,14 +222,13 @@ function renderBudgetSummary(txs) {
   }).sort((a, b) => rank[a.st.cls] - rank[b.st.cls] || b.st.pct - a.st.pct).slice(0, 3);
   wrap.innerHTML = rows.map(({ cat, limit, s, st }) => {
     const c = catInfo(cat);
-    return `<div class="bud-row">
-      <div class="bud-top">
-        <span class="bud-name">${iconSvg(c.icon, 16)}${escapeHtml(c.label)}</span>
-        <span class="bud-amts">${mask(tr('of_amt', { a: `<strong>${fmt(s)}</strong>`, b: fmtWhole(limit) }))}</span>
-      </div>
-      <div class="bud-track"><div class="bud-fill ${st.cls}" style="width:${Math.min(st.pct, 1) * 100}%"></div>${pos.state === 'current' ? `<i class="bud-tick" style="left:${(pos.frac * 100).toFixed(1)}%"></i>` : ''}</div>
-      <div class="bud-status ${st.cls}">${balanceHidden ? '' : st.text}</div>
-    </div>`;
+    const sub = s > limit ? tr('bud_over_amt', { amt: fmtWhole(s - limit) }) : tr('bud_left_amt', { amt: fmtWhole(limit - s) });
+    return `<button class="bud-tile ${st.cls}" onclick="openPlanTab('budgets')" title="${balanceHidden ? '' : escapeHtml(st.text)}">
+      <span class="bud-tile-ico${catTint(c)}">${iconSvg(c.icon, 18)}</span>
+      <span class="bud-tile-pct">${Math.round(st.pct * 100)}%</span>
+      <span class="bud-tile-name">${escapeHtml(c.label)}</span>
+      <span class="bud-tile-sub">${mask(sub)}</span>
+    </button>`;
   }).join('');
 }
 

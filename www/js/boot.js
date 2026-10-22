@@ -99,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setPlanTab(planTab); // restore the last Plan tab
   applyTheme();
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (appTheme === 'system') applyTheme(); });
+  document.getElementById('page-dashboard').addEventListener('scroll', () => syncSystemBars(false), { passive: true });
 
   fillStaticIcons();
   applyStaticI18n();

@@ -120,6 +120,7 @@ function showPage(id, opts = {}) {
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   renderPage(id);
+  syncSystemBars(false); // status bar follows the Home band
 }
 
 // Android back button (called by MainActivity). Closes the topmost overlay, else goes
