@@ -2,35 +2,28 @@
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 //
 // One full-screen sheet (#entry-sheet) holds the whole flow: type → amount (keypad,
-// banking-style cents entry) → category chips (most used first) → date chips → card →
-// note → save. `entry.id` is null when adding and the transaction's id when editing.
+// banking-style cents entry) → a list of detail rows (category, date, card, profile
+// when editing, note) → save. Each row opens a small picker panel (#entry-picker)
+// inside the sheet. `entry.id` is null when adding and the transaction's id when editing.
 
-const entry = { id: null, type: 'expense', cents: 0, cat: null, date: '', allCats: false };
+const entry = { id: null, type: 'expense', cents: 0, cat: null, date: '', method: null, picker: null };
 const ENTRY_MAX_CENTS = 999999999; // R$ 9.999.999,99
-const ENTRY_CHIPS = 7;             // category chips shown before "More"
 
 function isoDate(d) { return `${localYm(d)}-${String(d.getDate()).padStart(2, '0')}`; }
 function todayIso() { return isoDate(new Date()); }
 function isoShift(iso, days) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + days); return isoDate(d); }
 
-// Categories for a type, most used in the last 90 days first; savings also offer goals.
+// Categories for a type in their fixed order (built-ins first, then custom); savings
+// also offer goals. The first one is the default for a new transaction.
 function entryCats(type) {
-  let cats = allCats(type);
-  if (type === 'savings') {
-    cats = [...cats, ...state.goals.filter(g => !g.archived)
-      .map(g => ({ id: g.id, label: g.name, icon: safeIcon(g.icon, ICON_DEFAULT.goal) }))];
-  }
-  const since = isoShift(todayIso(), -90);
-  const uses = {};
-  state.transactions.forEach(t => { if (t.type === type && t.date >= since) uses[t.category] = (uses[t.category] || 0) + 1; });
-  return cats.map((c, i) => ({ ...c, n: uses[c.id] || 0, i })).sort((a, b) => b.n - a.n || a.i - b.i);
+  const cats = allCats(type);
+  if (type !== 'savings') return cats;
+  return [...cats, ...state.goals.filter(g => !g.archived)
+    .map(g => ({ id: g.id, label: g.name, icon: safeIcon(g.icon, ICON_DEFAULT.goal) }))];
 }
 
-function lastUsedCat(type) {
-  let best = null;
-  state.transactions.forEach(t => { if (t.type === type && (!best || t.date >= best.date)) best = t; });
-  return best ? best.category : null;
-}
+function entryShowsMethod() { return isPro() && (state.paymentMethods || []).length > 0; }
+function entryOtherProfiles() { return entry.id ? getProfiles().filter(p => p.id !== activeProfileId()) : []; }
 
 function initEntrySheet() {
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'back'];
@@ -38,25 +31,21 @@ function initEntrySheet() {
     ? `<button type="button" class="key" onclick="entryKey('back')" data-i18n-aria="del_digit" aria-label="Delete digit">${iconSvg('backspace', 24)}</button>`
     : `<button type="button" class="key" onclick="entryKey('${k}')">${k}</button>`).join('');
   document.querySelectorAll('#entry-types button').forEach(b => b.addEventListener('click', () => setEntryType(b.dataset.type)));
-  document.getElementById('entry-date').addEventListener('change', e => { if (e.target.value) { entry.date = e.target.value; renderEntry(); } });
 }
 
 // openEntry() adds, openEntry(id) edits; preset { type, cat } starts an add pre-filled.
 function openEntry(id, preset) {
   const tx = id ? state.transactions.find(t => t.id === id) : null;
-  entry.id      = tx ? tx.id : null;
-  entry.type    = tx ? tx.type : (preset && preset.type) || 'expense';
-  entry.cents   = tx ? Math.round(tx.amount * 100) : 0;
-  entry.date    = tx ? tx.date : todayIso();
-  entry.allCats = false;
-  const last = lastUsedCat(entry.type);
-  entry.cat = tx ? tx.category : (preset && preset.cat) || (entryCats(entry.type).some(c => c.id === last) ? last : null);
+  entry.id     = tx ? tx.id : null;
+  entry.type   = tx ? tx.type : (preset && preset.type) || 'expense';
+  entry.cents  = tx ? Math.round(tx.amount * 100) : 0;
+  entry.date   = tx ? tx.date : todayIso();
+  entry.method = tx ? tx.method || null : null;
+  entry.cat    = tx ? tx.category : (preset && preset.cat) || null; // null → first category
   document.getElementById('entry-notes').value = tx ? (tx.notes || '') : '';
-
-  rebuildMethodSelects();
-  document.getElementById('entry-method').value = (tx && tx.method) || '';
   document.getElementById('entry-title').textContent = tr(tx ? 'edit_transaction' : 'entry_new');
   syncEntryEditActions(tx);
+  closeEntryPicker();
 
   renderEntry();
   const sheet = document.getElementById('entry-sheet');
@@ -66,6 +55,7 @@ function openEntry(id, preset) {
 }
 
 function closeEntry() {
+  closeEntryPicker();
   const sheet = document.getElementById('entry-sheet');
   sheet.classList.remove('open');
   sheet.setAttribute('aria-hidden', 'true');
@@ -73,18 +63,12 @@ function closeEntry() {
   entry.id = null;
 }
 
-// Edit-only actions: duplicate, move to another profile (when there is one), delete.
+// Edit-only header actions: duplicate and delete. (Moving to another profile is a row.)
 function syncEntryEditActions(tx) {
-  const row = document.getElementById('entry-edit-actions');
-  if (!tx) { row.style.display = 'none'; row.innerHTML = ''; return; }
-  const others = getProfiles().filter(p => p.id !== activeProfileId());
-  const move = others.length ? `<label class="chip chip-select">${iconSvg('swap', 15)}
-      <select onchange="if(this.value)moveTxToProfile(this.value)" aria-label="${tr('move_to_profile')}">
-        <option value="">${tr('move_to_profile')}</option>${others.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}
-      </select></label>` : '';
-  row.innerHTML = `<button type="button" class="chip" onclick="duplicateTx()">${iconSvg('copy', 15)}${tr('duplicate_short')}</button>${move}
-    <button type="button" class="chip chip-danger" onclick="entryDelete()">${iconSvg('trash', 15)}${tr('delete')}</button>`;
-  row.style.display = '';
+  document.getElementById('entry-edit-actions').innerHTML = tx
+    ? `<button type="button" class="header-icon-btn" onclick="duplicateTx()" aria-label="${tr('duplicate')}">${iconSvg('copy', 20)}</button>
+       <button type="button" class="header-icon-btn entry-del" onclick="entryDelete()" aria-label="${tr('delete')}">${iconSvg('trash', 20)}</button>`
+    : '';
 }
 
 function entryDelete() {
@@ -96,23 +80,82 @@ function entryDelete() {
 function setEntryType(type) {
   if (entry.type === type) return;
   entry.type = type;
-  const last = lastUsedCat(type);
-  entry.cat = entryCats(type).some(c => c.id === last) ? last : null;
-  entry.allCats = false;
+  entry.cat = null;
   renderEntry();
 }
 
-function pickEntryCat(id) { entry.cat = id; renderEntry(); }
-function toggleEntryCats() { entry.allCats = !entry.allCats; renderEntry(); }
-function setEntryDate(which) {
-  if (which === 'pick') {
-    const input = document.getElementById('entry-date');
-    input.value = entry.date;
-    if (input.showPicker) { try { input.showPicker(); return; } catch (e) {} }
-    input.focus(); input.click();
-    return;
+// ── Detail pickers ───────────────────────────────────────
+function openEntryPicker(kind) {
+  entry.picker = kind;
+  renderEntryPicker();
+  const p = document.getElementById('entry-picker');
+  p.classList.add('open');
+  p.setAttribute('aria-hidden', 'false');
+}
+
+function closeEntryPicker() {
+  entry.picker = null;
+  const p = document.getElementById('entry-picker');
+  p.classList.remove('open');
+  p.setAttribute('aria-hidden', 'true');
+}
+
+function entryPickerOpen() { return !!entry.picker; }
+
+// A tappable option row with a trailing check when selected.
+function pickRow(on, onclick, lead, label, sub) {
+  return `<button type="button" class="pick-row${on ? ' active' : ''}" aria-pressed="${on}" onclick="${onclick}">
+    ${lead}<span class="pick-text"><span>${label}</span>${sub ? `<span class="pick-sub">${sub}</span>` : ''}</span>
+    ${on ? `<span class="pick-check">${iconSvg('check', 18)}</span>` : ''}</button>`;
+}
+
+function renderEntryPicker() {
+  const title = document.getElementById('entry-picker-title');
+  const body = document.getElementById('entry-picker-body');
+  const kind = entry.picker;
+  if (kind === 'cat') {
+    title.textContent = tr('category');
+    body.innerHTML = `<div class="cat-grid">${entryCats(entry.type).map(c => {
+      const on = c.id === entry.cat;
+      return `<button type="button" class="cat-chip${on ? ' active' : ''}" aria-pressed="${on}" onclick="pickEntryCat('${c.id}')">
+        <span class="cat-chip-ico${catTint(c)}">${iconSvg(c.icon, 20)}</span><span class="cat-chip-label">${escapeHtml(c.label)}</span></button>`;
+    }).join('')}</div>`;
+  } else if (kind === 'date') {
+    title.textContent = tr('date');
+    const today = todayIso(), yest = isoShift(today, -1);
+    const long = iso => new Date(iso + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
+    const other = entry.date !== today && entry.date !== yest;
+    body.innerHTML = `<div class="pick-list">
+      ${pickRow(entry.date === today, "setEntryDate('today')", '', tr('today'), long(today))}
+      ${pickRow(entry.date === yest, "setEntryDate('yesterday')", '', tr('yesterday'), long(yest))}
+      <label class="pick-row pick-date${other ? ' active' : ''}">
+        <span class="pick-text"><span>${tr('other_date')}</span>${other ? `<span class="pick-sub">${long(entry.date)}</span>` : ''}</span>
+        ${other ? `<span class="pick-check">${iconSvg('check', 18)}</span>` : iconSvg('calendar', 18)}
+        <input type="date" id="entry-date" value="${entry.date}" max="9999-12-31" aria-label="${tr('pick_date')}" onchange="if(this.value)setEntryDate(this.value)">
+      </label></div>`;
+  } else if (kind === 'method') {
+    title.textContent = tr('method_paid_with');
+    const none = pickRow(!entry.method, "pickEntryMethod('')", `<span class="pick-lead">${iconSvg('x', 16)}</span>`, tr('method_none'));
+    body.innerHTML = `<div class="pick-list">${(state.paymentMethods || []).map(m => {
+      const mi = methodInfo(m.id);
+      return pickRow(entry.method === m.id, `pickEntryMethod('${m.id}')`,
+        `<span class="pick-lead method-swatch" style="background:${mi.color}">${iconSvg(mi.icon, 16)}</span>`,
+        escapeHtml(mi.name), mi.brand ? escapeHtml(mi.brand) : '');
+    }).join('')}${none}</div>`;
+  } else if (kind === 'profile') {
+    title.textContent = tr('move_to_profile');
+    body.innerHTML = `<div class="pick-list">${entryOtherProfiles().map(p =>
+      pickRow(false, `closeEntryPicker();moveTxToProfile('${p.id}')`,
+        `<span class="pick-lead">${iconSvg(safeIcon(p.icon, ICON_DEFAULT.profile), 16)}</span>`, escapeHtml(p.name))).join('')}</div>`;
   }
-  entry.date = which === 'yesterday' ? isoShift(todayIso(), -1) : todayIso();
+}
+
+function pickEntryCat(id) { entry.cat = id; closeEntryPicker(); renderEntry(); }
+function pickEntryMethod(id) { entry.method = id || null; closeEntryPicker(); renderEntry(); }
+// 'today' | 'yesterday' | an ISO date from the native picker.
+function setEntryDate(which) {
+  entry.date = which === 'today' ? todayIso() : which === 'yesterday' ? isoShift(todayIso(), -1) : which;
+  closeEntryPicker();
   renderEntry();
 }
 
@@ -125,11 +168,12 @@ function entryKey(k) {
 
 // Physical keyboard while the sheet is open (desktop / hardware keyboards).
 function entryKeydown(e) {
+  if (e.key === 'Escape') { if (entryPickerOpen()) closeEntryPicker(); else closeEntry(); e.preventDefault(); return; }
+  if (entryPickerOpen()) return;
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
   if (/^[0-9]$/.test(e.key)) entryKey(e.key);
   else if (e.key === 'Backspace') entryKey('back');
   else if (e.key === 'Enter') submitEntry();
-  else if (e.key === 'Escape') closeEntry();
   else return;
   e.preventDefault();
 }
@@ -138,6 +182,14 @@ function entryDateLabel(iso) {
   if (iso === todayIso()) return tr('today');
   if (iso === isoShift(todayIso(), -1)) return tr('yesterday');
   return new Date(iso + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+// Date row value: "Hoje, 21 de out." / "Ter., 13 de out. de 2026".
+function entryFieldDate(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  const short = d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
+  if (iso === todayIso() || iso === isoShift(todayIso(), -1)) return `${entryDateLabel(iso)}, ${short}`;
+  return capFirst(d.toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }));
 }
 
 function renderEntry() {
@@ -153,33 +205,21 @@ function renderEntry() {
 
   const cats = entryCats(entry.type);
   if (!cats.some(c => c.id === entry.cat)) entry.cat = cats[0] ? cats[0].id : null;
-  let shown = entry.allCats ? cats : cats.slice(0, ENTRY_CHIPS);
-  if (!entry.allCats && !shown.some(c => c.id === entry.cat)) {
-    shown = [...cats.slice(0, ENTRY_CHIPS - 1), cats.find(c => c.id === entry.cat)];
-  }
-  const more = cats.length > ENTRY_CHIPS
-    ? `<button type="button" class="cat-chip cat-chip-more" onclick="toggleEntryCats()" aria-expanded="${entry.allCats}">
-        <span class="cat-chip-ico">${iconSvg(entry.allCats ? 'chevUp' : 'more', 20)}</span><span class="cat-chip-label">${tr(entry.allCats ? 'fewer_cats' : 'more_cats')}</span></button>` : '';
-  document.getElementById('entry-cats').innerHTML = shown.map(c => {
-    const on = c.id === entry.cat;
-    return `<button type="button" class="cat-chip${on ? ' active' : ''}${c.custom ? ' custom' : ''}" aria-pressed="${on}" onclick="pickEntryCat('${c.id}')">
-      <span class="cat-chip-ico${catTint(c)}">${iconSvg(c.icon, 20)}</span><span class="cat-chip-label">${escapeHtml(c.label)}</span></button>`;
-  }).join('') + more;
+  const c = cats.find(x => x.id === entry.cat);
+  const ico = document.getElementById('entry-cat-ico');
+  ico.className = 'entry-f-ico' + catTint(c);
+  ico.innerHTML = iconSvg(c ? c.icon : ICON_DEFAULT.category, 18);
+  document.getElementById('entry-cat-label').textContent = c ? c.label : '';
+  document.getElementById('entry-date-label').textContent = entryFieldDate(entry.date);
 
-  const today = todayIso(), yest = isoShift(today, -1);
-  const which = entry.date === today ? 'today' : entry.date === yest ? 'yesterday' : 'pick';
-  document.querySelectorAll('#entry-dates [data-when]').forEach(b => {
-    const on = b.dataset.when === which;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-  document.getElementById('entry-date-label').textContent = which === 'pick' ? entryDateLabel(entry.date) : tr('pick_date');
+  const mi = methodInfo(entry.method);
+  document.getElementById('entry-f-method').style.display = entryShowsMethod() ? '' : 'none';
+  document.getElementById('entry-method-label').innerHTML = mi
+    ? `<i class="entry-swatch" style="background:${mi.color}"></i>${escapeHtml(mi.name)}` : escapeHtml(tr('method_none'));
 
-  const c = entry.cat ? catInfo(entry.cat) : null;
-  document.getElementById('entry-summary').textContent = [c && c.label, entryDateLabel(entry.date)].filter(Boolean).join(' · ');
-
-  const showMethod = isPro() && (state.paymentMethods || []).length > 0;
-  document.getElementById('entry-method-chip').style.display = showMethod ? '' : 'none';
+  const prof = getProfiles().find(p => p.id === activeProfileId());
+  document.getElementById('entry-f-profile').style.display = entryOtherProfiles().length ? '' : 'none';
+  document.getElementById('entry-profile-label').textContent = prof ? prof.name : '';
 
   const save = document.getElementById('entry-save');
   const verb = entry.id ? tr('save_changes') : tr({ expense: 'save_expense', income: 'save_income', savings: 'save_savings' }[entry.type]);
@@ -196,7 +236,7 @@ function submitEntry() {
     date:     entry.date,
     notes:    document.getElementById('entry-notes').value.trim(),
   };
-  if (isPro()) data.method = document.getElementById('entry-method').value || null;
+  if (isPro()) data.method = entry.method;
   if (entry.id) {
     const tx = state.transactions.find(t => t.id === entry.id);
     if (!tx) return;

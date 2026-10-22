@@ -130,7 +130,10 @@ function centaBack() {
   const onboarding = document.getElementById('onboarding-overlay');
   if (onboarding && onboarding.style.display === 'flex') return false;
   if (document.getElementById('review-overlay').classList.contains('open')) { closeReview(); return true; }
-  if (document.getElementById('entry-sheet').classList.contains('open')) { closeEntry(); return true; }
+  if (document.getElementById('entry-sheet').classList.contains('open')) {
+    if (entryPickerOpen()) closeEntryPicker(); else closeEntry();
+    return true;
+  }
   const sheets = [...document.querySelectorAll('.modal-overlay.open')];
   if (sheets.length) {
     const top = sheets[sheets.length - 1];

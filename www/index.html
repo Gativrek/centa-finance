@@ -102,7 +102,7 @@
       <header class="entry-head">
         <button type="button" class="header-icon-btn" onclick="closeEntry()" data-i18n-aria="close" aria-label="Close"><span data-ico="x" data-ico-size="22"></span></button>
         <h2 id="entry-title" data-i18n="entry_new">New transaction</h2>
-        <span class="entry-head-spacer"></span>
+        <span class="entry-head-actions" id="entry-edit-actions"></span>
       </header>
       <div class="seg3" id="entry-types" role="group" data-i18n-aria="type" aria-label="Type">
         <button type="button" data-type="expense" data-i18n="t_expense">Expense</button>
@@ -111,20 +111,48 @@
       </div>
       <div class="entry-amount-wrap">
         <div class="entry-amount" id="entry-amount" aria-live="polite">0,00</div>
-        <div class="entry-summary" id="entry-summary"></div>
       </div>
-      <div class="cat-grid" id="entry-cats"></div>
-      <div class="chip-row" id="entry-dates">
-        <button type="button" class="chip" data-when="today" onclick="setEntryDate('today')" data-i18n="today">Today</button>
-        <button type="button" class="chip" data-when="yesterday" onclick="setEntryDate('yesterday')" data-i18n="yesterday">Yesterday</button>
-        <span class="chip chip-date" data-when="pick"><span data-ico="calendar" data-ico-size="15"></span><span id="entry-date-label">Pick a date</span><input type="date" id="entry-date" data-i18n-aria="date" aria-label="Date"></span>
-        <span class="chip chip-select" id="entry-method-chip"><span data-ico="card" data-ico-size="15"></span><select id="entry-method" data-i18n-aria="method_paid_with" aria-label="Paid with"></select></span>
+      <!-- Details: each row opens a small picker (#entry-picker); the note is typed in place -->
+      <div class="entry-fields">
+        <button type="button" class="entry-field" onclick="openEntryPicker('cat')">
+          <span class="entry-f-ico" id="entry-cat-ico"></span>
+          <span class="entry-f-text"><span class="entry-f-label" data-i18n="category">Category</span><span class="entry-f-value" id="entry-cat-label"></span></span>
+          <span class="entry-f-chev" data-ico="chev" data-ico-size="16"></span>
+        </button>
+        <button type="button" class="entry-field" onclick="openEntryPicker('date')">
+          <span class="entry-f-ico" data-ico="calendar" data-ico-size="18"></span>
+          <span class="entry-f-text"><span class="entry-f-label" data-i18n="date">Date</span><span class="entry-f-value" id="entry-date-label"></span></span>
+          <span class="entry-f-chev" data-ico="chev" data-ico-size="16"></span>
+        </button>
+        <button type="button" class="entry-field" id="entry-f-method" onclick="openEntryPicker('method')">
+          <span class="entry-f-ico" data-ico="card" data-ico-size="18"></span>
+          <span class="entry-f-text"><span class="entry-f-label" data-i18n="method_paid_with">Paid with</span><span class="entry-f-value" id="entry-method-label"></span></span>
+          <span class="entry-f-chev" data-ico="chev" data-ico-size="16"></span>
+        </button>
+        <button type="button" class="entry-field" id="entry-f-profile" onclick="openEntryPicker('profile')">
+          <span class="entry-f-ico" data-ico="swap" data-ico-size="18"></span>
+          <span class="entry-f-text"><span class="entry-f-label" data-i18n="profile_label">Profile</span><span class="entry-f-value" id="entry-profile-label"></span></span>
+          <span class="entry-f-chev" data-ico="chev" data-ico-size="16"></span>
+        </button>
+        <label class="entry-field">
+          <span class="entry-f-ico" data-ico="pencil" data-ico-size="18"></span>
+          <span class="sr-only" data-i18n="notes_optional">Notes (optional)</span>
+          <input type="text" id="entry-notes" data-i18n-ph="ph_note" placeholder="Add a note…" autocomplete="off">
+        </label>
       </div>
-      <label class="entry-note"><span data-ico="pencil" data-ico-size="18"></span><span class="sr-only" data-i18n="notes_optional">Notes (optional)</span><input type="text" id="entry-notes" data-i18n-ph="ph_note" placeholder="Add a note…" autocomplete="off"></label>
-      <div class="entry-edit-actions" id="entry-edit-actions" style="display:none"></div>
       <div class="entry-spacer"></div>
       <div class="keypad" id="entry-keypad"></div>
       <button type="button" class="btn entry-save" id="entry-save" onclick="submitEntry()"></button>
+    </div>
+    <div class="entry-picker" id="entry-picker" aria-hidden="true">
+      <div class="entry-picker-backdrop" onclick="closeEntryPicker()"></div>
+      <section class="entry-picker-panel" role="dialog" aria-modal="true" aria-labelledby="entry-picker-title">
+        <div class="entry-picker-head">
+          <h3 id="entry-picker-title"></h3>
+          <button type="button" class="header-icon-btn" onclick="closeEntryPicker()" data-i18n-aria="close" aria-label="Close"><span data-ico="x" data-ico-size="20"></span></button>
+        </div>
+        <div id="entry-picker-body"></div>
+      </section>
     </div>
   </div>
 
