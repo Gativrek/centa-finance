@@ -20,12 +20,49 @@ function proReviewTap() {
   openReview();
 }
 
-function openReview() {
+function openReview(year) {
   if (!requirePro('review')) return;
-  reviewYearVal = defaultReviewYear();
+  reviewYearVal = year || defaultReviewYear();
   renderReview();
   document.getElementById('review-overlay').classList.add('open');
 }
+// ── Home banner ──────────────────────────────────────────
+// From 1 Dec to 31 Jan, Home announces the year's review (December: this year; January:
+// the year just ended) until it is opened or dismissed. The rest of the year it lives
+// on the Insights page.
+function reviewSeasonYear(now = new Date()) {
+  const m = now.getMonth();
+  if (m === 11) return String(now.getFullYear());
+  if (m === 0) return String(now.getFullYear() - 1);
+  return null;
+}
+
+function renderReviewBanner() {
+  const wrap = document.getElementById('dash-review');
+  if (!wrap) return;
+  const year = reviewSeasonYear();
+  const show = year && localStorage.getItem(KEYS.reviewSeen) !== year && state.transactions.some(t => t.date.startsWith(year));
+  if (!show) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = `<div class="review-banner">
+    <button class="review-banner-main" onclick="openReviewBanner('${year}')">
+      <span class="review-banner-ico">${iconSvg('star', 24)}</span>
+      <span class="goal-card-main"><span class="goal-card-name">${tr('review_banner_title', { year })}</span><span class="goal-card-sub">${tr('review_banner_sub')}</span></span>
+      ${isPro() ? '' : '<span class="pro-tag">PRO</span>'}
+    </button>
+    <button class="review-banner-x" onclick="dismissReviewBanner('${year}')" aria-label="${tr('close')}">${iconSvg('x', 18)}</button>
+  </div>`;
+}
+
+function dismissReviewBanner(year) {
+  localStorage.setItem(KEYS.reviewSeen, year);
+  renderReviewBanner();
+}
+
+function openReviewBanner(year) {
+  openReview(year);
+  if (isPro()) dismissReviewBanner(year); // seen; it stays on Insights
+}
+
 function closeReview() { document.getElementById('review-overlay').classList.remove('open'); }
 function reviewYear(delta) { reviewYearVal = String((+reviewYearVal) + delta); renderReview(); }
 

@@ -119,6 +119,7 @@ function renderDashboard() {
   if (secEl) secEl.textContent = balanceHidden ? '' : fmtSecondary(balance);
   renderBalanceSparkline();
   renderFreeCard(s);
+  renderReviewBanner();
 
   renderRecurringDashboard(); // upcoming bills strip
   renderBudgetSummary(txs);
