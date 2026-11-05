@@ -660,7 +660,7 @@ html.locked #lock-overlay { display: flex; }
 .you-pro-title { font-size: 16px; font-weight: 700; }
 .you-pro-sub { font-size: 13px; color: var(--muted); }
 .you-pro-body { margin: 12px 0 14px; font-size: 14px; line-height: 1.5; color: var(--text2); }
-.you-section { margin: 0; padding: 18px 20px 8px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; }
+.you-section { margin: 0; padding: 20px 20px 8px; font-size: 15px; font-weight: 700; color: var(--text2); }
 .you-group { padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; }
 .you-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 16px; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--text); font-size: 15px; font-family: inherit; text-align: left; cursor: pointer; }
 .you-row:last-child { border-bottom: none; }
