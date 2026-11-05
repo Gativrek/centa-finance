@@ -412,6 +412,10 @@
               <option value="900000" data-i18n="lock_15m">15 minutes</option>
             </select>
           </div>
+          <div class="lock-row">
+            <span data-i18n="pin_throttle">Pause after 5 wrong PINs</span>
+            <button type="button" id="pin-throttle-switch" class="switch" role="switch" aria-checked="true" data-i18n-aria="pin_throttle" aria-label="Pause after 5 wrong PINs" onclick="setPinThrottle(this.getAttribute('aria-checked') !== 'true')"><span class="knob"></span></button>
+          </div>
         </div>
         <button type="button" id="change-pin-btn" class="btn btn-outline" style="display:none;width:100%;margin-top:0" onclick="openPinSheet('change')" data-i18n="change_pin">Change PIN</button>
         <p id="pin-note" style="display:none;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5" data-i18n="pin_note">Don't forget your PIN — it can't be recovered.</p>
@@ -724,6 +728,7 @@
       <div class="modal-handle"></div>
       <h2 id="pin-sheet-title" style="text-align:center">Set a 4-digit PIN</h2>
       <div class="pin-dots" id="pin-sheet-dots"></div>
+      <p class="pin-wait" id="pin-sheet-wait" aria-live="polite"></p>
       <div class="pin-pad" id="pin-sheet-pad"></div>
       <button class="btn btn-outline" onclick="cancelPinFlow()" data-i18n="cancel">Cancel</button>
     </div>
@@ -745,6 +750,7 @@
     <span class="lock-ico" data-ico="lock" data-ico-size="36"></span>
     <h2 style="font-size:20px;font-weight:700;margin-bottom:4px" data-i18n="pin_enter_title">Enter your PIN</h2>
     <div class="pin-dots" id="lock-dots"></div>
+    <p class="pin-wait" id="lock-wait" aria-live="polite"></p>
     <div class="pin-pad" id="lock-pad"></div>
   </div>
 

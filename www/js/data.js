@@ -45,6 +45,9 @@ const KEYS = {
   reviewSeen:        'ft_reviewSeen', // v4.1: year whose Home review banner was dismissed
   lockOn:            'ft_lockOn',
   lockDelay:         'ft_lockDelay',  // v4.1: ms in background before re-locking
+  pinThrottle:       'ft_pinThrottle', // v4.2: '0' turns off the wrong-PIN pause
+  pinFails:          'ft_pinFails',
+  pinWaitUntil:      'ft_pinWaitUntil',
   pinHash:           'ft_pinHash',
   pinSalt:           'ft_pinSalt',
 };

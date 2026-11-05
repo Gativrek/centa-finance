@@ -31,6 +31,53 @@ async function storePin(pin) {
   localStorage.setItem(KEYS.pinHash, await hashPin(pin, salt));
 }
 
+// ── Wrong-PIN pause (option, on by default) ──────────────
+// After 5 wrong PINs in a row the pads pause: 30 s, doubling with every further 5
+// (at most 15 min). Counts survive restarts, so killing the app doesn't reset them.
+const PIN_FREE_TRIES = 5;
+let pinWaitTimer = null;
+function pinThrottleOn() { return localStorage.getItem(KEYS.pinThrottle) !== '0'; }
+function pinWaitLeft() { return pinThrottleOn() ? Math.max(0, Number(localStorage.getItem(KEYS.pinWaitUntil) || 0) - Date.now()) : 0; }
+
+// 'ok' | 'wrong' | 'wait' (paused, or this try started a pause)
+async function checkPin(pin) {
+  if (pinWaitLeft()) return 'wait';
+  if (await verifyPin(pin)) {
+    localStorage.removeItem(KEYS.pinFails);
+    localStorage.removeItem(KEYS.pinWaitUntil);
+    return 'ok';
+  }
+  const fails = Number(localStorage.getItem(KEYS.pinFails) || 0) + 1;
+  localStorage.setItem(KEYS.pinFails, String(fails));
+  if (pinThrottleOn() && fails % PIN_FREE_TRIES === 0) {
+    const wait = Math.min(30000 * 2 ** (fails / PIN_FREE_TRIES - 1), 900000);
+    localStorage.setItem(KEYS.pinWaitUntil, String(Date.now() + wait));
+    return 'wait';
+  }
+  return 'wrong';
+}
+
+// Shows "try again in m:ss" under the dots and disables both pads until the pause ends.
+function syncPinWait() {
+  clearInterval(pinWaitTimer);
+  const tick = () => {
+    const left = pinWaitLeft();
+    const sec = Math.ceil(left / 1000);
+    const txt = left ? tr('pin_wait', { t: `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` }) : '';
+    ['lock-wait', 'pin-sheet-wait'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = txt; });
+    ['lock-pad', 'pin-sheet-pad'].forEach(id => document.getElementById(id).classList.toggle('waiting', !!left));
+    if (!left) clearInterval(pinWaitTimer);
+  };
+  tick();
+  if (pinWaitLeft()) pinWaitTimer = setInterval(tick, 1000);
+}
+
+function setPinThrottle(on) {
+  localStorage.setItem(KEYS.pinThrottle, on ? '1' : '0');
+  syncLockUI();
+  syncPinWait();
+}
+
 function buildPinPad(padEl, onKey) {
   padEl.innerHTML = ['1','2','3','4','5','6','7','8','9','','0','⌫']
     .map(k => k === '' ? '<span></span>' : `<button type="button" data-k="${k}">${k}</button>`).join('');
@@ -53,6 +100,7 @@ function syncLockUI() {
   document.getElementById('pin-note').style.display = lockOn ? 'block' : 'none';
   document.getElementById('lock-opts').style.display = lockOn ? '' : 'none';
   document.getElementById('lock-delay').value = String(lockDelay);
+  document.getElementById('pin-throttle-switch').setAttribute('aria-checked', pinThrottleOn() ? 'true' : 'false');
 }
 
 function setLockDelay(ms) {
@@ -65,6 +113,7 @@ function toggleLock() { openPinSheet(lockOn ? 'disable' : 'set'); }
 function openPinSheet(mode) {
   pinFlow = { mode, step: mode === 'set' ? 'new' : 'current', first: '', entry: '' };
   updatePinSheet();
+  syncPinWait();
   openSheet('sheet-pin');
 }
 function cancelPinFlow() { pinFlow = null; closeSheet('sheet-pin'); }
@@ -87,7 +136,8 @@ async function pinSheetKey(k) {
   const dots = document.getElementById('pin-sheet-dots');
 
   if (pinFlow.step === 'current') {
-    if (!(await verifyPin(pin))) { pinShake(dots); return; }
+    const res = await checkPin(pin);
+    if (res !== 'ok') { pinShake(dots); syncPinWait(); return; }
     if (pinFlow.mode === 'disable') {
       lockOn = false;
       localStorage.setItem(KEYS.lockOn, '0');
@@ -128,18 +178,20 @@ function showLock() {
   lockEntry = '';
   renderPinDots(document.getElementById('lock-dots'), 0);
   document.documentElement.classList.add('locked');
+  syncPinWait();
 }
 
 async function lockKey(k) {
   if (k === '⌫') lockEntry = lockEntry.slice(0, -1);
-  else if (lockEntry.length < 4) lockEntry += k;
+  else if (lockEntry.length < 4 && !pinWaitLeft()) lockEntry += k;
   const dots = document.getElementById('lock-dots');
   renderPinDots(dots, lockEntry.length);
   if (lockEntry.length < 4) return;
   const pin = lockEntry;
   lockEntry = '';
-  if (await verifyPin(pin)) document.documentElement.classList.remove('locked');
-  else pinShake(dots);
+  const res = await checkPin(pin);
+  if (res === 'ok') document.documentElement.classList.remove('locked');
+  else { pinShake(dots); syncPinWait(); }
 }
 
 function initLock() {
