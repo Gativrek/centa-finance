@@ -238,7 +238,7 @@ function renderRecurringDashboard() {
   const total = due.reduce((s, b) => s + b.amount, 0);
   const mask = v => balanceHidden ? '••••••' : v;
   const head = `<div class="sec-head">
-      <h2>${tr('upcoming_bills')}</h2>
+      <h2><button class="sec-fold" data-fold="bills" onclick="toggleHomeFold('bills')" aria-expanded="true">${tr('upcoming_bills')}<span class="sec-fold-chev">${iconSvg('chevDown', 18)}</span></button></h2>
       <button class="sec-link" onclick="openPlanTab('subs')">${due.length ? mask(tr(due.length === 1 ? 'bills_count_one' : 'bills_count', { n: due.length, amt: fmt(total) })) : tr('see_all')}</button>
     </div>`;
   if (!due.length) { wrap.innerHTML = head + `<div class="card list-card"><div class="list-empty">${tr('no_bills_left')}</div></div>`; return; }

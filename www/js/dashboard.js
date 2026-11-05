@@ -124,6 +124,28 @@ function renderDashboard() {
   renderBudgetSummary(txs);
   renderDashGoal();
   renderRecentList(txs);
+  applyHomeFolds();
+}
+
+// ── Foldable sections ────────────────────────────────────
+// Budgets and Upcoming bills can be folded down to their heading (to reach Recent
+// faster); the choice is remembered across sessions.
+const HOME_FOLDS = { budgets: 'sec-budgets', bills: 'dash-bills' };
+let homeFolded = (() => { try { return JSON.parse(localStorage.getItem(KEYS.homeFolded)) || []; } catch (e) { return []; } })();
+
+function applyHomeFolds() {
+  Object.entries(HOME_FOLDS).forEach(([key, id]) => {
+    const on = homeFolded.includes(key);
+    const sec = document.getElementById(id);
+    if (sec) sec.classList.toggle('folded', on);
+    document.querySelectorAll(`[data-fold="${key}"]`).forEach(b => b.setAttribute('aria-expanded', on ? 'false' : 'true'));
+  });
+}
+
+function toggleHomeFold(key) {
+  homeFolded = homeFolded.includes(key) ? homeFolded.filter(k => k !== key) : [...homeFolded, key];
+  localStorage.setItem(KEYS.homeFolded, JSON.stringify(homeFolded));
+  applyHomeFolds();
 }
 
 // ── Recent transactions, grouped by day ──────────────────

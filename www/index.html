@@ -79,9 +79,9 @@
 
     <section class="home-section" id="dash-bills"></section>
 
-    <section class="home-section">
+    <section class="home-section" id="sec-budgets">
       <div class="sec-head">
-        <h2 data-i18n="pt_budgets">Budgets</h2>
+        <h2><button class="sec-fold" data-fold="budgets" onclick="toggleHomeFold('budgets')" aria-expanded="true" aria-controls="dash-budgets"><span data-i18n="pt_budgets">Budgets</span><span class="sec-fold-chev" data-ico="chevDown" data-ico-size="18"></span></button></h2>
         <button class="sec-link" onclick="openPlanTab('budgets')" data-i18n="see_all">See all</button>
       </div>
       <div class="bud-tiles" id="dash-budgets"></div>

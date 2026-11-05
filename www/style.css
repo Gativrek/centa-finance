@@ -327,6 +327,10 @@ html.locked #lock-overlay { display: flex; }
 .home-section:last-child { padding-bottom: 16px; }
 .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
 .sec-head h2 { font-size: 17px; font-weight: 700; }
+.sec-fold { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; background: none; border: none; color: inherit; font: inherit; cursor: pointer; }
+.sec-fold-chev { color: var(--muted); transition: transform .18s; }
+.sec-fold[aria-expanded="false"] .sec-fold-chev { transform: rotate(-90deg); }
+.home-section.folded > :not(.sec-head) { display: none; }
 .sec-link { min-height: 44px; padding: 0; background: none; border: none; color: var(--accent); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
 .home-section .card { margin: 0; }
 .list-card { padding: 0; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }

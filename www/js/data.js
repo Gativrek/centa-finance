@@ -41,6 +41,8 @@ const KEYS = {
   driveLastBackup:   'ft_driveLastBackup',
   // PIN app lock
   planTab:           'ft_planTab',   // v4.0: last Plan tab opened
+  homeFolded:        'ft_homeFolded', // v4.1: Home sections folded away (JSON list)
+  reviewSeen:        'ft_reviewSeen', // v4.1: year whose Home review banner was dismissed
   lockOn:            'ft_lockOn',
   pinHash:           'ft_pinHash',
   pinSalt:           'ft_pinSalt',
