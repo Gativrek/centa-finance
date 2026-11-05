@@ -105,6 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applyStaticI18n();
   syncProUI();
   initLock();
+  syncBackupPwUI();
   checkOnboarding();
   syncEyeIcon();
   showPage('dashboard');

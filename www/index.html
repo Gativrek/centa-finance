@@ -423,6 +423,11 @@
           <span data-i18n="hide_on_open">Always open with amounts hidden</span>
           <button type="button" id="hide-open-switch" class="switch" role="switch" aria-checked="false" data-i18n-aria="hide_on_open" aria-label="Always open with amounts hidden" onclick="setHideOnOpen(this.getAttribute('aria-checked') !== 'true')"><span class="knob"></span></button>
         </div>
+        <div class="lock-row">
+          <span data-i18n="backup_pw">Protect backups with a password</span>
+          <button type="button" id="backup-pw-switch" class="switch" role="switch" aria-checked="false" data-i18n-aria="backup_pw" aria-label="Protect backups with a password" onclick="toggleBackupPw()"><span class="knob"></span></button>
+        </div>
+        <p class="row-note" data-i18n="backup_pw_note">Applies to backup files and Google Drive. CSV and PDF exports aren’t encrypted.</p>
     </div>
     <p class="you-note" data-i18n="you_privacy_note">Everything stays on this phone. Centa has no servers and no account.</p>
 
@@ -735,6 +740,22 @@
       <p class="pin-wait" id="pin-sheet-wait" aria-live="polite"></p>
       <div class="pin-pad" id="pin-sheet-pad"></div>
       <button class="btn btn-outline" onclick="cancelPinFlow()" data-i18n="cancel">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ── BACKUP PASSWORD SHEET (js/backup.js) ── -->
+  <div id="sheet-backup-pw" class="modal-overlay" onclick="if(event.target===this)cancelBackupPw()">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2 id="bpw-title"></h2>
+      <p class="bpw-warn" id="bpw-warn"></p>
+      <form onsubmit="event.preventDefault();submitBackupPw()">
+        <div class="form-group"><input type="password" id="bpw-1" autocomplete="off" data-i18n-ph="bpw_ph" placeholder="Password"></div>
+        <div class="form-group" id="bpw-2-wrap"><input type="password" id="bpw-2" autocomplete="off" data-i18n-ph="bpw_ph2" placeholder="Repeat password"></div>
+        <p class="bpw-err" id="bpw-err" aria-live="polite"></p>
+        <button class="btn" type="submit" id="bpw-submit"></button>
+        <button class="btn btn-outline" type="button" onclick="cancelBackupPw()" data-i18n="cancel">Cancel</button>
+      </form>
     </div>
   </div>
 

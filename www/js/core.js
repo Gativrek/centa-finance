@@ -152,7 +152,9 @@ function centaBack() {
   const sheets = [...document.querySelectorAll('.modal-overlay.open')];
   if (sheets.length) {
     const top = sheets[sheets.length - 1];
-    if (top.id === 'sheet-pin') cancelPinFlow(); else closeSheet(top.id);
+    if (top.id === 'sheet-pin') cancelPinFlow();
+    else if (top.id === 'sheet-backup-pw') cancelBackupPw();
+    else closeSheet(top.id);
     return true;
   }
   if (document.querySelector('.swipe.open')) { closeOpenSwipes(); return true; }

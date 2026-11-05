@@ -49,6 +49,7 @@ const KEYS = {
   pinFails:          'ft_pinFails',
   pinWaitUntil:      'ft_pinWaitUntil',
   hideOnOpen:        'ft_hideOnOpen',  // v4.2: amounts start hidden on every open
+  backupPw:          'ft_backupPw',    // v4.2: backup password (device-local, never backed up)
   pinHash:           'ft_pinHash',
   pinSalt:           'ft_pinSalt',
 };

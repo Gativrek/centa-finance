@@ -253,6 +253,10 @@ textarea { resize: none; height: 70px; }
 /* ── App lock (PIN) ── */
 .lock-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; font-size: 14px; }
 .lock-row-gap { margin-top: 12px; }
+.row-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: -4px 2px 4px; }
+.bpw-warn { font-size: 13px; color: var(--text2); line-height: 1.5; margin: 6px 0 14px; }
+.bpw-warn:empty { display: none; }
+.bpw-err { min-height: 18px; margin: -4px 2px 6px; font-size: 13px; font-weight: 600; color: var(--red); }
 .lock-row span { min-width: 0; padding-right: 10px; }
 .lock-row .row-select { width: auto; max-width: 55%; padding: 4px 2px; border: none; background: none; font-size: 14px; font-weight: 600; text-align: right; }
 .switch { flex-shrink: 0; width: 46px; height: 26px; border-radius: 13px; background: var(--border); border: none; position: relative; cursor: pointer; transition: background .2s; padding: 0; }

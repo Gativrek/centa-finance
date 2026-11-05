@@ -57,8 +57,122 @@ function applyBackupObject(data) {
   return true;
 }
 
+// ── Password-protected backups (option) ──────────────────
+// With a backup password set, exported files and Drive backups are AES-GCM encrypted
+// with a key derived from it (PBKDF2-SHA256, fresh salt + IV each time). The password
+// itself stays on this phone (ft_backupPw, never in a backup) so Drive auto-backup can
+// run silently; it protects the copies that LEAVE the phone, which hold no password.
+const BACKUP_KDF_ITER = 310000;
+
+function bytesToB64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function b64ToBytes(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
+
+async function backupKey(password, salt, iterations) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+async function encryptBackup(json, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await backupKey(password, salt, BACKUP_KDF_ITER);
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(json)));
+  return { centa: 'encrypted-backup', v: 1, kdf: 'PBKDF2-SHA256', iter: BACKUP_KDF_ITER, salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(data) };
+}
+
+// Throws on a wrong password (AES-GCM authentication fails).
+async function decryptBackup(obj, password) {
+  const key = await backupKey(password, b64ToBytes(obj.salt), obj.iter || BACKUP_KDF_ITER);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(obj.iv) }, key, b64ToBytes(obj.data));
+  return new TextDecoder().decode(plain);
+}
+
+function isEncryptedBackup(obj) { return !!obj && obj.centa === 'encrypted-backup'; }
+function backupPassword() { return localStorage.getItem(KEYS.backupPw) || ''; }
+
+// The backup as text: encrypted when a backup password is set.
+async function backupText(pretty) {
+  const json = JSON.stringify(backupData(), null, pretty ? 2 : 0);
+  const pw = backupPassword();
+  return pw ? JSON.stringify(await encryptBackup(json, pw)) : json;
+}
+
+// A backup file's text → backup object. An encrypted one opens with the saved password
+// or asks for it (null when the user cancels).
+async function readBackupText(text) {
+  const obj = JSON.parse(text);
+  if (!isEncryptedBackup(obj)) return obj;
+  const saved = backupPassword();
+  if (saved) { try { return JSON.parse(await decryptBackup(obj, saved)); } catch (e) {} }
+  return askBackupPassword('open', async pw => JSON.parse(await decryptBackup(obj, pw)));
+}
+
+// Password sheet. 'set' asks twice and resolves the new password; 'open' resolves
+// check(password), staying open on a wrong one. Both resolve null on cancel.
+let bpwSheet = null;
+function askBackupPassword(mode, check) {
+  return new Promise(resolve => {
+    bpwSheet = { mode, check, resolve };
+    document.getElementById('bpw-title').textContent = tr(mode === 'set' ? 'bpw_set_title' : 'bpw_open_title');
+    document.getElementById('bpw-warn').textContent = mode === 'set' ? tr('bpw_set_warn') : '';
+    document.getElementById('bpw-2-wrap').style.display = mode === 'set' ? '' : 'none';
+    document.getElementById('bpw-submit').textContent = tr(mode === 'set' ? 'bpw_save' : 'bpw_open');
+    ['bpw-1', 'bpw-2'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('bpw-err').textContent = '';
+    openSheet('sheet-backup-pw');
+    setTimeout(() => document.getElementById('bpw-1').focus(), 300);
+  });
+}
+
+function finishBackupPw(value) {
+  const s = bpwSheet;
+  bpwSheet = null;
+  closeSheet('sheet-backup-pw');
+  ['bpw-1', 'bpw-2'].forEach(id => { document.getElementById(id).value = ''; });
+  if (s) s.resolve(value);
+}
+function cancelBackupPw() { finishBackupPw(null); }
+
+async function submitBackupPw() {
+  if (!bpwSheet) return;
+  const p1 = document.getElementById('bpw-1').value;
+  const err = document.getElementById('bpw-err');
+  if (bpwSheet.mode === 'set') {
+    if (p1.length < 6) { err.textContent = tr('bpw_short'); return; }
+    if (p1 !== document.getElementById('bpw-2').value) { err.textContent = tr('bpw_mismatch'); return; }
+    finishBackupPw(p1);
+    return;
+  }
+  try { finishBackupPw(await bpwSheet.check(p1)); }
+  catch (e) { err.textContent = tr('bpw_wrong'); }
+}
+
+async function toggleBackupPw() {
+  if (backupPassword()) {
+    localStorage.removeItem(KEYS.backupPw);
+    showToast(tr('toast_bpw_off'));
+  } else {
+    const pw = await askBackupPassword('set');
+    if (!pw) return;
+    localStorage.setItem(KEYS.backupPw, pw);
+    showToast(tr('toast_bpw_on'));
+  }
+  syncBackupPwUI();
+  // Replace the Drive copy right away, so it matches the new setting.
+  if (isPro() && localStorage.getItem(KEYS.driveBackupOn) === '1') backupToDrive(true);
+}
+
+function syncBackupPwUI() {
+  const sw = document.getElementById('backup-pw-switch');
+  if (sw) sw.setAttribute('aria-checked', backupPassword() ? 'true' : 'false');
+}
+
 async function exportBackup() {
-  const ok = await saveFile(`finance-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(backupData(), null, 2), 'application/json');
+  const ok = await saveFile(`finance-backup-${new Date().toISOString().slice(0, 10)}.json`, await backupText(true), 'application/json');
   if (ok) showToast(tr('toast_backup_exported'));
 }
 
@@ -66,9 +180,11 @@ function importBackup(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = evt => {
+  reader.onload = async evt => {
     try {
-      if (!applyBackupObject(JSON.parse(evt.target.result))) throw new Error('bad format');
+      const data = await readBackupText(evt.target.result);
+      if (data === null) return; // password prompt cancelled
+      if (!applyBackupObject(data)) throw new Error('bad format');
       showPage('dashboard');
       showToast(tr('toast_backup_restored'));
     } catch {
@@ -168,7 +284,7 @@ async function backupToDrive(silent) {
   try {
     const token = await driveGetAccessToken(!silent);
     if (!token) throw new Error('drive-no-token');
-    await driveUpload(token, JSON.stringify(backupData()));
+    await driveUpload(token, await backupText(false));
     localStorage.setItem(KEYS.driveLastBackup, new Date().toISOString());
     syncDriveUI();
     if (!silent) showToast(tr('toast_drive_done'));
@@ -187,7 +303,9 @@ async function restoreFromDrive() {
     if (!token) throw new Error('drive-no-token');
     const res = await driveDownload(token);
     if (!res) { showToast(tr('toast_drive_none')); return; }
-    if (!applyBackupObject(JSON.parse(res.json))) throw new Error('bad backup');
+    const data = await readBackupText(res.json);
+    if (data === null) return; // password prompt cancelled
+    if (!applyBackupObject(data)) throw new Error('bad backup');
     closeSheet('sheet-drive');
     showPage('dashboard');
     showToast(tr('toast_backup_restored'));
