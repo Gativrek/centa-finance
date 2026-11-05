@@ -107,12 +107,15 @@ async function driveGetAccessToken(interactive) {
   const SL = socialPlugin();
   if (!SL) throw new Error('drive-no-native');
   await ensureSocialInit(SL);
+  if (interactive) holdLock(); // the account chooser takes us to the background
   if (!interactive) {
     let state;
     try { state = await SL.isLoggedIn({ provider: 'google' }); } catch { throw new Error('drive-need-interactive'); }
     if (!state || !state.isLoggedIn) throw new Error('drive-need-interactive');
   }
-  const res = await SL.login({ provider: 'google', options: { scopes: [DRIVE_SCOPE] } });
+  let res;
+  try { res = await SL.login({ provider: 'google', options: { scopes: [DRIVE_SCOPE] } }); }
+  finally { if (interactive) releaseLock(); }
   const token = res && res.result && res.result.accessToken && res.result.accessToken.token;
   if (!token) throw new Error('drive-no-token');
   return token;

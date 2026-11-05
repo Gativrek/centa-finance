@@ -44,6 +44,7 @@ const KEYS = {
   homeFolded:        'ft_homeFolded', // v4.1: Home sections folded away (JSON list)
   reviewSeen:        'ft_reviewSeen', // v4.1: year whose Home review banner was dismissed
   lockOn:            'ft_lockOn',
+  lockDelay:         'ft_lockDelay',  // v4.1: ms in background before re-locking
   pinHash:           'ft_pinHash',
   pinSalt:           'ft_pinSalt',
 };

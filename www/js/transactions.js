@@ -213,6 +213,11 @@ function utf8ToBase64(str) {
 function exportMode() { return localStorage.getItem(KEYS.exportMode) || 'share'; }
 
 async function saveFile(fileName, content, mime, isBase64) {
+  holdLock(); // the picker / share sheet takes us to the background
+  try { return await saveFileNow(fileName, content, mime, isBase64); } finally { releaseLock(); }
+}
+
+async function saveFileNow(fileName, content, mime, isBase64) {
   const isNative = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
   const P = (window.Capacitor && Capacitor.Plugins) || {};
 

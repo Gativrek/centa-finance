@@ -8,7 +8,14 @@ let lockOn = localStorage.getItem(KEYS.lockOn) === '1';
 let pinFlow = null;   // { mode: 'set'|'change'|'disable', step: 'current'|'new'|'confirm', first }
 let lockEntry = '';
 let hiddenAt = 0;
-const LOCK_GRACE_MS = 60000; // don't re-lock for quick app switches under 60s
+// How long the app may sit in the background before it locks again (ft_lockDelay, ms).
+const LOCK_DELAYS = [0, 60000, 300000, 900000];
+let lockDelay = (v => LOCK_DELAYS.includes(v) ? v : 60000)(Number(localStorage.getItem(KEYS.lockDelay) ?? 60000));
+// True while something Centa opened itself (share sheet, file picker, Google sign-in)
+// is in front, so leaving for it doesn't lock the app.
+let lockHold = false;
+function holdLock() { lockHold = true; }
+function releaseLock() { setTimeout(() => { lockHold = false; }, 1500); } // after the resume event
 
 async function hashPin(pin, salt) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin));
@@ -44,6 +51,13 @@ function syncLockUI() {
   sw.setAttribute('aria-checked', lockOn ? 'true' : 'false');
   document.getElementById('change-pin-btn').style.display = lockOn ? 'block' : 'none';
   document.getElementById('pin-note').style.display = lockOn ? 'block' : 'none';
+  document.getElementById('lock-opts').style.display = lockOn ? '' : 'none';
+  document.getElementById('lock-delay').value = String(lockDelay);
+}
+
+function setLockDelay(ms) {
+  lockDelay = LOCK_DELAYS.includes(ms) ? ms : 60000;
+  localStorage.setItem(KEYS.lockDelay, String(lockDelay));
 }
 
 function toggleLock() { openPinSheet(lockOn ? 'disable' : 'set'); }
@@ -140,8 +154,12 @@ function initLock() {
   syncLockUI();
   if (lockOn) showLock(); // head script already added .locked pre-paint; this resets the dots
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) hiddenAt = Date.now();
-    else if (lockOn && Date.now() - hiddenAt > LOCK_GRACE_MS) showLock();
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      // "Immediately": lock on the way out, so the recent-apps preview shows the lock screen
+      if (lockOn && lockDelay === 0 && !lockHold) showLock();
+    } else if (lockHold) lockHold = false;
+    else if (lockOn && Date.now() - hiddenAt >= lockDelay) showLock();
   });
 }
 

@@ -337,8 +337,8 @@
       <button class="you-row" onclick="exportPDF()"><span class="you-row-ico" data-ico="doc"></span><span class="you-row-label"><span data-i18n="pdf_report">Export PDF report</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
       <button class="you-row" onclick="exportCSV()"><span class="you-row-ico" data-ico="download"></span><span class="you-row-label"><span data-i18n="export_csv">Export to CSV</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
       <button class="you-row" onclick="exportBackup()"><span class="you-row-ico" data-ico="download"></span><span class="you-row-label"><span data-i18n="export_backup">Export backup</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
-      <button class="you-row" onclick="document.getElementById('csv-file').click()"><span class="you-row-ico" data-ico="upload"></span><span class="you-row-label"><span data-i18n="import_csv">Import from CSV</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
-      <button class="you-row" onclick="document.getElementById('restore-file').click()"><span class="you-row-ico" data-ico="upload"></span><span class="you-row-label"><span data-i18n="import_backup">Import backup</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+      <button class="you-row" onclick="holdLock();document.getElementById('csv-file').click()"><span class="you-row-ico" data-ico="upload"></span><span class="you-row-label"><span data-i18n="import_csv">Import from CSV</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+      <button class="you-row" onclick="holdLock();document.getElementById('restore-file').click()"><span class="you-row-ico" data-ico="upload"></span><span class="you-row-label"><span data-i18n="import_backup">Import backup</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
     </div>
 
     <h2 class="you-section" data-i18n="you_appearance">Appearance</h2>
@@ -401,6 +401,17 @@
         <div class="lock-row">
           <span data-i18n="app_lock">App lock (PIN)</span>
           <button type="button" id="lock-switch" class="switch" role="switch" aria-checked="false" onclick="toggleLock()"><span class="knob"></span></button>
+        </div>
+        <div id="lock-opts" style="display:none">
+          <div class="lock-row">
+            <label for="lock-delay" data-i18n="lock_after">Lock again after</label>
+            <select id="lock-delay" class="row-select" onchange="setLockDelay(+this.value)">
+              <option value="0" data-i18n="lock_now">Immediately</option>
+              <option value="60000" data-i18n="lock_1m">1 minute</option>
+              <option value="300000" data-i18n="lock_5m">5 minutes</option>
+              <option value="900000" data-i18n="lock_15m">15 minutes</option>
+            </select>
+          </div>
         </div>
         <button type="button" id="change-pin-btn" class="btn btn-outline" style="display:none;width:100%;margin-top:0" onclick="openPinSheet('change')" data-i18n="change_pin">Change PIN</button>
         <p id="pin-note" style="display:none;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5" data-i18n="pin_note">Don't forget your PIN — it can't be recovered.</p>
