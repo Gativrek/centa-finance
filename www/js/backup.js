@@ -27,23 +27,34 @@ function showToast(msg, undoFn) {
 }
 
 // ── Backup & Restore ─────────────────────────────────────
-// The v3 backup object — shared by file export and Drive backup.
+// v5 backup object (file export and Drive): every profile with its own stores. Device-
+// local prefs (theme, PIN, lock, backup password…) never go in.
+const STORE_DEFAULTS = { transactions: [], budgets: {}, goals: [], recurring: [], recurringLog: {}, customCategories: { expense: [], income: [] }, paymentMethods: [] };
+
+function profileStores(id) {
+  const active = id === activeProfileId(); // the open profile is read from memory
+  return Object.fromEntries(PROFILE_STORES.map(s => {
+    if (active) return [s, state[s]];
+    try { return [s, JSON.parse(localStorage.getItem(storeKey(s, id))) ?? STORE_DEFAULTS[s]]; }
+    catch (e) { return [s, STORE_DEFAULTS[s]]; }
+  }));
+}
+
 function backupData() {
   return {
-    version: 4,
-    exportedAt:       new Date().toISOString(),
-    transactions:     state.transactions,
-    budgets:          state.budgets,
-    goals:            state.goals,
-    recurring:        state.recurring,
-    recurringLog:     state.recurringLog,
-    customCategories: state.customCategories,
-    paymentMethods:   state.paymentMethods,
+    version:       5,
+    exportedAt:    new Date().toISOString(),
+    activeProfile: activeProfileId(),
+    profiles:      getProfiles().map(p => ({ ...p, data: profileStores(p.id) })),
   };
 }
 
-// Load a parsed backup object into state — shared by file import and Drive restore.
+// Load a parsed backup object — shared by file import and Drive restore. A v5 backup
+// restores its profiles by id: each replaces the profile of the same id on this phone
+// (or is added); profiles that aren't in the backup are kept. v3/v4 backups hold one
+// profile's data and restore into the open profile, as before.
 function applyBackupObject(data) {
+  if (data && data.version >= 5 && Array.isArray(data.profiles)) return applyProfilesBackup(data);
   if (!data || !Array.isArray(data.transactions)) return false;
   state.transactions     = data.transactions;
   state.budgets          = data.budgets          || {};
@@ -54,6 +65,21 @@ function applyBackupObject(data) {
   state.paymentMethods   = data.paymentMethods   || [];  // v4; absent in v3 backups
   migrateIcons();                                        // pre-v4.0 backups carry emoji only
   save();
+  return true;
+}
+
+function applyProfilesBackup(data) {
+  const incoming = data.profiles.filter(p => p && typeof p.id === 'string' && p.data && Array.isArray(p.data.transactions));
+  if (!incoming.length) return false;
+  const meta = ({ data: _d, ...p }) => p;
+  const local = getProfiles();
+  const merged = local.map(p => { const q = incoming.find(x => x.id === p.id); return q ? meta(q) : p; })
+    .concat(incoming.filter(q => !local.some(p => p.id === q.id)).map(meta));
+  incoming.forEach(p => PROFILE_STORES.forEach(s =>
+    localStorage.setItem(storeKey(s, p.id), JSON.stringify(p.data[s] ?? STORE_DEFAULTS[s]))));
+  localStorage.setItem(KEYS.profiles, JSON.stringify(merged));
+  const want = incoming.some(p => p.id === data.activeProfile) ? data.activeProfile : activeProfileId();
+  switchProfile(merged.some(p => p.id === want) ? want : merged[0].id); // reloads + re-renders (icons migrate on load)
   return true;
 }
 

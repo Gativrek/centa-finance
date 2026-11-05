@@ -174,7 +174,7 @@ const I18N = {
     drive_desc: "Backups go to a private app folder in your own Google Drive. Centa has no servers and can't see your data.",
     drive_auto: 'Auto-backup after changes', drive_backup_now: 'Back up now', drive_restore: 'Restore from Drive',
     drive_last: 'Last backup: {when}', drive_never: 'No backup yet',
-    drive_confirm_restore: 'Replace all current data with the backup from Google Drive?',
+    drive_confirm_restore: 'Restore the backup from Google Drive? Its profiles replace the same profiles on this phone; any others are kept.',
     toast_drive_done: 'Backed up to Drive ✓', toast_drive_fail: "Couldn't reach Google Drive", toast_drive_none: 'No backup found on Drive',
   },
   pt: {
@@ -338,7 +338,7 @@ const I18N = {
     drive_desc: 'Os backups vão para uma pasta privada do app no seu próprio Google Drive. O Centa não tem servidores e não vê seus dados.',
     drive_auto: 'Backup automático após alterações', drive_backup_now: 'Fazer backup agora', drive_restore: 'Restaurar do Drive',
     drive_last: 'Último backup: {when}', drive_never: 'Nenhum backup ainda',
-    drive_confirm_restore: 'Substituir todos os dados atuais pelo backup do Google Drive?',
+    drive_confirm_restore: 'Restaurar o backup do Google Drive? Os perfis dele substituem os mesmos perfis neste celular; os outros são mantidos.',
     toast_drive_done: 'Backup salvo no Drive ✓', toast_drive_fail: 'Não foi possível acessar o Google Drive', toast_drive_none: 'Nenhum backup encontrado no Drive',
   },
 };
