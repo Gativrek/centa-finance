@@ -50,6 +50,7 @@ const KEYS = {
   pinWaitUntil:      'ft_pinWaitUntil',
   hideOnOpen:        'ft_hideOnOpen',  // v4.2: amounts start hidden on every open
   backupPw:          'ft_backupPw',    // v4.2: backup password (device-local, never backed up)
+  bioUnlock:         'ft_bioUnlock',   // v4.2: fingerprint/face unlock on top of the PIN
   pinHash:           'ft_pinHash',
   pinSalt:           'ft_pinSalt',
 };

@@ -78,9 +78,10 @@ function setPinThrottle(on) {
   syncPinWait();
 }
 
-function buildPinPad(padEl, onKey) {
+function buildPinPad(padEl, onKey, withBio) {
   padEl.innerHTML = ['1','2','3','4','5','6','7','8','9','','0','⌫']
-    .map(k => k === '' ? '<span></span>' : `<button type="button" data-k="${k}">${k}</button>`).join('');
+    .map(k => k !== '' ? `<button type="button" data-k="${k}">${k}</button>`
+      : withBio ? `<button type="button" class="pin-bio" data-k="bio" aria-label="${tr('bio_unlock')}" hidden>${iconSvg('fingerprint', 24)}</button>` : '<span></span>').join('');
   padEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => onKey(b.dataset.k)));
 }
 function renderPinDots(el, n) {
@@ -102,6 +103,51 @@ function syncLockUI() {
   document.getElementById('lock-delay').value = String(lockDelay);
   document.getElementById('pin-throttle-switch').setAttribute('aria-checked', pinThrottleOn() ? 'true' : 'false');
   document.getElementById('hide-open-switch').setAttribute('aria-checked', localStorage.getItem(KEYS.hideOnOpen) === '1' ? 'true' : 'false');
+  document.getElementById('bio-row').style.display = bioAvailable ? '' : 'none';
+  document.getElementById('bio-switch').setAttribute('aria-checked', bioOn() ? 'true' : 'false');
+  const bioKey = document.querySelector('#lock-pad .pin-bio');
+  if (bioKey) bioKey.hidden = !bioOn();
+}
+
+// ── Fingerprint / face unlock (option, on top of the PIN) ─
+// The PIN stays the fallback: cancelling the system prompt leaves the PIN pad.
+let bioAvailable = false;
+let bioBusy = false;
+function bioPlugin() { return (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.NativeBiometric) || null; }
+function bioOn() { return lockOn && bioAvailable && localStorage.getItem(KEYS.bioUnlock) === '1'; }
+
+async function checkBio() {
+  const P = bioPlugin();
+  if (P) { try { bioAvailable = !!(await P.isAvailable({ useFallback: false })).isAvailable; } catch (e) { bioAvailable = false; } }
+  syncLockUI();
+}
+
+// Shows the system prompt; true when the user was recognised.
+async function bioVerify() {
+  const P = bioPlugin();
+  if (!P || bioBusy) return false;
+  bioBusy = true;
+  holdLock(); // the system prompt may take the app to the background
+  try {
+    await P.verifyIdentity({ title: tr('bio_title'), negativeButtonText: tr('bio_use_pin'), maxAttempts: 5 });
+    return true;
+  } catch (e) {
+    return false;
+  } finally {
+    bioBusy = false;
+    releaseLock();
+  }
+}
+
+async function setBioUnlock(on) {
+  if (on && !(await bioVerify())) return; // only turn on once a finger/face actually works
+  localStorage.setItem(KEYS.bioUnlock, on ? '1' : '0');
+  syncLockUI();
+}
+
+async function bioUnlock() {
+  if (!bioOn() || !document.documentElement.classList.contains('locked')) return;
+  if (await bioVerify()) unlockApp();
 }
 
 function setLockDelay(ms) {
@@ -144,6 +190,7 @@ async function pinSheetKey(k) {
       localStorage.setItem(KEYS.lockOn, '0');
       localStorage.removeItem(KEYS.pinHash);
       localStorage.removeItem(KEYS.pinSalt);
+      localStorage.removeItem(KEYS.bioUnlock);
       syncLockUI();
       cancelPinFlow();
       showToast(tr('toast_lock_off'));
@@ -174,15 +221,26 @@ async function pinSheetKey(k) {
   }
 }
 
-function showLock() {
+// Unlocking by PIN or fingerprint also clears the wrong-PIN count.
+function unlockApp() {
+  localStorage.removeItem(KEYS.pinFails);
+  localStorage.removeItem(KEYS.pinWaitUntil);
+  syncPinWait();
+  document.documentElement.classList.remove('locked');
+}
+
+// prompt: also offer the fingerprint right away (cold start, coming back to the app).
+function showLock(prompt) {
   if (!lockOn) return;
   lockEntry = '';
   renderPinDots(document.getElementById('lock-dots'), 0);
   document.documentElement.classList.add('locked');
   syncPinWait();
+  if (prompt) setTimeout(bioUnlock, 250);
 }
 
 async function lockKey(k) {
+  if (k === 'bio') { bioUnlock(); return; }
   if (k === '⌫') lockEntry = lockEntry.slice(0, -1);
   else if (lockEntry.length < 4 && !pinWaitLeft()) lockEntry += k;
   const dots = document.getElementById('lock-dots');
@@ -191,7 +249,7 @@ async function lockKey(k) {
   const pin = lockEntry;
   lockEntry = '';
   const res = await checkPin(pin);
-  if (res === 'ok') document.documentElement.classList.remove('locked');
+  if (res === 'ok') unlockApp();
   else { pinShake(dots); syncPinWait(); }
 }
 
@@ -203,16 +261,17 @@ function initLock() {
     document.documentElement.classList.remove('locked');
   }
   buildPinPad(document.getElementById('pin-sheet-pad'), pinSheetKey);
-  buildPinPad(document.getElementById('lock-pad'), lockKey);
+  buildPinPad(document.getElementById('lock-pad'), lockKey, true);
   syncLockUI();
   if (lockOn) showLock(); // head script already added .locked pre-paint; this resets the dots
+  checkBio().then(() => { if (lockOn) bioUnlock(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       hiddenAt = Date.now();
       // "Immediately": lock on the way out, so the recent-apps preview shows the lock screen
       if (lockOn && lockDelay === 0 && !lockHold) showLock();
     } else if (lockHold) lockHold = false;
-    else if (Date.now() - hiddenAt >= lockDelay) { showLock(); rehideAmounts(); }
+    else if (Date.now() - hiddenAt >= lockDelay) { showLock(true); rehideAmounts(); }
   });
 }
 

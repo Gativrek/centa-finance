@@ -403,6 +403,10 @@
           <button type="button" id="lock-switch" class="switch" role="switch" aria-checked="false" onclick="toggleLock()"><span class="knob"></span></button>
         </div>
         <div id="lock-opts" style="display:none">
+          <div class="lock-row" id="bio-row" style="display:none">
+            <span data-i18n="bio_unlock">Unlock with fingerprint or face</span>
+            <button type="button" id="bio-switch" class="switch" role="switch" aria-checked="false" data-i18n-aria="bio_unlock" aria-label="Unlock with fingerprint or face" onclick="setBioUnlock(this.getAttribute('aria-checked') !== 'true')"><span class="knob"></span></button>
+          </div>
           <div class="lock-row">
             <label for="lock-delay" data-i18n="lock_after">Lock again after</label>
             <select id="lock-delay" class="row-select" onchange="setLockDelay(+this.value)">

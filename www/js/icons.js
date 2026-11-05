@@ -96,6 +96,7 @@ const ICONS = {
   calendar:  '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   copy:      '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
   trash:     '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  fingerprint: '<path d="M6.5 5.5A8 8 0 0 1 20 11.5"/><path d="M4 9.5a8 8 0 0 0-.2 4"/><path d="M8 18.5c1-1.8 1.5-4 1.5-6.5a2.5 2.5 0 0 1 5 0c0 3.3-.5 6-1.6 8.5"/><path d="M6.5 15.5c.5-1.1.6-2.3.6-3.5a4.9 4.9 0 0 1 9.8 0c0 1.6-.1 3.2-.4 4.6"/><path d="M12 12c0 3.4-.8 6.4-2.3 9"/><path d="M19.5 15c-.2 1.5-.6 2.9-1.1 4.2"/>',
   swap:      '<path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/>',
 };
 

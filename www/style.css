@@ -272,6 +272,9 @@ textarea { resize: none; height: 70px; }
 .pin-pad button { padding: 15px 0; font-size: 20px; font-weight: 600; font-family: inherit; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); cursor: pointer; }
 .pin-pad button:active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .pin-pad.waiting { opacity: .4; pointer-events: none; }
+.pin-pad .pin-bio { display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.pin-pad .pin-bio[hidden] { visibility: hidden; display: flex; }
+.pin-pad.waiting .pin-bio { pointer-events: auto; }
 .pin-wait { min-height: 18px; margin: -10px 0 12px; font-size: 13px; font-weight: 600; color: var(--red); text-align: center; }
 .pin-wait:empty { display: none; }
 #lock-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 600; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; text-align: center; }
