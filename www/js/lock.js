@@ -101,6 +101,7 @@ function syncLockUI() {
   document.getElementById('lock-opts').style.display = lockOn ? '' : 'none';
   document.getElementById('lock-delay').value = String(lockDelay);
   document.getElementById('pin-throttle-switch').setAttribute('aria-checked', pinThrottleOn() ? 'true' : 'false');
+  document.getElementById('hide-open-switch').setAttribute('aria-checked', localStorage.getItem(KEYS.hideOnOpen) === '1' ? 'true' : 'false');
 }
 
 function setLockDelay(ms) {
@@ -211,7 +212,7 @@ function initLock() {
       // "Immediately": lock on the way out, so the recent-apps preview shows the lock screen
       if (lockOn && lockDelay === 0 && !lockHold) showLock();
     } else if (lockHold) lockHold = false;
-    else if (lockOn && Date.now() - hiddenAt >= lockDelay) showLock();
+    else if (Date.now() - hiddenAt >= lockDelay) { showLock(); rehideAmounts(); }
   });
 }
 

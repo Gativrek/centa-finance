@@ -48,6 +48,7 @@ const KEYS = {
   pinThrottle:       'ft_pinThrottle', // v4.2: '0' turns off the wrong-PIN pause
   pinFails:          'ft_pinFails',
   pinWaitUntil:      'ft_pinWaitUntil',
+  hideOnOpen:        'ft_hideOnOpen',  // v4.2: amounts start hidden on every open
   pinHash:           'ft_pinHash',
   pinSalt:           'ft_pinSalt',
 };

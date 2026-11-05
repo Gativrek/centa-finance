@@ -81,7 +81,7 @@ function uid() {
 }
 
 // ── Balance visibility ───────────────────────────────────
-let balanceHidden = localStorage.getItem(KEYS.balanceHidden) === '1';
+let balanceHidden = localStorage.getItem(KEYS.balanceHidden) === '1' || localStorage.getItem(KEYS.hideOnOpen) === '1';
 
 function syncEyeIcon() {
   const icon = document.getElementById('eye-icon');
@@ -90,6 +90,20 @@ function syncEyeIcon() {
       ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
       : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
   }
+}
+
+// "Always open with amounts hidden": hide again when the app comes back to the front
+// after the lock delay (and on every cold start, above).
+function rehideAmounts() {
+  if (localStorage.getItem(KEYS.hideOnOpen) !== '1' || balanceHidden) return;
+  balanceHidden = true;
+  syncEyeIcon();
+  renderPage(currentPage);
+}
+
+function setHideOnOpen(on) {
+  localStorage.setItem(KEYS.hideOnOpen, on ? '1' : '0');
+  document.getElementById('hide-open-switch').setAttribute('aria-checked', on ? 'true' : 'false');
 }
 
 function toggleBalance() {
