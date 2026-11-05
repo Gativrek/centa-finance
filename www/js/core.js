@@ -142,6 +142,7 @@ function centaBack() {
     return true;
   }
   if (document.querySelector('.swipe.open')) { closeOpenSwipes(); return true; }
+  if (closeInfoPop()) return true;
   if (currentPage === 'dashboard') return false;
   let prev = null;
   while (pageHistory.length && !prev) {

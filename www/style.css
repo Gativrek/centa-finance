@@ -305,7 +305,11 @@ html.locked #lock-overlay { display: flex; }
 .hs-val.inc { color: var(--green); }
 .hs-val.sav { color: var(--savings); }
 .free-card { padding: 16px 20px 18px; border-radius: 20px; border: 1px solid var(--border); }
-.free-head { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.free-head { position: relative; display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+/* Speech bubble from the (i): its tail sits under the button's centre */
+.info-pop { position: absolute; z-index: 5; top: calc(100% + 6px); right: -8px; width: min(260px, 80vw); padding: 10px 12px; border-radius: 12px; background: var(--text); color: var(--surface); font-size: 13px; line-height: 1.4; box-shadow: var(--shadow); animation: pop-in .14s ease-out; }
+.info-pop::before { content: ''; position: absolute; top: -6px; right: 12px; width: 12px; height: 12px; background: inherit; border-radius: 2px; transform: rotate(45deg); }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } }
 .info-btn { width: 36px; height: 36px; margin-right: -8px; border-radius: 10px; border: none; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .free-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .free-amount { font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif; font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }

@@ -58,7 +58,7 @@ function renderFreeCard(s) {
   el.innerHTML = `
     <div class="free-head">
       <span class="kicker">${tr(!past ? 'safe_title' : amount < 0 ? 'short_title' : 'left_over_title')}</span>
-      ${past ? '' : `<button class="info-btn" onclick="showToast(tr('safe_info'))" aria-label="${tr('safe_info_label')}">${iconSvg('info', 18)}</button>`}
+      ${past ? '' : `<button class="info-btn" onclick="toggleFreeInfo(event)" aria-expanded="false" aria-controls="free-info-pop" aria-label="${tr('safe_info_label')}">${iconSvg('info', 18)}</button>`}
     </div>
     <div class="free-main">
       <span class="free-amount${amount < 0 ? ' neg' : ''}">${mask(fmt(past ? Math.abs(amount) : amount))}</span>
@@ -66,6 +66,32 @@ function renderFreeCard(s) {
     </div>
     <div class="free-bar">${parts.map(p => `<div style="flex:${p.v / total};background:${p.color}"></div>`).join('')}</div>
     <div class="free-legend">${parts.map(p => `<span><i style="background:${p.color}"></i>${tr(p.key)}</span>`).join('')}</div>`;
+}
+
+// The (i) on the card opens a speech bubble under it; any tap elsewhere (or Back) closes it.
+function toggleFreeInfo(e) {
+  e.stopPropagation();
+  if (closeInfoPop()) return;
+  const btn = e.currentTarget;
+  const pop = document.createElement('div');
+  pop.className = 'info-pop';
+  pop.id = 'free-info-pop';
+  pop.setAttribute('role', 'tooltip');
+  pop.textContent = tr('safe_info');
+  btn.parentElement.appendChild(pop);
+  btn.setAttribute('aria-expanded', 'true');
+  setTimeout(() => document.addEventListener('click', closeInfoPop, { once: true }));
+}
+
+// Closes an open info bubble; returns whether one was open.
+function closeInfoPop() {
+  const pop = document.querySelector('.info-pop');
+  if (!pop) return false;
+  const btn = pop.parentElement.querySelector('.info-btn');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  pop.remove();
+  document.removeEventListener('click', closeInfoPop);
+  return true;
 }
 
 // ── Dashboard ────────────────────────────────────────────
