@@ -433,6 +433,7 @@
         </div>
         <p class="row-note" data-i18n="backup_pw_note">Applies to backup files and Google Drive. CSV and PDF exports aren’t encrypted.</p>
     </div>
+    <button type="button" class="btn btn-outline btn-danger you-erase" onclick="openErase()"><span data-i18n="erase_all">Erase all data</span></button>
     <p class="you-note" data-i18n="you_privacy_note">Everything stays on this phone. Centa has no servers and no account.</p>
 
     <div class="you-footer">
@@ -760,6 +761,30 @@
         <button class="btn" type="submit" id="bpw-submit"></button>
         <button class="btn btn-outline" type="button" onclick="cancelBackupPw()" data-i18n="cancel">Cancel</button>
       </form>
+    </div>
+  </div>
+
+  <!-- ── ERASE ALL DATA (js/lock.js): two warnings, then the PIN when set ── -->
+  <div id="sheet-erase" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-erase')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div id="erase-step1">
+        <span class="erase-ico" data-ico="trash" data-ico-size="26"></span>
+        <h2 data-i18n="erase_t1">Erase all data?</h2>
+        <p class="erase-text" data-i18n="erase_b1">This deletes every profile’s transactions, budgets, goals, bills, categories and cards from this phone, along with your settings and PIN.</p>
+        <p class="erase-text" data-i18n="erase_b1b">Backups on Google Drive and files you exported are not deleted.</p>
+        <p class="erase-text" id="erase-pro" data-i18n="erase_pro">Centa Pro stays unlocked.</p>
+        <button class="btn btn-outline" onclick="exportBackup()" data-i18n="erase_backup_first">Export a backup first</button>
+        <button class="btn btn-solid-danger" onclick="openErase(2)" data-i18n="erase_continue">Continue</button>
+        <button class="btn btn-outline" onclick="closeSheet('sheet-erase')" data-i18n="cancel">Cancel</button>
+      </div>
+      <div id="erase-step2" style="display:none">
+        <span class="erase-ico" data-ico="trash" data-ico-size="26"></span>
+        <h2 data-i18n="erase_t2">Are you absolutely sure?</h2>
+        <p class="erase-text" data-i18n="erase_b2">This can’t be undone. Centa will start over like a fresh install.</p>
+        <button class="btn btn-solid-danger" onclick="confirmErase()" data-i18n="erase_confirm">Erase everything</button>
+        <button class="btn btn-outline" onclick="closeSheet('sheet-erase')" data-i18n="cancel">Cancel</button>
+      </div>
     </div>
   </div>
 

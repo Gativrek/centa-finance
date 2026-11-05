@@ -166,7 +166,7 @@ function openPinSheet(mode) {
 function cancelPinFlow() { pinFlow = null; closeSheet('sheet-pin'); }
 
 function updatePinSheet() {
-  const titles = { current: 'pin_current_title', new: 'pin_set_title', confirm: 'pin_confirm_title' };
+  const titles = { current: pinFlow.mode === 'erase' ? 'pin_erase_title' : 'pin_current_title', new: 'pin_set_title', confirm: 'pin_confirm_title' };
   document.getElementById('pin-sheet-title').textContent = tr(titles[pinFlow.step]);
   renderPinDots(document.getElementById('pin-sheet-dots'), pinFlow.entry.length);
 }
@@ -194,6 +194,9 @@ async function pinSheetKey(k) {
       syncLockUI();
       cancelPinFlow();
       showToast(tr('toast_lock_off'));
+    } else if (pinFlow.mode === 'erase') {
+      cancelPinFlow();
+      eraseAllData();
     } else {
       pinFlow.step = 'new';
       updatePinSheet();
@@ -251,6 +254,31 @@ async function lockKey(k) {
   const res = await checkPin(pin);
   if (res === 'ok') unlockApp();
   else { pinShake(dots); syncPinWait(); }
+}
+
+// ── Erase all data ───────────────────────────────────────
+// Two warnings, then the PIN when the lock is on. Clears every profile's data and all
+// settings from this phone; only the Centa Pro purchase flag is kept. Drive backups and
+// exported files are untouched (the sheet says so).
+function openErase(step = 1) {
+  document.getElementById('erase-step1').style.display = step === 1 ? '' : 'none';
+  document.getElementById('erase-step2').style.display = step === 2 ? '' : 'none';
+  document.getElementById('erase-pro').style.display = isPro() ? '' : 'none';
+  openSheet('sheet-erase');
+}
+
+function confirmErase() {
+  closeSheet('sheet-erase');
+  if (lockOn) openPinSheet('erase'); // pinSheetKey calls eraseAllData() on the right PIN
+  else eraseAllData();
+}
+
+async function eraseAllData() {
+  try { const SL = socialPlugin(); if (SL && localStorage.getItem(KEYS.driveBackupOn) === '1') await SL.logout({ provider: 'google' }); } catch (e) {}
+  const pro = localStorage.getItem(KEYS.pro);
+  localStorage.clear();
+  if (pro) localStorage.setItem(KEYS.pro, pro);
+  location.reload(); // starts over at onboarding
 }
 
 function initLock() {

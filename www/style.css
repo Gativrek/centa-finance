@@ -517,6 +517,10 @@ html.locked #lock-overlay { display: flex; }
 .bud-foot .bud-status.over { color: var(--red); }
 .dash-add { display: block; width: calc(100% - 32px); margin: 0 16px 16px; min-height: 48px; border-radius: 14px; border: 1.5px dashed var(--dashed); background: transparent; color: var(--text2); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
 .btn-danger { color: var(--red); border-color: var(--red); }
+.btn-solid-danger { background: var(--red); color: var(--on-accent); margin-top: 8px; }
+.you-erase { width: calc(100% - 32px); margin: 4px 16px 0; }
+.erase-ico { width: 52px; height: 52px; margin-bottom: 12px; border-radius: 16px; background: var(--red-soft); color: var(--red); display: flex; align-items: center; justify-content: center; }
+.erase-text { font-size: 14px; color: var(--text2); line-height: 1.5; margin: 8px 0; }
 
 .plan-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 20px 10px; }
 .plan-head:empty { display: none; }
