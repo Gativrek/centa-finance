@@ -521,6 +521,8 @@ html.locked #lock-overlay { display: flex; }
 .you-erase { width: calc(100% - 32px); margin: 4px 16px 0; }
 .erase-ico { width: 52px; height: 52px; margin-bottom: 12px; border-radius: 16px; background: var(--red-soft); color: var(--red); display: flex; align-items: center; justify-content: center; }
 .erase-text { font-size: 14px; color: var(--text2); line-height: 1.5; margin: 8px 0; }
+.erase-scope { margin: 10px 0 4px; border: 1px solid var(--border); border-radius: 14px; padding: 0 10px; }
+.erase-scope .pick-row.active .pick-text > span:first-child { color: var(--red); }
 
 .plan-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 20px 10px; }
 .plan-head:empty { display: none; }

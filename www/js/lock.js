@@ -196,7 +196,7 @@ async function pinSheetKey(k) {
       showToast(tr('toast_lock_off'));
     } else if (pinFlow.mode === 'erase') {
       cancelPinFlow();
-      eraseAllData();
+      runErase();
     } else {
       pinFlow.step = 'new';
       updatePinSheet();
@@ -256,21 +256,59 @@ async function lockKey(k) {
   else { pinShake(dots); syncPinWait(); }
 }
 
-// ── Erase all data ───────────────────────────────────────
-// Two warnings, then the PIN when the lock is on. Clears every profile's data and all
-// settings from this phone; only the Centa Pro purchase flag is kept. Drive backups and
-// exported files are untouched (the sheet says so).
+// ── Erase data ───────────────────────────────────────────
+// Scope 'profile' empties the active profile (it and all settings stay); 'all' clears
+// every profile and setting from this phone, keeping only the Centa Pro purchase flag.
+// Two warnings, then the PIN when the lock is on. Exported files and the Drive backup
+// are untouched (the sheet says so).
+let eraseScope = 'profile';
+
 function openErase(step = 1) {
+  if (step === 1) eraseScope = 'profile'; // the smaller choice is the default
+  renderErase(step);
+  openSheet('sheet-erase');
+}
+
+function setEraseScope(scope) { eraseScope = scope; renderErase(1); }
+
+function renderErase(step) {
+  const name = escapeHtml((activeProfile() || {}).name || '');
+  const all = eraseScope === 'all';
+  const driveOn = localStorage.getItem(KEYS.driveBackupOn) === '1';
   document.getElementById('erase-step1').style.display = step === 1 ? '' : 'none';
   document.getElementById('erase-step2').style.display = step === 2 ? '' : 'none';
-  document.getElementById('erase-pro').style.display = isPro() ? '' : 'none';
-  openSheet('sheet-erase');
+  document.getElementById('erase-scope-profile').innerHTML = tr('erase_scope_profile', { name });
+  document.querySelectorAll('#erase-scope .pick-row').forEach(b => {
+    const on = b.dataset.scope === eraseScope;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    b.querySelector('.pick-check').style.visibility = on ? 'visible' : 'hidden';
+  });
+  document.getElementById('erase-keep').textContent = tr('erase_b1b') + (!all && driveOn ? ' ' + tr('erase_drive_pause') : '');
+  document.getElementById('erase-pro').style.display = all && isPro() ? '' : 'none';
+  document.getElementById('erase-b2').innerHTML = all ? tr('erase_b2') : tr('erase_b2_profile', { name });
+  document.getElementById('erase-confirm').innerHTML = all ? tr('erase_confirm') : tr('erase_confirm_profile', { name });
 }
 
 function confirmErase() {
   closeSheet('sheet-erase');
-  if (lockOn) openPinSheet('erase'); // pinSheetKey calls eraseAllData() on the right PIN
-  else eraseAllData();
+  if (lockOn) openPinSheet('erase'); // pinSheetKey calls runErase() on the right PIN
+  else runErase();
+}
+
+function runErase() { if (eraseScope === 'all') eraseAllData(); else eraseProfileData(); }
+
+// Empties the active profile's stores; the profile entry and every setting stay.
+function eraseProfileData() {
+  const p = activeProfile();
+  if (localStorage.getItem(KEYS.driveBackupOn) === '1') { // keep the Drive copy as it was
+    localStorage.setItem(KEYS.driveBackupOn, '0');
+    syncDriveUI();
+  }
+  PROFILE_STORES.forEach(store => localStorage.removeItem(storeKey(store)));
+  switchProfile(activeProfileId()); // reloads the (now empty) stores and re-renders
+  showPage('dashboard');
+  showToast(tr('toast_profile_erased', { name: p ? p.name : '' }));
 }
 
 async function eraseAllData() {
