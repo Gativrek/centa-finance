@@ -51,7 +51,7 @@ function renderFreeCard(s) {
     { key: 'leg_spent', v: s.spent, color: 'var(--ink)' },
     { key: 'leg_saved', v: s.saved, color: 'var(--sav-bar)' },
     { key: 'leg_bills', v: past ? 0 : s.bills, color: 'var(--grey)' },
-    { key: 'leg_free',  v: free, color: 'var(--accent)' },
+    { key: 'leg_free',  v: free, color: 'var(--free-bar)' },
   ].filter(p => p.v > 0);
   const total = parts.reduce((a, p) => a + p.v, 0) || 1;
 

@@ -78,6 +78,9 @@
 :root[data-accent="sunset"], :root[data-theme="dark"][data-accent="sunset"] .inverse { --accent: #c2410c; --accent-rgb: 194,65,12;  --grad1: #ea580c; --grad2: #db2777; }
 :root[data-accent="grape"], :root[data-theme="dark"][data-accent="grape"] .inverse { --accent: #7e22ce; --accent-rgb: 126,34,206; --grad1: #9333ea; --grad2: #6d28d9; }
 :root[data-accent="sky"], :root[data-theme="dark"][data-accent="sky"] .inverse { --accent: #0369a1; --accent-rgb: 3,105,161;  --grad1: #0284c7; --grad2: #4f46e5; }
+/* Grayscale: a neutral accent (free) */
+:root[data-accent="mono"], :root[data-theme="dark"][data-accent="mono"] .inverse { --accent: #2b313b; --accent-rgb: 43,49,59; --grad1: #3d4452; --grad2: #12151b; }
+:root[data-theme="dark"][data-accent="mono"], :root[data-theme="light"][data-accent="mono"] .inverse { --accent: #e5e7eb; --accent-rgb: 229,231,235; }
 :root[data-theme="dark"][data-accent="emerald"], :root[data-theme="light"][data-accent="emerald"] .inverse { --accent: #34d399; --accent-rgb: 52,211,153; }
 :root[data-theme="dark"][data-accent="rose"], :root[data-theme="light"][data-accent="rose"] .inverse { --accent: #fb7185; --accent-rgb: 251,113,133; }
 :root[data-theme="dark"][data-accent="amber"], :root[data-theme="light"][data-accent="amber"] .inverse { --accent: #fbbf24; --accent-rgb: 251,191,36; }
@@ -85,7 +88,8 @@
 :root[data-theme="dark"][data-accent="sunset"], :root[data-theme="light"][data-accent="sunset"] .inverse { --accent: #fb923c; --accent-rgb: 251,146,60; }
 :root[data-theme="dark"][data-accent="grape"], :root[data-theme="light"][data-accent="grape"] .inverse { --accent: #c084fc; --accent-rgb: 192,132,252; }
 :root[data-theme="dark"][data-accent="sky"], :root[data-theme="light"][data-accent="sky"] .inverse { --accent: #38bdf8; --accent-rgb: 56,189,248; }
-:root, .inverse { --accent2: var(--accent); --accent-soft: rgba(var(--accent-rgb), .12); }
+:root, .inverse { --accent2: var(--accent); --accent-soft: rgba(var(--accent-rgb), .12); --free-bar: var(--accent); }
+:root[data-accent="mono"] { --free-bar: var(--green); } /* grey would match "spent" */
 /* .inverse: a block drawn in the opposite theme (the dark band on Home in light mode). */
 .inverse { background: var(--bg); color: var(--text); }
 
@@ -167,7 +171,8 @@ textarea { resize: none; height: 70px; }
 .theme-seg button { flex: 1; padding: 9px 4px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--muted); font-size: 13px; cursor: pointer; transition: all .15s; }
 .theme-seg button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .accent-row { display: flex; flex-wrap: wrap; gap: 14px; padding: 2px 0; }
-#accent-row { flex-wrap: nowrap; justify-content: space-between; gap: 4px; }
+#accent-row { flex-wrap: nowrap; justify-content: space-between; gap: 2px; }
+#accent-row .accent-dot { width: 30px; height: 30px; }
 .accent-dot { width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; position: relative; transition: transform .1s; }
 .accent-dot:active { transform: scale(.9); }
 .accent-dot.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px currentColor; }
@@ -179,6 +184,7 @@ textarea { resize: none; height: 70px; }
 .accent-dot[data-a="sunset"]  { background: #f97316; color: #f97316; }
 .accent-dot[data-a="grape"]   { background: #a855f7; color: #a855f7; }
 .accent-dot[data-a="sky"]     { background: #0ea5e9; color: #0ea5e9; }
+.accent-dot[data-a="mono"]    { background: linear-gradient(135deg, #e5e7eb 50%, #2b313b 50%); color: #6b7280; }
 .accent-dot.locked::after { content: '★'; position: absolute; top: -5px; right: -5px; font-size: 9px; line-height: 14px; width: 14px; height: 14px; text-align: center; border-radius: 50%; background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
 
 /* ── Centa Pro panel ── */
