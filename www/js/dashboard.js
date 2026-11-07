@@ -2,19 +2,21 @@
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
 // ── Free to spend ────────────────────────────────────────
-// What's left of month ym's income (received + recurring income still expected) after
-// spending, saving and the bills still due, plus a per-day allowance across the days
-// that remain (today included).
+// What's left of month ym's money after spending, saving and the bills still due, plus a
+// per-day allowance across the days that remain (today included). Money = income
+// received + recurring income still expected + (in the month the profile starts) the
+// starting balance, which already holds any pay that came before the user started.
 function safeToSpend(ym) {
   const txs = txForMonth(ym);
   const sum = type => txs.filter(t => t.type === type).reduce((s, t) => s + t.amount, 0);
   const income = sum('income'), spent = sum('expense'), saved = sum('savings');
   const bills = billsDue(ym).reduce((s, b) => s + b.amount, 0);
   const incomeDue = billsDue(ym, 'income').reduce((s, b) => s + b.amount, 0);
-  const free = income + incomeDue - spent - saved - bills;
+  const opening = startIso().startsWith(ym) ? openingBalance() : 0;
+  const free = opening + income + incomeDue - spent - saved - bills;
   const pos = monthPosition(ym);
   const days = pos.state === 'current' ? pos.left + 1 : pos.days;
-  return { income, incomeDue, spent, saved, bills, free, perDay: free > 0 ? free / days : 0, pos };
+  return { opening, income, incomeDue, spent, saved, bills, free, perDay: free > 0 ? free / days : 0, pos };
 }
 
 // "Dia 13 de 31 · 19 dias contando hoje" / month closed / not started. Counts today, like
@@ -31,18 +33,22 @@ function monthSubLabel(pos) {
 function renderFreeCard(s) {
   const el = document.getElementById('dash-free');
   if (!el) return;
-  const hasData = s.income || s.incomeDue || s.spent || s.saved;
+  const past = s.pos.state === 'past';
+  const hasData = s.opening || s.income || s.incomeDue || s.spent || s.saved || (!past && s.bills);
   const hide = s.pos.state === 'future' || !hasData;
   document.getElementById('home-band').classList.toggle('band-tight', hide); // nothing overlaps its edge
   if (hide) { el.style.display = 'none'; return; }
   el.style.display = '';
-  const past = s.pos.state === 'past';
-  const amount = past ? s.income - s.spent - s.saved : s.free;
+  const amount = past ? s.opening + s.income - s.spent - s.saved : s.free;
+  // Nothing to spend from yet (no income, none expected, no starting balance): ask for
+  // the income instead of showing a red number.
+  const noMoney = !past && !(s.opening || s.income || s.incomeDue);
   const mask = v => balanceHidden ? '••••••' : v;
   const [y, m] = state.currentMonth.split('-').map(Number);
   const end = new Date(y, m - 1, s.pos.days).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
   let line = '';
-  if (!past) {
+  if (noMoney) line = tr('safe_need_income');
+  else if (!past) {
     line = s.free > 0
       ? tr('safe_per_day', { amt: `<strong>${mask(fmtWhole(s.perDay))}</strong>`, date: end })
       : tr('safe_over');
@@ -64,9 +70,10 @@ function renderFreeCard(s) {
       ${past ? '' : `<button class="info-btn" onclick="toggleFreeInfo(event)" aria-expanded="false" aria-controls="free-info-pop" aria-label="${tr('safe_info_label')}">${iconSvg('info', 18)}</button>`}
     </div>
     <div class="free-main">
-      <span class="free-amount${amount < 0 ? ' neg' : ''}">${mask(fmt(past ? Math.abs(amount) : amount))}</span>
+      ${noMoney ? '' : `<span class="free-amount${amount < 0 ? ' neg' : ''}">${mask(fmt(past ? Math.abs(amount) : amount))}</span>`}
       ${line ? `<span class="free-line">${line}</span>` : ''}
     </div>
+    ${noMoney ? `<button class="free-cta" onclick="openEntry(null, { type: 'income' })">${iconSvg('plus', 16)}${tr('add_income_cta')}</button>` : ''}
     <div class="free-bar">${parts.map(p => `<div style="flex:${p.v / total};background:${p.color}"></div>`).join('')}</div>
     <div class="free-legend">${parts.map(p => `<span><i style="background:${p.color}"></i>${tr(p.key)}</span>`).join('')}</div>`;
 }
