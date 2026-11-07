@@ -2,7 +2,6 @@
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
 // ── Savings Goals ─────────────────────────────────────────
-let goalRawCents    = 0;
 
 function goalProgress(goalId) {
   return state.transactions.filter(t => t.category === goalId).reduce((s, t) => s + t.amount, 0);
@@ -36,6 +35,11 @@ function renderGoalList() {
   head.innerHTML = active.length
     ? `<h2>${tr('pt_goals')}</h2><span>${mask(tr(open === 1 ? 'goals_saved_one' : 'goals_saved', { amt: fmtWhole(saved), n: open }))}</span>`
     : '';
+  if (!active.length) { // same empty state as Budgets and Bills
+    wrap.innerHTML = `<div class="card goal-empty"><div class="plan-empty">${iconSvg('target', 28)}<p>${tr('no_goals_plan')}</p></div></div>
+      <button class="dash-add goal-empty-add" onclick="openGoalSheet()">${tr('add_goal_btn')}</button>`;
+    return;
+  }
   const C = 2 * Math.PI * 26;
   const cards = active.map(g => {
     const prog = goalProgress(g.id);
@@ -63,7 +67,7 @@ function renderGoalList() {
       <span class="goal-tile-eta">${when}</span>
     </button>`;
   });
-  wrap.innerHTML = cards.join('') + `<button class="goal-tile goal-new" onclick="openSheet('sheet-goal')">${iconSvg('plus', 24)}<span>${tr('new_goal')}</span></button>`;
+  wrap.innerHTML = cards.join('') + `<button class="goal-tile goal-new" onclick="openGoalSheet()">${iconSvg('plus', 24)}<span>${tr('new_goal')}</span></button>`;
 }
 
 function archiveGoal(id) {
@@ -73,49 +77,6 @@ function archiveGoal(id) {
   save();
   renderBudgets();
   renderDashboard();
-}
-
-function addGoal(e) {
-  e.preventDefault();
-  if (goalRawCents <= 0) { showToast(tr('toast_enter_target')); return; }
-  const name = document.getElementById('goal-name').value.trim();
-  if (!name) return;
-  state.goals.push({
-    id:        'goal_' + uid(),
-    name,
-    icon:      document.getElementById('goal-icon').value || ICON_DEFAULT.goal,
-    target:    goalRawCents / 100,
-    archived:  false,
-    createdAt: new Date().toISOString().slice(0, 10),
-  });
-  goalRawCents = 0;
-  resetIconPicker('goal-icon-picker', 'goal-icon');
-  document.getElementById('goal-name').value   = '';
-  document.getElementById('goal-amount').value = '';
-  save();
-  renderBudgets();
-  closeSheet('sheet-goal');
-  showToast(tr('toast_goal_created'));
-}
-
-function initGoalAmountInput() {
-  const input = document.getElementById('goal-amount');
-  input.addEventListener('beforeinput', e => {
-    e.preventDefault();
-    switch (e.inputType) {
-      case 'deleteContentBackward':
-      case 'deleteContentForward':
-        goalRawCents = Math.floor(goalRawCents / 10);
-        break;
-      case 'insertText':
-      case 'insertFromPaste':
-        for (const ch of (e.data || '')) {
-          if (ch >= '0' && ch <= '9' && goalRawCents < 9999999) goalRawCents = goalRawCents * 10 + parseInt(ch);
-        }
-        break;
-    }
-    input.value = goalRawCents > 0 ? fmt(goalRawCents / 100) : '';
-  });
 }
 
 // ── Plan sub-tabs + add sheets ───────────────────────────
@@ -199,9 +160,6 @@ function renderBudgets() {
   renderGoalList();
   renderRecurringList();
   renderBudgetPlan();
-
-  // Keep subscription category dropdown in sync
-  rebuildRecCategory();
 }
 
 // Plan › Orçamentos: month summary + every budget with pace marker and status.
@@ -255,43 +213,6 @@ function renderBudgetPlan() {
       </span>
     </button>`;
   }).join('');
-}
-
-// Add (no cat) or edit (cat) a budget in the same sheet.
-let editingBudgetCat = null;
-function openBudgetSheet(cat) {
-  editingBudgetCat = cat || null;
-  const sel = document.getElementById('budget-category');
-  const available = cat ? [catInfo(cat) && { id: cat, label: catInfo(cat).label }] : allCats('expense').filter(c => !state.budgets[c.id]);
-  sel.innerHTML = available.length
-    ? available.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('')
-    : `<option value="">${tr('all_budgeted')}</option>`;
-  sel.disabled = !!cat;
-  document.getElementById('budget-amount').value = cat ? state.budgets[cat] : '';
-  document.getElementById('budget-submit').disabled = available.length === 0;
-  document.getElementById('budget-sheet-title').textContent = tr(cat ? 'edit_budget' : 'add_budget_title');
-  document.getElementById('budget-remove').style.display = cat ? '' : 'none';
-  openSheet('sheet-budget');
-}
-
-function removeBudgetFromSheet() {
-  if (!editingBudgetCat) return;
-  closeSheet('sheet-budget');
-  removeBudget(editingBudgetCat);
-  editingBudgetCat = null;
-}
-
-function addBudget(e) {
-  e.preventDefault();
-  const cat    = document.getElementById('budget-category').value;
-  const amount = parseFloat(document.getElementById('budget-amount').value);
-  if (!cat || !amount || amount <= 0) return;
-  state.budgets[cat] = amount;
-  save();
-  document.getElementById('budget-amount').value = '';
-  renderBudgets();
-  renderPage('dashboard');
-  closeSheet('sheet-budget');
 }
 
 function removeBudget(cat) {
@@ -392,7 +313,6 @@ function addCategory(e) {
   save();
   editingCatId = null;
   renderCategoryList();
-  rebuildRecCategory();
   renderBudgets();
   renderPage(currentPage);
   closeSheet('sheet-cat');
@@ -408,14 +328,6 @@ function deleteCategory(id, type) {
   state.customCategories[type] = state.customCategories[type].filter(c => c.id !== id);
   save();
   renderCategoryList();
-  rebuildRecCategory();
   renderPage(currentPage);
   showToast(`"${cat.label}" deleted`);
 }
-
-function rebuildRecCategory() {
-  const sel = document.getElementById('rec-category');
-  if (!sel) return;
-  sel.innerHTML = allCats('expense').map(c => `<option value="${c.id}">${c.label}</option>`).join('');
-}
-

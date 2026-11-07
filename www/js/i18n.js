@@ -25,10 +25,16 @@ const I18N = {
     cal_sun: 'Sun', cal_mon: 'Mon', cal_tue: 'Tue', cal_wed: 'Wed', cal_thu: 'Thu', cal_fri: 'Fri', cal_sat: 'Sat',
     pt_categories: 'Categories', pt_goals: 'Goals', pt_subs: 'Subs', pt_budgets: 'Budgets',
     cat_tab_expense: 'Expense', cat_tab_income: 'Income',
-    add_category_btn: '+ Add category', new_goal_btn: '+ New goal', add_sub_btn: '+ Add subscription', add_budget_btn: '+ Add budget',
+    add_category_btn: '+ Add category', new_goal_btn: '+ New goal', add_sub_btn: '+ Add bill', add_budget_btn: '+ Add budget',
     chart_expenses: 'Expenses by Category', chart_savings: 'Savings Breakdown', chart_bar: 'Income vs Expenses vs Savings — Last 6 Months',
     chart_methods: 'Spending by Payment Method',
     edit_transaction: 'Edit Transaction', save_changes: 'Save Changes', cancel: 'Cancel', undo: 'Undo',
+    no_goals_plan: 'No goals yet. Set a target and save toward it — you’ll see when you’ll get there.', add_goal_btn: '+ New goal',
+    ps_new_bill: 'New bill', ps_edit_bill: 'Edit bill', ps_repeats: 'Repeats', ps_charged_on: 'Charged on', ps_day: 'Day',
+    ps_day_each_month: 'Day {d} of every month', ps_short_month_hint: 'In shorter months it’s charged on the last day.',
+    ps_cap_month: 'per month', ps_cap_week: 'per week', ps_cap_year: 'per year', ps_cap_goal: 'to save',
+    ps_save_budget: 'Set budget', ps_save_goal: 'Create goal', ps_save_bill: 'Add bill', ps_enter_name: 'Give it a name',
+    ph_bill: 'Rent, Netflix…', toast_budget_set: 'Budget set!', toast_budget_saved: 'Budget updated ✓',
     new_category: 'New category', new_goal: 'New goal', add_subscription_title: 'Add subscription', add_budget_title: 'Add budget',
     icon: 'Icon', name: 'Name', target_amount: 'Target Amount', monthly_amount: 'Monthly Amount', billing_day: 'Billing Day (1–31)', monthly_limit: 'Monthly Limit',
     edit: 'Edit', frequency: 'Frequency', freq_monthly: 'Monthly', freq_weekly: 'Weekly', freq_yearly: 'Yearly',
@@ -55,7 +61,7 @@ const I18N = {
     goals_saved: '{amt} saved · {n} active', goals_saved_one: '{amt} saved · 1 active', goal_eta_long: '{when} at {amt} a month', goal_reached_amt: '{amt} reached',
     goal_add_money: 'Save toward {name}', archive_short: 'Archive',
     bills_title: 'Bills & subscriptions', per_year: '{amt} a year', still_due: 'Still due in {month}', paused: 'Paused',
-    pause_sub: 'Pause', resume_sub: 'Resume', no_subs_plan: 'No subscriptions yet. Add recurring bills to see what’s coming up.',
+    pause_sub: 'Pause', resume_sub: 'Resume', no_subs_plan: 'No bills yet. Add rent, utilities or subscriptions to see what’s coming up.',
     color: 'Color', edit_category: 'Edit category', cat_icons_note: 'for your own categories', cat_preview_sub: 'Preview',
     cat_note: 'Built-in categories keep their own icons — these are the ones you created.', cat_uses: '{n} transactions', cat_uses_one: '1 transaction', toast_cat_saved: 'Category saved',
     n_tx: '{n} transactions', n_tx_one: '1 transaction', search_label: 'Search transactions', daily_spending: 'Daily spending',
@@ -127,11 +133,11 @@ const I18N = {
     // dynamic
     toast_goal_created: 'Goal created!', toast_enter_target: 'Enter a target amount',
     toast_cat_added: 'Category added!', toast_tx_added: 'Transaction added!', toast_enter_valid: 'Enter a valid amount',
-    toast_tx_updated: 'Transaction updated ✓', toast_sub_added: 'Subscription added!', toast_sub_saved: 'Subscription updated ✓', toast_enter_amount: 'Enter an amount', toast_enter_day: 'Enter a valid day',
+    toast_tx_updated: 'Transaction updated ✓', toast_sub_added: 'Bill added!', toast_sub_saved: 'Bill updated ✓', toast_enter_amount: 'Enter an amount', toast_enter_day: 'Enter a valid day',
     toast_tx_duplicated: 'Transaction duplicated ✓', toast_tx_moved: 'Moved to {name} ✓',
     toast_no_export: 'No transactions to export', toast_backup_exported: 'Backup exported!',
     toast_backup_restored: 'Backup restored ✓', toast_invalid_backup: 'Invalid backup file', toast_restored: 'Restored ✓',
-    confirm_archive: 'Archive "{name}"?', confirm_del_cat: 'Delete "{name}"? Transactions will be moved to "Other".', confirm_del_sub: 'Delete this subscription?',
+    confirm_archive: 'Archive "{name}"?', confirm_del_cat: 'Delete "{name}"? Transactions will be moved to "Other".', confirm_del_sub: 'Delete this bill?',
     spending: 'Spending', tap_breakdown: 'Tap for breakdown ›', no_expenses: 'No expenses',
     no_expense_data: 'No expense data', no_savings_month: 'No savings this month',
     goals_label: 'Goals', no_goal_yet: 'No goal yet', tap_to_add: 'Tap to add ›', goal_progress: 'Goal progress', done_emoji: 'done',
@@ -189,10 +195,16 @@ const I18N = {
     cal_sun: 'Dom', cal_mon: 'Seg', cal_tue: 'Ter', cal_wed: 'Qua', cal_thu: 'Qui', cal_fri: 'Sex', cal_sat: 'Sáb',
     pt_categories: 'Categorias', pt_goals: 'Metas', pt_subs: 'Assinaturas', pt_budgets: 'Orçamentos',
     cat_tab_expense: 'Despesa', cat_tab_income: 'Receita',
-    add_category_btn: '+ Adicionar categoria', new_goal_btn: '+ Nova meta', add_sub_btn: '+ Adicionar assinatura', add_budget_btn: '+ Adicionar orçamento',
+    add_category_btn: '+ Adicionar categoria', new_goal_btn: '+ Nova meta', add_sub_btn: '+ Adicionar conta', add_budget_btn: '+ Adicionar orçamento',
     chart_expenses: 'Despesas por Categoria', chart_savings: 'Distribuição da Poupança', chart_bar: 'Receita vs Despesas vs Poupança — Últimos 6 Meses',
     chart_methods: 'Gastos por Forma de Pagamento',
     edit_transaction: 'Editar Transação', save_changes: 'Salvar Alterações', cancel: 'Cancelar', undo: 'Desfazer',
+    no_goals_plan: 'Nenhuma meta ainda. Defina um valor e vá juntando — você verá quando vai chegar lá.', add_goal_btn: '+ Nova meta',
+    ps_new_bill: 'Nova conta', ps_edit_bill: 'Editar conta', ps_repeats: 'Repete', ps_charged_on: 'Cobrada em', ps_day: 'Dia',
+    ps_day_each_month: 'Todo dia {d}', ps_short_month_hint: 'Em meses mais curtos, cai no último dia.',
+    ps_cap_month: 'por mês', ps_cap_week: 'por semana', ps_cap_year: 'por ano', ps_cap_goal: 'para juntar',
+    ps_save_budget: 'Definir orçamento', ps_save_goal: 'Criar meta', ps_save_bill: 'Adicionar conta', ps_enter_name: 'Dê um nome',
+    ph_bill: 'Aluguel, Netflix…', toast_budget_set: 'Orçamento definido!', toast_budget_saved: 'Orçamento atualizado ✓',
     new_category: 'Nova categoria', new_goal: 'Nova meta', add_subscription_title: 'Adicionar assinatura', add_budget_title: 'Adicionar orçamento',
     icon: 'Ícone', name: 'Nome', target_amount: 'Valor Alvo', monthly_amount: 'Valor Mensal', billing_day: 'Dia de Cobrança (1–31)', monthly_limit: 'Limite Mensal',
     edit: 'Editar', frequency: 'Frequência', freq_monthly: 'Mensal', freq_weekly: 'Semanal', freq_yearly: 'Anual',
@@ -219,7 +231,7 @@ const I18N = {
     goals_saved: '{amt} guardados · {n} ativas', goals_saved_one: '{amt} guardados · 1 ativa', goal_eta_long: '{when} com {amt} por mês', goal_reached_amt: '{amt} alcançados',
     goal_add_money: 'Guardar para {name}', archive_short: 'Arquivar',
     bills_title: 'Contas e assinaturas', per_year: '{amt} por ano', still_due: 'Ainda vencem em {month}', paused: 'Pausada',
-    pause_sub: 'Pausar', resume_sub: 'Retomar', no_subs_plan: 'Nenhuma assinatura ainda. Adicione contas recorrentes para ver o que vem por aí.',
+    pause_sub: 'Pausar', resume_sub: 'Retomar', no_subs_plan: 'Nenhuma conta ainda. Adicione aluguel, serviços ou assinaturas para ver o que vem por aí.',
     color: 'Cor', edit_category: 'Editar categoria', cat_icons_note: 'para suas categorias', cat_preview_sub: 'Prévia',
     cat_note: 'As categorias padrão têm ícones próprios — estas são as que você criou.', cat_uses: '{n} transações', cat_uses_one: '1 transação', toast_cat_saved: 'Categoria salva',
     n_tx: '{n} transações', n_tx_one: '1 transação', search_label: 'Buscar transações', daily_spending: 'Gastos por dia',
@@ -291,11 +303,11 @@ const I18N = {
     // dynamic
     toast_goal_created: 'Meta criada!', toast_enter_target: 'Insira um valor alvo',
     toast_cat_added: 'Categoria adicionada!', toast_tx_added: 'Transação adicionada!', toast_enter_valid: 'Insira um valor válido',
-    toast_tx_updated: 'Transação atualizada ✓', toast_sub_added: 'Assinatura adicionada!', toast_sub_saved: 'Assinatura atualizada ✓', toast_enter_amount: 'Informe o valor', toast_enter_day: 'Informe um dia válido',
+    toast_tx_updated: 'Transação atualizada ✓', toast_sub_added: 'Conta adicionada!', toast_sub_saved: 'Conta atualizada ✓', toast_enter_amount: 'Informe o valor', toast_enter_day: 'Informe um dia válido',
     toast_tx_duplicated: 'Transação duplicada ✓', toast_tx_moved: 'Movida para {name} ✓',
     toast_no_export: 'Nenhuma transação para exportar', toast_backup_exported: 'Backup exportado!',
     toast_backup_restored: 'Backup restaurado ✓', toast_invalid_backup: 'Arquivo de backup inválido', toast_restored: 'Restaurado ✓',
-    confirm_archive: 'Arquivar "{name}"?', confirm_del_cat: 'Excluir "{name}"? As transações serão movidas para "Outros".', confirm_del_sub: 'Excluir esta assinatura?',
+    confirm_archive: 'Arquivar "{name}"?', confirm_del_cat: 'Excluir "{name}"? As transações serão movidas para "Outros".', confirm_del_sub: 'Excluir esta conta?',
     spending: 'Gastos', tap_breakdown: 'Toque para detalhes ›', no_expenses: 'Sem despesas',
     no_expense_data: 'Sem dados de despesas', no_savings_month: 'Sem poupança neste mês',
     goals_label: 'Metas', no_goal_yet: 'Nenhuma meta ainda', tap_to_add: 'Toque para adicionar ›', goal_progress: 'Progresso da meta', done_emoji: 'concluída',
@@ -372,10 +384,9 @@ function setLang(code) {
   applyStaticI18n();
   syncProUI(); // You-page Pro card text is set dynamically, not via data-i18n
   if (document.getElementById('entry-sheet').classList.contains('open')) renderEntry(); // open add/edit sheet
-  rebuildRecCategory();          // Subscription category dropdown
-  renderBudgets();               // Plan lists + budget-category dropdown
+  if (planSheetOpen()) { renderPsHead(); renderPsFields(); renderPlanSheet(); if (ps.picker) renderPsPicker(); }
+  renderBudgets();               // Plan lists
   renderPaymentMethods();        // Cards list + kind labels
-  rebuildMethodSelects();
   renderDashboard();
   renderPage(currentPage);
 }

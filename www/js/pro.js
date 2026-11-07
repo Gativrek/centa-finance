@@ -109,7 +109,6 @@ function syncProUI() {
   }
   syncRolloverUI();
   renderPaymentMethods();
-  rebuildMethodSelects();
   syncSecondaryCurrencyUI();
 }
 

@@ -474,6 +474,20 @@ html.locked #lock-overlay { display: flex; }
 .key:active { background: var(--surface2); }
 .entry-save { height: 56px; border-radius: 16px; font-size: 16px; }
 .entry-save:disabled { background: var(--surface2); color: var(--muted); opacity: 1; cursor: default; }
+/* Plan sheet (js/plan-sheet.js) — the entry sheet's anatomy plus a few extras */
+.ps-amount-cap { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.entry-field.fixed, .ps-name-row { cursor: default; }
+.entry-field.fixed:active, .ps-name-row:active { background: none; }
+.ps-ico-btn { border: none; padding: 0; cursor: pointer; }
+.ps-ico-btn:active { background: var(--accent-soft); color: var(--accent); }
+.day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day-chip { height: 42px; min-width: 0; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+.day-chip.active { border-color: var(--accent); background: var(--accent-soft); }
+.ps-grid-label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 4px 6px; }
+.cat-grid + .ps-grid-label { margin-top: 14px; }
+.ps-hint { font-size: 12px; color: var(--muted); margin: 10px 4px 0; }
+.goal-grid .goal-empty { grid-column: 1 / -1; margin: 0; padding: 18px; border-radius: 20px; border: 1px solid var(--border); }
+.goal-grid .goal-empty-add { grid-column: 1 / -1; width: 100%; margin: 0; }
 @media (max-height: 760px) {
   .entry-inner { gap: 8px; }
   .entry-amount { font-size: 44px; }

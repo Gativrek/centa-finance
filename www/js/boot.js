@@ -28,25 +28,12 @@ document.addEventListener('DOMContentLoaded', () => {
     chip.addEventListener('click', () => { txFilter = chip.dataset.filter; renderTransactions(); });
   });
 
-  // Goal form
-  document.getElementById('goal-form').onsubmit = addGoal;
-  initGoalAmountInput();
-  initIconPicker('goal-icon-picker', 'goal-icon', GOAL_ICON_SET);
-
   // Category form
   document.getElementById('cat-form').onsubmit = addCategory;
   initIconPicker('cat-icon-picker', 'cat-icon', CAT_ICON_SET, syncCatPreview);
 
-  // Recurring / Subscriptions form
-  document.getElementById('recurring-form').onsubmit = submitRecurring;
-  initRecurringAmountInput();
-  initIconPicker('rec-icon-picker', 'rec-icon', REC_ICON_SET);
-  rebuildRecCategory();
-  populateRecWhenSelects();
-  syncRecFrequencyFields();
-
-  // Budget form
-  document.getElementById('budget-form').onsubmit = addBudget;
+  // Plan sheet: budgets, goals and bills (js/plan-sheet.js)
+  initPlanSheet();
 
   // Month nav buttons
   document.querySelectorAll('[data-month-delta]').forEach(btn => {

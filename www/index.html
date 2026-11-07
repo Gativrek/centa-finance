@@ -160,6 +160,35 @@
     </div>
   </div>
 
+  <!-- ── PLAN SHEET: add / edit a budget, goal or bill — same anatomy as the entry sheet (js/plan-sheet.js) ── -->
+  <div id="plan-sheet" class="entry-sheet" role="dialog" aria-modal="true" aria-labelledby="ps-title" aria-hidden="true">
+    <div class="entry-inner">
+      <header class="entry-head">
+        <button type="button" class="header-icon-btn" onclick="closePlanSheet()" data-i18n-aria="close" aria-label="Close"><span data-ico="x" data-ico-size="22"></span></button>
+        <h2 id="ps-title"></h2>
+        <span class="entry-head-actions" id="ps-actions"></span>
+      </header>
+      <div class="entry-amount-wrap">
+        <div class="entry-amount" id="ps-amount" aria-live="polite">0,00</div>
+        <div class="ps-amount-cap" id="ps-amount-cap"></div>
+      </div>
+      <div class="entry-fields" id="ps-fields"></div>
+      <div class="entry-spacer"></div>
+      <div class="keypad" id="ps-keypad"></div>
+      <button type="button" class="btn entry-save" id="ps-save" onclick="submitPlanSheet()"></button>
+    </div>
+    <div class="entry-picker" id="ps-picker" aria-hidden="true">
+      <div class="entry-picker-backdrop" onclick="closePsPicker()"></div>
+      <section class="entry-picker-panel" role="dialog" aria-modal="true" aria-labelledby="ps-picker-title">
+        <div class="entry-picker-head">
+          <h3 id="ps-picker-title"></h3>
+          <button type="button" class="header-icon-btn" onclick="closePsPicker()" data-i18n-aria="close" aria-label="Close"><span data-ico="x" data-ico-size="20"></span></button>
+        </div>
+        <div id="ps-picker-body"></div>
+      </section>
+    </div>
+  </div>
+
   <!-- ── TRANSACTIONS ── -->
   <div id="page-transactions" class="page">
     <div class="page-header act-header">
@@ -213,7 +242,7 @@
       <div class="plan-head" id="bills-head"></div>
       <div class="card plan-card" id="bills-month"></div>
       <div class="card list-card plan-list" id="recurring-list"></div>
-      <button class="dash-add" onclick="openRecSheet()" data-i18n="add_sub_btn">+ Add subscription</button>
+      <button class="dash-add" onclick="openRecSheet()" data-i18n="add_sub_btn">+ Add bill</button>
     </div>
 
     <!-- Budgets panel -->
@@ -469,106 +498,6 @@
       </form>
       <button class="btn btn-outline btn-danger" id="cat-delete" style="display:none" onclick="deleteCategoryFromSheet()" data-i18n="delete">Delete</button>
       <button class="btn btn-outline" onclick="closeSheet('sheet-cat')" data-i18n="cancel">Cancel</button>
-    </div>
-  </div>
-
-  <div id="sheet-goal" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-goal')">
-    <div class="modal">
-      <div class="modal-handle"></div>
-      <h2 data-i18n="new_goal">New goal</h2>
-      <form id="goal-form">
-        <div class="form-group">
-          <label data-i18n="icon">Icon</label>
-          <div class="icon-picker" id="goal-icon-picker"></div>
-          <input type="hidden" id="goal-icon" value="" />
-        </div>
-        <div class="form-group">
-          <label data-i18n="name">Name</label>
-          <input id="goal-name" type="text" placeholder="Trip to Europe" data-i18n-ph="ph_goal" required />
-        </div>
-        <div class="form-group">
-          <label data-i18n="target_amount">Target Amount</label>
-          <input id="goal-amount" type="text" inputmode="numeric" placeholder="$0.00" required autocomplete="off" autocorrect="off" spellcheck="false" />
-        </div>
-        <button type="submit" class="btn" data-i18n="create_goal">Create Goal</button>
-      </form>
-      <button class="btn btn-outline" onclick="closeSheet('sheet-goal')" data-i18n="cancel">Cancel</button>
-    </div>
-  </div>
-
-  <div id="sheet-rec" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-rec')">
-    <div class="modal">
-      <div class="modal-handle"></div>
-      <h2 id="rec-sheet-title" data-i18n="add_subscription_title">Add subscription</h2>
-      <form id="recurring-form">
-        <div class="form-group">
-          <label data-i18n="icon">Icon</label>
-          <div class="icon-picker" id="rec-icon-picker"></div>
-          <input type="hidden" id="rec-icon" value="" />
-        </div>
-        <div class="form-group">
-          <label data-i18n="name">Name</label>
-          <input id="rec-name" type="text" placeholder="Netflix" required />
-        </div>
-        <div class="form-group">
-          <label id="rec-amount-label" data-i18n="monthly_amount">Amount</label>
-          <input id="rec-amount" type="text" inputmode="numeric" placeholder="$0.00" required autocomplete="off" autocorrect="off" spellcheck="false" />
-        </div>
-        <div class="form-group">
-          <label data-i18n="category">Category</label>
-          <select id="rec-category"></select>
-        </div>
-        <div class="form-group">
-          <label data-i18n="frequency">Frequency</label>
-          <select id="rec-frequency" onchange="syncRecFrequencyFields()">
-            <option value="monthly" data-i18n="freq_monthly">Monthly</option>
-            <option value="weekly" data-i18n="freq_weekly">Weekly</option>
-            <option value="yearly" data-i18n="freq_yearly">Yearly</option>
-          </select>
-        </div>
-        <div class="form-group" id="rec-weekday-group" style="display:none">
-          <label data-i18n="day_of_week">Day of week</label>
-          <select id="rec-weekday"></select>
-        </div>
-        <div class="form-group" id="rec-month-group" style="display:none">
-          <label data-i18n="month_label">Month</label>
-          <select id="rec-month"></select>
-        </div>
-        <div class="form-group" id="rec-day-group">
-          <label id="rec-day-label" data-i18n="billing_day">Billing Day (1–31)</label>
-          <input id="rec-day" type="number" min="1" max="31" placeholder="15" />
-        </div>
-        <div class="form-group" id="rec-method-group" style="display:none">
-          <label data-i18n="method_paid_with">Paid with</label>
-          <select id="rec-method"></select>
-        </div>
-        <button type="submit" class="btn" id="rec-submit-btn" data-i18n="add_subscription">Add Subscription</button>
-      </form>
-      <div class="sheet-actions" id="rec-edit-actions" style="display:none">
-        <button type="button" class="btn btn-outline" id="rec-pause-btn" onclick="toggleRecurringFromSheet()">Pause</button>
-        <button type="button" class="btn btn-outline btn-danger" onclick="deleteRecurringFromSheet()" data-i18n="delete">Delete</button>
-      </div>
-      <button class="btn btn-outline" onclick="closeSheet('sheet-rec')" data-i18n="cancel">Cancel</button>
-    </div>
-  </div>
-
-  <div id="sheet-budget" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-budget')">
-    <div class="modal">
-      <div class="modal-handle"></div>
-      <h2 id="budget-sheet-title" data-i18n="add_budget_title">Add budget</h2>
-      <form id="budget-form">
-        <div class="form-group">
-          <label data-i18n="category">Category</label>
-          <select id="budget-category"></select>
-        </div>
-        <div class="form-group">
-          <label data-i18n="monthly_limit">Monthly Limit</label>
-          <input id="budget-amount" type="number" min="1" step="1" placeholder="0.00" required />
-        </div>
-        <button type="submit" id="budget-submit" class="btn" data-i18n="set_budget">Set Budget</button>
-      </form>
-      <button class="btn btn-outline btn-danger" id="budget-remove" onclick="removeBudgetFromSheet()" data-i18n="remove_budget" style="display:none">Remove budget</button>
-      <button class="btn btn-outline" onclick="closeSheet('sheet-budget')" data-i18n="cancel">Cancel</button>
     </div>
   </div>
 
@@ -906,6 +835,7 @@
 <script src="js/csv.js"></script>
 <script src="js/review.js"></script>
 <script src="js/methods-recurring.js"></script>
+<script src="js/plan-sheet.js"></script>
 <script src="js/edit.js"></script>
 <script src="js/boot.js"></script>
 </body>

@@ -96,7 +96,6 @@ function submitMethod(e) {
   save();
   closeSheet('sheet-method');
   renderPaymentMethods();
-  rebuildMethodSelects();
   showToast(tr(editingMethodId ? 'toast_method_saved' : 'toast_method_added'));
   return false;
 }
@@ -107,21 +106,9 @@ function deleteMethod(id) {
   // Orphaned tx.method references are null-safe (methodInfo returns null → no chip).
   save();
   renderPaymentMethods();
-  rebuildMethodSelects();
-}
-
-// Add/Edit "paid with" selectors — Pro only, and only when methods exist.
-function rebuildMethodSelects() {
-  const opts = `<option value="">${tr('method_none')}</option>` +
-    (state.paymentMethods || []).map(m => `<option value="${m.id}">${escapeHtml(methodDisplayName(m))}</option>`).join('');
-  ['rec-method'].forEach(id => { const s = document.getElementById(id); if (s) s.innerHTML = opts; });
-  const showAdd = isPro() && (state.paymentMethods || []).length > 0;
-  ['rec-method-group'].forEach(id => { const g = document.getElementById(id); if (g) g.style.display = showAdd ? '' : 'none'; });
 }
 
 // ── Recurring Subscriptions ───────────────────────────────
-let recurringRawCents = 0;
-let editingRecId      = null; // null = add mode, else editing this recurring id
 
 function recFreq(r) { return r.frequency || 'monthly'; } // back-compat: legacy subs are monthly
 
@@ -334,19 +321,6 @@ function renderRecurringList() {
   }).join('');
 }
 
-function toggleRecurringFromSheet() {
-  if (!editingRecId) return;
-  toggleRecurring(editingRecId);
-  closeSheet('sheet-rec');
-}
-
-function deleteRecurringFromSheet() {
-  if (!editingRecId) return;
-  const id = editingRecId;
-  closeSheet('sheet-rec');
-  deleteRecurring(id);
-}
-
 function toggleRecurring(id) {
   const r = state.recurring.find(r => r.id === id);
   if (!r) return;
@@ -357,132 +331,8 @@ function toggleRecurring(id) {
 }
 
 function deleteRecurring(id) {
-  if (!confirm(tr('confirm_del_sub'))) return;
   state.recurring = state.recurring.filter(r => r.id !== id);
   save();
   renderRecurringList();
   renderRecurringDashboard();
 }
-
-// (Re)build the weekday + month dropdowns in the sub sheet, respecting language.
-function populateRecWhenSelects() {
-  const wd = document.getElementById('rec-weekday');
-  if (wd) wd.innerHTML = [0,1,2,3,4,5,6].map(i => `<option value="${i}">${weekdayName(i)}</option>`).join('');
-  const mo = document.getElementById('rec-month');
-  if (mo) mo.innerHTML = [1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<option value="${m}">${monthName(m)}</option>`).join('');
-}
-
-// Show/hide the day / weekday / month inputs based on the chosen frequency.
-function syncRecFrequencyFields() {
-  const f = document.getElementById('rec-frequency').value;
-  document.getElementById('rec-weekday-group').style.display = f === 'weekly' ? '' : 'none';
-  document.getElementById('rec-month-group').style.display   = f === 'yearly' ? '' : 'none';
-  document.getElementById('rec-day-group').style.display     = f === 'weekly' ? 'none' : '';
-  document.getElementById('rec-day-label').textContent   = tr(f === 'yearly' ? 'day_of_month' : 'billing_day');
-  document.getElementById('rec-amount-label').textContent = tr(f === 'weekly' ? 'weekly_amount' : f === 'yearly' ? 'yearly_amount' : 'monthly_amount');
-}
-
-// Open the sub sheet in ADD mode (fresh form).
-function openRecSheet() {
-  editingRecId = null;
-  rebuildMethodSelects();
-  populateRecWhenSelects();
-  document.getElementById('rec-sheet-title').textContent  = tr('add_subscription_title');
-  document.getElementById('rec-submit-btn').textContent   = tr('add_subscription');
-  document.getElementById('rec-name').value   = '';
-  document.getElementById('rec-amount').value = '';
-  recurringRawCents = 0;
-  resetIconPicker('rec-icon-picker', 'rec-icon');
-  document.getElementById('rec-frequency').value = 'monthly';
-  document.getElementById('rec-day').value     = '';
-  document.getElementById('rec-weekday').value = '1';
-  document.getElementById('rec-month').value   = '1';
-  document.getElementById('rec-method').value  = '';
-  document.getElementById('rec-edit-actions').style.display = 'none';
-  syncRecFrequencyFields();
-  openSheet('sheet-rec');
-}
-
-// Open the sub sheet in EDIT mode, pre-filled from an existing subscription.
-function openEditRecurring(id) {
-  const r = state.recurring.find(x => x.id === id);
-  if (!r) return;
-  editingRecId = id;
-  rebuildMethodSelects();
-  populateRecWhenSelects();
-  document.getElementById('rec-sheet-title').textContent = tr('edit_subscription_title');
-  document.getElementById('rec-submit-btn').textContent  = tr('save_changes');
-  document.getElementById('rec-name').value = r.name;
-  setIconPicker('rec-icon-picker', 'rec-icon', safeIcon(r.icon, ICON_DEFAULT.recurring));
-  recurringRawCents = Math.round(r.amount * 100);
-  document.getElementById('rec-amount').value   = fmt(r.amount);
-  document.getElementById('rec-category').value = r.category;
-  document.getElementById('rec-frequency').value = recFreq(r);
-  document.getElementById('rec-day').value     = r.dayOfMonth || '';
-  document.getElementById('rec-weekday').value = r.dayOfWeek == null ? '1' : String(r.dayOfWeek);
-  document.getElementById('rec-month').value   = String(r.billMonth || 1);
-  syncRecFrequencyFields();
-  document.getElementById('rec-method').value  = r.method || '';
-  document.getElementById('rec-edit-actions').style.display = '';
-  document.getElementById('rec-pause-btn').textContent = tr(r.active ? 'pause_sub' : 'resume_sub');
-  openSheet('sheet-rec');
-}
-
-function submitRecurring(e) {
-  e.preventDefault();
-  if (recurringRawCents <= 0) { showToast(tr('toast_enter_amount')); return; }
-  const name = document.getElementById('rec-name').value.trim();
-  if (!name) return;
-  const freq = document.getElementById('rec-frequency').value;
-  const day  = parseInt(document.getElementById('rec-day').value, 10);
-  if (freq !== 'weekly' && (!day || day < 1 || day > 31)) { showToast(tr('toast_enter_day')); return; }
-
-  const def = {
-    name,
-    icon:       document.getElementById('rec-icon').value || ICON_DEFAULT.recurring,
-    amount:     recurringRawCents / 100,
-    category:   document.getElementById('rec-category').value,
-    frequency:  freq,
-    dayOfMonth: freq === 'weekly' ? null : day,
-    dayOfWeek:  freq === 'weekly' ? parseInt(document.getElementById('rec-weekday').value, 10) : null,
-    billMonth:  freq === 'yearly' ? parseInt(document.getElementById('rec-month').value, 10) : null,
-    method:     isPro() ? (document.getElementById('rec-method').value || null) : null,
-  };
-
-  const isEdit = !!editingRecId;
-  if (isEdit) {
-    const r = state.recurring.find(x => x.id === editingRecId);
-    if (r) Object.assign(r, def); // keep id, active, and existing log (past charges unchanged)
-  } else {
-    state.recurring.push({ id: 'rec_' + uid(), ...def, active: true });
-  }
-  editingRecId = null;
-  recurringRawCents = 0;
-  save();
-  renderRecurringList();
-  renderRecurringDashboard();
-  renderPage(currentPage);
-  closeSheet('sheet-rec');
-  showToast(tr(isEdit ? 'toast_sub_saved' : 'toast_sub_added'));
-}
-
-function initRecurringAmountInput() {
-  const input = document.getElementById('rec-amount');
-  input.addEventListener('beforeinput', e => {
-    e.preventDefault();
-    switch (e.inputType) {
-      case 'deleteContentBackward':
-      case 'deleteContentForward':
-        recurringRawCents = Math.floor(recurringRawCents / 10);
-        break;
-      case 'insertText':
-      case 'insertFromPaste':
-        for (const ch of (e.data || '')) {
-          if (ch >= '0' && ch <= '9' && recurringRawCents < 9999999)
-            recurringRawCents = recurringRawCents * 10 + parseInt(ch);
-        }
-    }
-    input.value = recurringRawCents > 0 ? fmt(recurringRawCents / 100) : '';
-  });
-}
-

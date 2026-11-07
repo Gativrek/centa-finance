@@ -89,8 +89,6 @@ function switchProfile(id) {
   localStorage.setItem(KEYS.activeProfile, id);
   load();
   autoAddRecurring();
-  rebuildRecCategory();
-  rebuildMethodSelects();
   renderRecurringList();
   renderRecurringDashboard();
   renderPage(currentPage);

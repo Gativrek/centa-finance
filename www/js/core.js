@@ -149,6 +149,10 @@ function centaBack() {
     if (entryPickerOpen()) closeEntryPicker(); else closeEntry();
     return true;
   }
+  if (planSheetOpen()) {
+    if (ps.picker) closePsPicker(); else closePlanSheet();
+    return true;
+  }
   const sheets = [...document.querySelectorAll('.modal-overlay.open')];
   if (sheets.length) {
     const top = sheets[sheets.length - 1];
