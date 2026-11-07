@@ -26,12 +26,15 @@ function initPlanSheet() {
 
 // ── Open / close ─────────────────────────────────────────
 // Public entry points keep their old names so every caller still works.
-function openBudgetSheet(cat) {
+// openBudgetSheet() adds, openBudgetSheet(cat) edits; preset { cat, cents } starts an
+// add pre-filled (Insights' suggested budgets).
+function openBudgetSheet(cat, preset) {
   const free = budgetFreeCats();
   if (!cat && !free.length) { showToast(tr('all_budgeted')); return; }
   psReset('budget', cat || null);
-  ps.cat = cat || free[0].id;
-  ps.cents = cat ? Math.round((state.budgets[cat] || 0) * 100) : 0;
+  const pick = preset && free.some(c => c.id === preset.cat) ? preset.cat : null;
+  ps.cat = cat || pick || free[0].id;
+  ps.cents = cat ? Math.round((state.budgets[cat] || 0) * 100) : pick ? preset.cents : 0;
   openPlanSheet();
 }
 

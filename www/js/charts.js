@@ -46,6 +46,8 @@ function renderCharts() {
     capFirst(monthLabel(ym)) + ' · ' + (pos.state === 'current' ? tr('insights_through', { d: pos.day }) : tr('insights_full'));
   renderStory(ym, pos);
   renderWhereWent(ym, pos);
+  renderFixedSplit(ym, pos);
+  renderSuggestions(ym, pos);
   renderSixMonths(ym);
   renderByCard(ym);
   renderSavingsWhere(ym);
@@ -100,8 +102,88 @@ function renderStory(ym, pos) {
   ];
   const since = w.partial
     ? `<p class="story-note">${tr('ins_since', { date: new Date(startIso() + 'T12:00:00').toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' }) })}</p>` : '';
-  el.innerHTML = `<p class="story-text">${sentence}</p>
+  el.innerHTML = `<p class="story-text">${sentence}</p>${projectionHtml(ym, pos, w, spentMonth)}
     <div class="story-stats">${stats.map(([k, v]) => `<div><span>${tr(k)}</span><strong>${v}</strong></div>`).join('')}</div>${since}`;
+}
+
+// Current month: where spending lands by month end at today's pace — everyday spending
+// (not bills) per counted day × days left, plus bills still due — against the money
+// coming in (income, pay still expected, and the starting balance in the first month).
+// Needs 3 counted days so one big day doesn't project a fortune.
+function projectionHtml(ym, pos, w, spentMonth) {
+  if (pos.state !== 'current' || w.days < 3) return '';
+  const everyday = txForMonth(ym).filter(t => t.type === 'expense' && !t.recurringId).reduce((s, t) => s + t.amount, 0);
+  const s = safeToSpend(ym);
+  const projected = spentMonth + everyday / w.days * pos.left + s.bills;
+  const money = s.opening + s.income + s.incomeDue;
+  const mask = v => balanceHidden ? '••••••' : v;
+  const [y, m] = ym.split('-').map(Number);
+  const end = new Date(y, m - 1, pos.days).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
+  let text = tr('ins_proj', { amt: `<strong>${mask(fmtWhole(projected))}</strong>`, date: end.replace(/\.$/, '') }); // pt "30 de nov." + "."
+  if (money > 0) {
+    const diff = money - projected;
+    text += ' ' + tr(diff >= 0 ? 'ins_proj_under' : 'ins_proj_over', { amt: `<strong class="${diff >= 0 ? 'down' : 'up'}">${mask(fmtWhole(Math.abs(diff)))}</strong>` });
+  }
+  return `<p class="story-proj">${text}</p>`;
+}
+
+// Bills (auto-added from Plan › Bills) vs everyday spending this month; the current
+// month also shows the bills still to come.
+function renderFixedSplit(ym, pos) {
+  const sec = document.getElementById('insights-fixed');
+  const exp = txForMonth(ym).filter(t => t.type === 'expense');
+  const fixed = exp.filter(t => t.recurringId).reduce((s, t) => s + t.amount, 0);
+  const everyday = exp.filter(t => !t.recurringId).reduce((s, t) => s + t.amount, 0);
+  const due = pos.state === 'current' ? billsDue(ym).reduce((s, b) => s + b.amount, 0) : 0;
+  if (!fixed && !due) { sec.style.display = 'none'; return; } // no bills set up: nothing to split
+  sec.style.display = '';
+  const mask = v => balanceHidden ? '••••••' : v;
+  const parts = [
+    { key: 'ins_fixed', v: fixed, color: 'var(--ink)' },
+    { key: 'ins_fixed_due', v: due, color: 'var(--grey)' },
+    { key: 'ins_everyday', v: everyday, color: 'var(--free-bar)' },
+  ].filter(p => p.v > 0);
+  const total = parts.reduce((a, p) => a + p.v, 0) || 1;
+  const share = Math.round((fixed + due) / total * 100);
+  document.getElementById('insights-fixed-body').innerHTML = `
+    <p class="fixed-line">${tr('ins_fixed_share', { pct: `<strong>${share}%</strong>` })}</p>
+    <div class="free-bar">${parts.map(p => `<div style="flex:${p.v / total};background:${p.color}"></div>`).join('')}</div>
+    <div class="card-legend">${parts.map(p => `<span><i style="background:${p.color}"></i>${tr(p.key)}<strong>${mask(fmtWhole(p.v))}</strong></span>`).join('')}</div>`;
+}
+
+// Budget suggestions from habits: for categories without a budget, the average of the
+// last (up to 3) full months since the profile started, rounded up to a tidy limit.
+// One tap opens the budget sheet pre-filled.
+function budgetSuggestions(ym) {
+  const months = [];
+  let m = prevMonth(ym);
+  const startYm = startIso().slice(0, 7), startFull = startIso().endsWith('-01');
+  while (months.length < 3 && (m > startYm || (m === startYm && startFull))) {
+    if (monthHasActivity(m)) months.push(m);
+    m = prevMonth(m);
+  }
+  if (!months.length) return [];
+  const tidy = v => { const step = v >= 1000 ? 100 : v >= 100 ? 50 : 10; return Math.ceil(v / step) * step; };
+  // Everyday spending only: bills (rent, power…) are fixed, so a budget wouldn't help.
+  const everyday = (mm, cat) => txForMonth(mm).filter(t => t.type === 'expense' && !t.recurringId && t.category === cat).reduce((s, t) => s + t.amount, 0);
+  return allCats('expense').filter(c => !state.budgets[c.id]).map(c => {
+    const avg = months.reduce((s, mm) => s + everyday(mm, c.id), 0) / months.length;
+    return { c, avg, limit: tidy(avg) };
+  }).filter(x => x.avg >= 30).sort((a, b) => b.avg - a.avg).slice(0, 3);
+}
+
+function renderSuggestions(ym, pos) {
+  const sec = document.getElementById('insights-suggest');
+  const list = pos.state === 'current' ? budgetSuggestions(ym) : [];
+  if (!list.length) { sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  const mask = v => balanceHidden ? '••••••' : v;
+  document.getElementById('insights-suggest-body').innerHTML = list.map(({ c, avg, limit }) => `
+    <div class="tx-row static">
+      <span class="tx-tile${catTint(c)}">${iconSvg(c.icon, 20)}</span>
+      <span class="tx-main"><span class="tx-title">${escapeHtml(c.label)}</span><span class="tx-sub">${mask(tr('ins_suggest_avg', { amt: fmtWhole(avg) }))}</span></span>
+      <button class="chip suggest-btn" onclick="openBudgetSheet(null, { cat: '${c.id}', cents: ${Math.round(limit * 100)} })">${mask(tr('ins_suggest_set', { amt: fmtWhole(limit) }))}</button>
+    </div>`).join('');
 }
 
 // Ranked categories with share and change vs the previous month (same point).

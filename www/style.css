@@ -667,6 +667,14 @@ html.locked #lock-overlay { display: flex; }
 .story-stats div { padding: 10px; border-radius: 12px; background: var(--surface2); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .story-stats span { font-size: 11px; font-weight: 600; color: var(--muted); }
 .story-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+.story-proj { font-size: 14px; line-height: 1.45; color: var(--text2); margin-top: 10px; }
+.story-proj strong { color: var(--text); font-weight: 700; }
+.story-proj strong.up { color: var(--up); }
+.story-proj strong.down { color: var(--green); }
+.fixed-line { font-size: 14px; color: var(--text2); margin-bottom: 12px; }
+.fixed-line strong { color: var(--text); }
+.suggest-btn { flex-shrink: 0; }
+#insights-suggest .tx-sub { white-space: normal; }
 .story-stats strong { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rank-card { padding: 6px 16px; }
 .rank-row { padding: 10px 0; }
