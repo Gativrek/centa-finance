@@ -155,8 +155,7 @@ function showPage(id, opts = {}) {
 // the lock / onboarding screens), which lets Android leave the app.
 function centaBack() {
   if (document.documentElement.classList.contains('locked')) return false;
-  const onboarding = document.getElementById('onboarding-overlay');
-  if (onboarding && onboarding.style.display === 'flex') return false;
+  if (onboardingOpen()) return onbBack();
   if (document.getElementById('review-overlay').classList.contains('open')) { closeReview(); return true; }
   if (document.getElementById('entry-sheet').classList.contains('open')) {
     if (entryPickerOpen()) closeEntryPicker(); else closeEntry();

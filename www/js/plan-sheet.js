@@ -396,7 +396,16 @@ function submitPlanSheet() {
     };
     const r = ps.id && state.recurring.find(x => x.id === ps.id);
     if (r) Object.assign(r, def); // keeps id, active and the billing log
-    else state.recurring.push({ id: 'rec_' + uid(), ...def, active: true });
+    else {
+      const rec = { id: 'rec_' + uid(), ...def, active: true };
+      state.recurring.push(rec);
+      // Set up during onboarding: the starting balance already reflects anything that fell
+      // due earlier this period, so it starts at its next date instead of being backdated.
+      if (onboardingOpen()) {
+        const { period, reached } = recurringDue(rec, new Date());
+        if (reached) state.recurringLog[rec.id] = [period];
+      }
+    }
     toast = tr(ps.type === 'income' ? (r ? 'toast_income_saved' : 'toast_income_added') : (r ? 'toast_sub_saved' : 'toast_sub_added'));
   }
 

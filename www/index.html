@@ -766,25 +766,48 @@
   </div>
 
   <!-- ── ONBOARDING ── -->
-  <div id="onboarding-overlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:500;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center">
-    <span class="onb-logo" data-ico="sprout" data-ico-size="40"></span>
-    <h1 style="font-size:26px;font-weight:800;margin-bottom:8px" data-i18n="app_name">Centa</h1>
-    <p style="color:var(--muted);font-size:15px;margin-bottom:32px;line-height:1.6" data-i18n-html="onb_sub">Your money, your data.<br>Everything stays on your device.</p>
-    <div style="width:100%;max-width:320px;text-align:left;margin-bottom:32px;display:flex;flex-direction:column;gap:20px">
-      <div style="display:flex;align-items:center;gap:14px">
-        <span class="onb-ico" data-ico="plus" data-ico-size="22"></span>
-        <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f1_t">Add transactions instantly</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f1_s">Income, expenses & savings in one tap</div></div>
+  <div id="onboarding-overlay" class="onb" style="display:none">
+    <!-- 1 · welcome -->
+    <div class="onb-step" id="onb-1">
+      <span class="onb-logo" data-ico="sprout" data-ico-size="40"></span>
+      <h1 style="font-size:26px;font-weight:800;margin-bottom:8px" data-i18n="app_name">Centa</h1>
+      <p style="color:var(--muted);font-size:15px;margin-bottom:32px;line-height:1.6" data-i18n-html="onb_sub">Your money, your data.<br>Everything stays on your device.</p>
+      <div style="width:100%;max-width:320px;text-align:left;margin-bottom:32px;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <span class="onb-ico" data-ico="plus" data-ico-size="22"></span>
+          <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f1_t">Add transactions instantly</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f1_s">Income, expenses & savings in one tap</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <span class="onb-ico" data-ico="target" data-ico-size="22"></span>
+          <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f2_t">Plan with goals & budgets</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f2_s">Set targets and track subscriptions</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <span class="onb-ico" data-ico="chart" data-ico-size="22"></span>
+          <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f3_t">Visualize your money</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f3_s">Charts & spending insights every month</div></div>
+        </div>
       </div>
-      <div style="display:flex;align-items:center;gap:14px">
-        <span class="onb-ico" data-ico="target" data-ico-size="22"></span>
-        <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f2_t">Plan with goals & budgets</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f2_s">Set targets and track subscriptions</div></div>
-      </div>
-      <div style="display:flex;align-items:center;gap:14px">
-        <span class="onb-ico" data-ico="chart" data-ico-size="22"></span>
-        <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f3_t">Visualize your money</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f3_s">Charts & spending insights every month</div></div>
-      </div>
+      <button onclick="onbGo(2)" class="btn" style="width:100%;max-width:320px;font-size:17px" data-i18n="get_started">Get Started →</button>
     </div>
-    <button onclick="dismissOnboarding()" class="btn" style="width:100%;max-width:320px;font-size:17px" data-i18n="get_started">Get Started →</button>
+    <!-- 2 · language + currency (js/edit.js renders the lists) -->
+    <div class="onb-step" id="onb-2">
+      <h2 class="onb-title" data-i18n="onb2_title">Make it yours</h2>
+      <p class="onb-text" data-i18n="onb2_sub">Pick your language and the currency you use.</p>
+      <div class="onb-label" data-i18n="language">Language</div>
+      <div class="entry-fields onb-list" id="onb-langs"></div>
+      <div class="onb-label" data-i18n="currency">Currency</div>
+      <div class="entry-fields onb-list" id="onb-currs"></div>
+      <button class="btn onb-btn" onclick="onbGo(3)" data-i18n="onb_continue">Continue</button>
+    </div>
+    <!-- 3 · set up the month: each row opens the Plan sheet on top (js/plan-sheet.js) -->
+    <div class="onb-step" id="onb-3">
+      <h2 class="onb-title" data-i18n="onb3_title">Set up your month</h2>
+      <p class="onb-text" data-i18n="onb3_sub">All optional — change any of it later in Plan or You.</p>
+      <div class="entry-fields" id="onb-money"></div>
+      <div class="onb-label" data-i18n="onb_bills_label">Regular bills</div>
+      <div class="cat-grid onb-bills" id="onb-bills"></div>
+      <button class="btn onb-btn" id="onb-done" onclick="dismissOnboarding()"></button>
+    </div>
+    <div class="onb-dots" id="onb-dots" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
 
   <!-- File inputs for CSV / backup import (triggered from the You page) -->

@@ -32,6 +32,7 @@ const I18N = {
     no_goals_plan: 'No goals yet. Set a target and save toward it — you’ll see when you’ll get there.', add_goal_btn: '+ New goal',
     ps_opening_title: 'Starting balance', ps_as_of: 'As of', ps_as_of_hint: 'Everything you log from this date on adds to it.', ps_cap_opening: 'across your accounts', ps_save_opening: 'Set balance', toast_opening_saved: 'Starting balance saved ✓',
     ps_type_bill: 'Bill', ps_type_income: 'Income', ps_new_income: 'Recurring income', ps_edit_income: 'Edit recurring income', ph_income: 'Salary', ps_paid_on: 'Paid on', ps_save_income: 'Add income', toast_income_added: 'Recurring income added!', toast_income_saved: 'Recurring income updated ✓', confirm_del_income: 'Delete this recurring income?',
+    onb2_title: 'Make it yours', onb2_sub: 'Pick your language and the currency you use.', onb_continue: 'Continue', onb3_title: 'Set up your month', onb3_sub: 'All optional — change any of it later in Plan or You.', onb_balance_q: 'How much do you have right now?', onb_paycheck: 'When do you get paid?', onb_not_set: 'Tap to set', onb_bills_label: 'Regular bills', onb_done: 'Start using Centa', onb_skip: 'Skip for now',
     ps_new_bill: 'New bill', ps_edit_bill: 'Edit bill', ps_repeats: 'Repeats', ps_charged_on: 'Charged on', ps_day: 'Day',
     ps_day_each_month: 'Day {d} of every month', ps_short_month_hint: 'In shorter months it’s charged on the last day.',
     ps_cap_month: 'per month', ps_cap_week: 'per week', ps_cap_year: 'per year', ps_cap_goal: 'to save',
@@ -204,6 +205,7 @@ const I18N = {
     no_goals_plan: 'Nenhuma meta ainda. Defina um valor e vá juntando — você verá quando vai chegar lá.', add_goal_btn: '+ Nova meta',
     ps_opening_title: 'Saldo inicial', ps_as_of: 'Na data', ps_as_of_hint: 'Tudo o que você registrar a partir dessa data soma a ele.', ps_cap_opening: 'somando suas contas', ps_save_opening: 'Definir saldo', toast_opening_saved: 'Saldo inicial salvo ✓',
     ps_type_bill: 'Conta', ps_type_income: 'Renda', ps_new_income: 'Renda recorrente', ps_edit_income: 'Editar renda recorrente', ph_income: 'Salário', ps_paid_on: 'Cai em', ps_save_income: 'Adicionar renda', toast_income_added: 'Renda recorrente adicionada!', toast_income_saved: 'Renda recorrente atualizada ✓', confirm_del_income: 'Excluir esta renda recorrente?',
+    onb2_title: 'Do seu jeito', onb2_sub: 'Escolha o idioma e a moeda que você usa.', onb_continue: 'Continuar', onb3_title: 'Monte o seu mês', onb3_sub: 'Tudo opcional — dá para mudar depois em Plano ou Você.', onb_balance_q: 'Quanto você tem agora?', onb_paycheck: 'Quando você recebe?', onb_not_set: 'Toque para definir', onb_bills_label: 'Contas fixas', onb_done: 'Começar a usar o Centa', onb_skip: 'Pular por agora',
     ps_new_bill: 'Nova conta', ps_edit_bill: 'Editar conta', ps_repeats: 'Repete', ps_charged_on: 'Cobrada em', ps_day: 'Dia',
     ps_day_each_month: 'Todo dia {d}', ps_short_month_hint: 'Em meses mais curtos, cai no último dia.',
     ps_cap_month: 'por mês', ps_cap_week: 'por semana', ps_cap_year: 'por ano', ps_cap_goal: 'para juntar',
@@ -389,6 +391,7 @@ function setLang(code) {
   syncProUI(); // You-page Pro card text is set dynamically, not via data-i18n
   if (document.getElementById('entry-sheet').classList.contains('open')) renderEntry(); // open add/edit sheet
   if (planSheetOpen()) { renderPsHead(); renderPsFields(); renderPlanSheet(); if (ps.picker) renderPsPicker(); }
+  renderOnboarding();
   renderBudgets();               // Plan lists
   renderPaymentMethods();        // Cards list + kind labels
   renderDashboard();
