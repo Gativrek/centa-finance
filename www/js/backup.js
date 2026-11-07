@@ -15,15 +15,25 @@ function showToast(msg, undoFn) {
   const span = document.createElement('span');
   span.textContent = msg;
   t.appendChild(span);
+  // Hidden = no taps and no live Undo: a faded toast must never swallow taps meant for
+  // what's underneath (sheet buttons), nor fire a stale Undo long after it disappeared.
+  const hide = () => {
+    clearTimeout(t._timer);
+    t.style.opacity = '0';
+    t.style.pointerEvents = 'none';
+    const b = t.querySelector('button');
+    if (b) b.remove();
+  };
   if (undoFn) {
     const btn = document.createElement('button');
-    btn.textContent = 'Undo';
+    btn.textContent = tr('undo');
     btn.style.cssText = 'background:var(--accent);border:none;color:var(--on-accent);padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0';
-    btn.onclick = () => { undoFn(); t.style.opacity = '0'; };
+    btn.onclick = () => { hide(); undoFn(); };
     t.appendChild(btn);
   }
   t.style.opacity = '1';
-  t._timer = setTimeout(() => { t.style.opacity = '0'; }, undoFn ? 4000 : 2000);
+  t.style.pointerEvents = undoFn ? 'auto' : 'none'; // a plain message never needs taps
+  t._timer = setTimeout(hide, undoFn ? 4000 : 2000);
 }
 
 // ── Backup & Restore ─────────────────────────────────────
