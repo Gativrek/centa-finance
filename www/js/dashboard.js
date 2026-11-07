@@ -15,12 +15,13 @@ function safeToSpend(ym) {
   return { income, spent, saved, bills, free, perDay: free > 0 ? free / days : 0, pos };
 }
 
-// "Dia 13 de 31 · faltam 18 dias" / month closed / not started.
+// "Dia 13 de 31 · 19 dias contando hoje" / month closed / not started. Counts today, like
+// the daily allowance and budget pace do, so the numbers on Home agree.
 function monthSubLabel(pos) {
   if (pos.state === 'past')   return tr('month_closed');
   if (pos.state === 'future') return tr('month_future');
   if (!pos.left) return tr('day_last');
-  return tr('day_of_month', { d: pos.day, n: pos.days, left: pos.left });
+  return tr('day_of_month', { d: pos.day, n: pos.days, left: pos.left + 1 });
 }
 
 // "Livre para gastar" card: free amount, per-day allowance and where income went.
