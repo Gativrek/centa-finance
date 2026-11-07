@@ -7,13 +7,14 @@
 // (#plan-sheet) serves four kinds:
 //   budget  — category (fixed when editing) · monthly limit
 //   goal    — icon + name · target
-//   bill    — icon + name · category · repeats · charge day · paid with (Pro)
+//   bill    — icon + name · category · repeats · charge day · paid with (Pro); a Bill /
+//             Income switch makes it recurring income instead (the paycheck)
 //   opening — the profile's starting balance · as-of date (state.meta)
 
 const ps = {
   kind: null, id: null, cents: 0, picker: null,
   cat: null, icon: '', name: '',
-  freq: 'monthly', day: 1, weekday: 1, month: 1, method: null, date: '',
+  freq: 'monthly', day: 1, weekday: 1, month: 1, method: null, date: '', type: 'expense',
 };
 
 function initPlanSheet() {
@@ -40,13 +41,15 @@ function openGoalSheet() {
   openPlanSheet();
 }
 
-function openRecSheet() {
+// preset (optional): { type, name, icon, cat, day } — onboarding's quick bills and paycheck.
+function openRecSheet(preset = {}) {
   psReset('bill', null);
   const now = new Date();
-  const cats = allCats('expense');
-  ps.icon = ICON_DEFAULT.recurring;
-  ps.cat = (cats.find(c => c.id === 'utilities') || cats[0]).id;
-  ps.day = now.getDate();
+  ps.type = preset.type === 'income' ? 'income' : 'expense';
+  ps.icon = preset.icon || (ps.type === 'income' ? 'briefcase' : ICON_DEFAULT.recurring);
+  ps.name = preset.name || '';
+  ps.cat = preset.cat || psDefaultCat(ps.type);
+  ps.day = preset.day || now.getDate();
   ps.weekday = now.getDay();
   ps.month = now.getMonth() + 1;
   openPlanSheet();
@@ -57,6 +60,7 @@ function openEditRecurring(id) {
   if (!r) return;
   const now = new Date();
   psReset('bill', id);
+  ps.type = recType(r);
   ps.cents = Math.round(r.amount * 100);
   ps.name = r.name;
   ps.icon = safeIcon(r.icon, ICON_DEFAULT.recurring);
@@ -79,11 +83,41 @@ function openOpeningSheet() {
 
 function psReset(kind, id) {
   Object.assign(ps, { kind, id, cents: 0, picker: null, cat: null, icon: '', name: '',
-    freq: 'monthly', day: 1, weekday: 1, month: 1, method: null, date: '' });
+    freq: 'monthly', day: 1, weekday: 1, month: 1, method: null, date: '', type: 'expense' });
+}
+
+// Bills default to Utilities, recurring income to Salary (else the first category).
+function psDefaultCat(type) {
+  const cats = allCats(type);
+  return (cats.find(c => c.id === (type === 'income' ? 'salary' : 'utilities')) || cats[0]).id;
+}
+
+// Bill / Income switch (bill kind only), styled like the add sheet's type tabs.
+function renderPsTypes() {
+  const el = document.getElementById('ps-types');
+  el.style.display = ps.kind === 'bill' ? '' : 'none';
+  if (ps.kind !== 'bill') return;
+  el.innerHTML = ['expense', 'income'].map(t =>
+    `<button type="button" class="${ps.type === t ? 'active' : ''}" aria-pressed="${ps.type === t}" onclick="setPsType('${t}')">${tr(t === 'income' ? 'ps_type_income' : 'ps_type_bill')}</button>`).join('');
+}
+
+function setPsType(type) {
+  if (ps.type === type) return;
+  ps.type = type;
+  ps.cat = psDefaultCat(type);
+  if (type === 'income') ps.method = null;
+  const defaults = [ICON_DEFAULT.recurring, 'briefcase'];
+  if (defaults.includes(ps.icon)) ps.icon = type === 'income' ? 'briefcase' : ICON_DEFAULT.recurring;
+  renderPsHead();
+  renderPsFields();
+  renderPlanSheet();
 }
 
 function openPlanSheet() {
   closePsPicker();
+  // Opened from onboarding: sit above its overlay.
+  const onb = document.getElementById('onboarding-overlay');
+  document.getElementById('plan-sheet').classList.toggle('over-onb', !!onb && onb.style.display === 'flex');
   renderPsHead();
   renderPsFields();
   renderPlanSheet();
@@ -116,7 +150,7 @@ function renderPsHead() {
   const titles = {
     budget: editing ? 'edit_budget' : 'add_budget_title',
     goal:   'new_goal',
-    bill:   editing ? 'ps_edit_bill' : 'ps_new_bill',
+    bill:   ps.type === 'income' ? (editing ? 'ps_edit_income' : 'ps_new_income') : (editing ? 'ps_edit_bill' : 'ps_new_bill'),
     opening: 'ps_opening_title',
   };
   document.getElementById('ps-title').textContent = tr(titles[ps.kind]);
@@ -130,6 +164,7 @@ function renderPsHead() {
       <button type="button" class="header-icon-btn entry-del" onclick="psDeleteBill()" aria-label="${tr('delete')}">${iconSvg('trash', 20)}</button>`;
   }
   document.getElementById('ps-actions').innerHTML = actions;
+  renderPsTypes();
 }
 
 // ── Detail rows ──────────────────────────────────────────
@@ -169,11 +204,11 @@ function renderPsFields() {
     rows.push(psRow('date', iconSvg('calendar', 18), tr('ps_as_of'), escapeHtml(entryFieldDate(ps.date))));
   } else if (ps.kind === 'bill') {
     const c = catInfo(ps.cat);
-    rows.push(psNameRow('ph_bill'));
+    rows.push(psNameRow(ps.type === 'income' ? 'ph_income' : 'ph_bill'));
     rows.push(psRow('cat', iconSvg(c ? c.icon : ICON_DEFAULT.category, 18), tr('category'), escapeHtml(c ? c.label : ''), { tint: catTint(c) }));
     rows.push(psRow('freq', iconSvg('repeat', 18), tr('ps_repeats'), tr('freq_' + ps.freq)));
-    rows.push(psRow('when', iconSvg('calendar', 18), tr('ps_charged_on'), escapeHtml(psWhenValue())));
-    if (entryShowsMethod()) {
+    rows.push(psRow('when', iconSvg('calendar', 18), tr(ps.type === 'income' ? 'ps_paid_on' : 'ps_charged_on'), escapeHtml(psWhenValue())));
+    if (ps.type !== 'income' && entryShowsMethod()) {
       const mi = methodInfo(ps.method);
       rows.push(psRow('method', iconSvg('card', 18), tr('method_paid_with'),
         mi ? `<i class="entry-swatch" style="background:${mi.color}"></i>${escapeHtml(mi.name)}` : escapeHtml(tr('method_none'))));
@@ -186,7 +221,7 @@ function renderPsFields() {
 function renderPlanSheet() {
   const amt = document.getElementById('ps-amount');
   amt.textContent = fmt(ps.cents / 100);
-  amt.className = 'entry-amount' + (ps.cents ? (ps.kind === 'goal' ? ' has-savings' : ' has-expense') : '');
+  amt.className = 'entry-amount' + (ps.cents ? (ps.kind === 'goal' ? ' has-savings' : ps.kind === 'bill' && ps.type === 'income' ? ' has-income' : ' has-expense') : '');
   const cap = ps.kind === 'goal' ? 'ps_cap_goal' : ps.kind === 'opening' ? 'ps_cap_opening'
     : ps.kind === 'bill' ? { weekly: 'ps_cap_week', yearly: 'ps_cap_year' }[ps.freq] || 'ps_cap_month'
     : 'ps_cap_month';
@@ -194,7 +229,7 @@ function renderPlanSheet() {
 
   const needsName = ps.kind !== 'budget';
   const save = document.getElementById('ps-save');
-  const verb = ps.id ? tr('save_changes') : tr({ budget: 'ps_save_budget', goal: 'ps_save_goal', bill: 'ps_save_bill', opening: 'ps_save_opening' }[ps.kind]);
+  const verb = ps.id ? tr('save_changes') : tr({ budget: 'ps_save_budget', goal: 'ps_save_goal', bill: ps.type === 'income' ? 'ps_save_income' : 'ps_save_bill', opening: 'ps_save_opening' }[ps.kind]);
   if (ps.kind === 'opening') { save.textContent = `${verb} · ${fmt(ps.cents / 100)}`; save.disabled = false; return; } // zero is a valid start
   if (!ps.cents) save.textContent = tr('enter_amount');
   else if (needsName && !ps.name.trim()) save.textContent = tr('ps_enter_name');
@@ -224,7 +259,7 @@ function renderPsPicker() {
   const kind = ps.picker;
   if (kind === 'cat') {
     title.textContent = tr('category');
-    const cats = ps.kind === 'budget' ? budgetFreeCats(ps.cat) : allCats('expense');
+    const cats = ps.kind === 'budget' ? budgetFreeCats(ps.cat) : allCats(ps.kind === 'bill' ? ps.type : 'expense');
     body.innerHTML = `<div class="cat-grid">${cats.map(c => {
       const on = c.id === ps.cat;
       return `<button type="button" class="cat-chip${on ? ' active' : ''}" aria-pressed="${on}" onclick="psPick('cat','${c.id}')">
@@ -242,7 +277,7 @@ function renderPsPicker() {
     body.innerHTML = `<div class="pick-list">${['monthly', 'weekly', 'yearly'].map(f =>
       pickRow(ps.freq === f, `psPick('freq','${f}')`, '', tr('freq_' + f))).join('')}</div>`;
   } else if (kind === 'when') {
-    title.textContent = tr('ps_charged_on');
+    title.textContent = tr(ps.type === 'income' ? 'ps_paid_on' : 'ps_charged_on');
     if (ps.freq === 'weekly') {
       body.innerHTML = `<div class="pick-list">${[1, 2, 3, 4, 5, 6, 0].map(d =>
         pickRow(ps.weekday === d, `psPick('weekday',${d})`, '', weekdayName(d))).join('')}</div>`;
@@ -356,12 +391,13 @@ function submitPlanSheet() {
       dayOfMonth: ps.freq === 'weekly' ? null : ps.day,
       dayOfWeek:  ps.freq === 'weekly' ? ps.weekday : null,
       billMonth:  ps.freq === 'yearly' ? ps.month : null,
-      method:     isPro() ? ps.method : null,
+      method:     isPro() && ps.type !== 'income' ? ps.method : null,
+      type:       ps.type === 'income' ? 'income' : 'expense',
     };
     const r = ps.id && state.recurring.find(x => x.id === ps.id);
     if (r) Object.assign(r, def); // keeps id, active and the billing log
     else state.recurring.push({ id: 'rec_' + uid(), ...def, active: true });
-    toast = tr(r ? 'toast_sub_saved' : 'toast_sub_added');
+    toast = tr(ps.type === 'income' ? (r ? 'toast_income_saved' : 'toast_income_added') : (r ? 'toast_sub_saved' : 'toast_sub_added'));
   }
 
   save();
@@ -369,6 +405,7 @@ function submitPlanSheet() {
   renderBudgets();
   renderRecurringDashboard();
   renderPage(currentPage);
+  if (typeof renderOnboarding === 'function') renderOnboarding();
   showToast(toast);
 }
 
@@ -385,7 +422,7 @@ function psToggleBill() {
 }
 
 function psDeleteBill() {
-  if (!confirm(tr('confirm_del_sub'))) return;
+  if (!confirm(tr(ps.type === 'income' ? 'confirm_del_income' : 'confirm_del_sub'))) return;
   const id = ps.id;
   closePlanSheet();
   deleteRecurring(id);

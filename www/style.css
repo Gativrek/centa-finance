@@ -475,6 +475,8 @@ html.locked #lock-overlay { display: flex; }
 .entry-save { height: 56px; border-radius: 16px; font-size: 16px; }
 .entry-save:disabled { background: var(--surface2); color: var(--muted); opacity: 1; cursor: default; }
 /* Plan sheet (js/plan-sheet.js) — the entry sheet's anatomy plus a few extras */
+.seg3.seg2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.entry-sheet.over-onb { z-index: 600; } /* opened from onboarding (z 500) */
 .ps-amount-cap { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .entry-field.fixed, .ps-name-row { cursor: default; }
 .entry-field.fixed:active, .ps-name-row:active { background: none; }

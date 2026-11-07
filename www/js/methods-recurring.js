@@ -111,6 +111,8 @@ function deleteMethod(id) {
 // ── Recurring Subscriptions ───────────────────────────────
 
 function recFreq(r) { return r.frequency || 'monthly'; } // back-compat: legacy subs are monthly
+// v4.3: a recurring item is a bill (expense) unless it is recurring income, e.g. the paycheck.
+function recType(r) { return r.type === 'income' ? 'income' : 'expense'; }
 
 // Capitalize a locale name (pt-BR month/weekday names come back lowercase).
 function capFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
@@ -157,14 +159,14 @@ function monthlyEquiv(r) {
 // Charges still to come in month ym, as [{ r, date, amount }] sorted by date. Current
 // month: every active subscription billing after today and not yet logged. A future
 // month lists all of its charges; a past month has none.
-function billsDue(ym) {
+function billsDue(ym, type = 'expense') {
   const pos = monthPosition(ym);
   if (pos.state === 'past') return [];
   const [y, m] = ym.split('-').map(Number);
   const after = pos.state === 'current' ? pos.day : 0; // only days strictly after this one
   const iso = d => `${ym}-${String(d).padStart(2, '0')}`;
   const out = [];
-  state.recurring.filter(r => r.active).forEach(r => {
+  state.recurring.filter(r => r.active && recType(r) === type).forEach(r => {
     const f = recFreq(r);
     if (f === 'weekly') {
       const wd = r.dayOfWeek == null ? 1 : r.dayOfWeek;
@@ -191,7 +193,7 @@ function autoAddRecurring() {
     if (state.recurringLog[r.id].includes(period)) return; // already billed this period
     state.transactions.push({
       id:          uid(),
-      type:        'expense',
+      type:        recType(r),
       amount:      r.amount,
       category:    r.category,
       date,
@@ -220,7 +222,7 @@ function renderRecurringDashboard() {
   const wrap = document.getElementById('dash-bills');
   if (!wrap) return;
   const pos = monthPosition(state.currentMonth);
-  if (!state.recurring.some(r => r.active) || pos.state === 'past') { wrap.innerHTML = ''; return; }
+  if (!state.recurring.some(r => r.active && recType(r) === 'expense') || pos.state === 'past') { wrap.innerHTML = ''; return; }
   const due = billsDue(state.currentMonth);
   const total = due.reduce((s, b) => s + b.amount, 0);
   const mask = v => balanceHidden ? '••••••' : v;
@@ -276,7 +278,7 @@ function renderRecurringList() {
   const month = document.getElementById('bills-month');
   if (!wrap) return;
   const mask = v => balanceHidden ? '••••••' : v;
-  const active = state.recurring.filter(r => r.active);
+  const active = state.recurring.filter(r => r.active && recType(r) === 'expense');
   const yearly = active.reduce((s, r) => s + monthlyEquiv(r) * 12, 0);
 
   if (!state.recurring.length) {
@@ -310,12 +312,13 @@ function renderRecurringList() {
   const soonest = rows.find(x => x.r.active);
   wrap.innerHTML = rows.map(({ r, next }) => {
     const mi = methodInfo(r.method);
-    const sub = [tr('freq_' + recFreq(r)), mi ? mi.name : null].filter(Boolean).join(' · ');
+    const inc = recType(r) === 'income';
+    const sub = [inc ? tr('t_income') : null, tr('freq_' + recFreq(r)), mi ? mi.name : null].filter(Boolean).join(' · ');
     const when = r.active ? new Date(next + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' }) : tr('paused');
     return `<button class="tx-row${r.active ? '' : ' paused'}" onclick="openEditRecurring('${r.id}')">
-      <span class="tx-tile">${iconSvg(safeIcon(r.icon, ICON_DEFAULT.recurring), 20)}</span>
+      <span class="tx-tile${inc ? ' income' : ''}">${iconSvg(safeIcon(r.icon, ICON_DEFAULT.recurring), 20)}</span>
       <span class="tx-main"><span class="tx-title">${escapeHtml(r.name)}</span><span class="tx-sub">${escapeHtml(sub)}</span></span>
-      <span class="bill-row-right"><span class="tx-amt">${mask(fmt(r.amount))}</span>
+      <span class="bill-row-right"><span class="tx-amt${inc ? ' income' : ''}">${mask((inc ? '+' : '') + fmt(r.amount))}</span>
         <span class="bill-row-when${soonest && soonest.r === r ? ' soon' : ''}">${when}</span></span>
     </button>`;
   }).join('');

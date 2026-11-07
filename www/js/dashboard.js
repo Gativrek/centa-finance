@@ -2,17 +2,19 @@
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
 // ── Free to spend ────────────────────────────────────────
-// What's left of month ym's income after spending, saving and the bills still due, plus
-// a per-day allowance across the days that remain (today included).
+// What's left of month ym's income (received + recurring income still expected) after
+// spending, saving and the bills still due, plus a per-day allowance across the days
+// that remain (today included).
 function safeToSpend(ym) {
   const txs = txForMonth(ym);
   const sum = type => txs.filter(t => t.type === type).reduce((s, t) => s + t.amount, 0);
   const income = sum('income'), spent = sum('expense'), saved = sum('savings');
   const bills = billsDue(ym).reduce((s, b) => s + b.amount, 0);
-  const free = income - spent - saved - bills;
+  const incomeDue = billsDue(ym, 'income').reduce((s, b) => s + b.amount, 0);
+  const free = income + incomeDue - spent - saved - bills;
   const pos = monthPosition(ym);
   const days = pos.state === 'current' ? pos.left + 1 : pos.days;
-  return { income, spent, saved, bills, free, perDay: free > 0 ? free / days : 0, pos };
+  return { income, incomeDue, spent, saved, bills, free, perDay: free > 0 ? free / days : 0, pos };
 }
 
 // "Dia 13 de 31 · 19 dias contando hoje" / month closed / not started. Counts today, like
@@ -29,7 +31,7 @@ function monthSubLabel(pos) {
 function renderFreeCard(s) {
   const el = document.getElementById('dash-free');
   if (!el) return;
-  const hasData = s.income || s.spent || s.saved;
+  const hasData = s.income || s.incomeDue || s.spent || s.saved;
   const hide = s.pos.state === 'future' || !hasData;
   document.getElementById('home-band').classList.toggle('band-tight', hide); // nothing overlaps its edge
   if (hide) { el.style.display = 'none'; return; }
