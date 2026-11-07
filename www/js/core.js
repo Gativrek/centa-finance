@@ -16,11 +16,22 @@ function fmtWhole(n) {
 // Signed amount with a real minus sign: "+R$ 10,00" / "−R$ 10,00".
 function fmtSigned(n) { return (n < 0 ? '−' : '+') + fmt(Math.abs(n)); }
 
-// Sum of all transactions up to the last day of `ym` (YYYY-MM)
+// ── Where the profile's story starts (v4.3) ──────────────
+// The opening balance is what the user had on startDate, before anything was logged;
+// it counts toward the running balance but is never income. The start date also tells
+// Insights which days to count. Older profiles have no meta: their start is the first
+// transaction's date.
+function openingBalance() { return +(state.meta && state.meta.openingBalance) || 0; }
+function startIso() {
+  if (state.meta && state.meta.startDate) return state.meta.startDate;
+  return state.transactions.reduce((min, t) => (!min || t.date < min ? t.date : min), '') || isoDate(new Date());
+}
+
+// Opening balance + every transaction up to the last day of `ym` (YYYY-MM)
 function cumulativeBalance(ym) {
   const [y, m] = ym.split('-').map(Number);
   const cutoff = new Date(y, m, 0).toISOString().slice(0, 10); // last day of month
-  return state.transactions
+  return (startIso() <= cutoff ? openingBalance() : 0) + state.transactions
     .filter(t => t.date <= cutoff)
     .reduce((sum, t) => {
       if (t.type === 'income')  return sum + t.amount;
@@ -70,6 +81,8 @@ function dailyBalanceSeries(ym) {
     const d = +t.date.slice(8, 10);
     byDay[d] = (byDay[d] || 0) + (t.type === 'income' ? t.amount : -t.amount);
   });
+  const start = startIso();
+  if (start.startsWith(ym)) byDay[+start.slice(8, 10)] = (byDay[+start.slice(8, 10)] || 0) + openingBalance();
   const out = [];
   for (let d = 1; d <= pos.day; d++) { bal += byDay[d] || 0; out.push(bal); }
   return out;

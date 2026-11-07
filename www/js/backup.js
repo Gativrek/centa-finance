@@ -39,7 +39,7 @@ function showToast(msg, undoFn) {
 // ── Backup & Restore ─────────────────────────────────────
 // v5 backup object (file export and Drive): every profile with its own stores. Device-
 // local prefs (theme, PIN, lock, backup password…) never go in.
-const STORE_DEFAULTS = { transactions: [], budgets: {}, goals: [], recurring: [], recurringLog: {}, customCategories: { expense: [], income: [] }, paymentMethods: [] };
+const STORE_DEFAULTS = { transactions: [], budgets: {}, goals: [], recurring: [], recurringLog: {}, customCategories: { expense: [], income: [] }, paymentMethods: [], meta: {} };
 
 function profileStores(id) {
   const active = id === activeProfileId(); // the open profile is read from memory
@@ -73,6 +73,7 @@ function applyBackupObject(data) {
   state.recurringLog     = data.recurringLog     || {};
   state.customCategories = data.customCategories || { expense: [], income: [] };
   state.paymentMethods   = data.paymentMethods   || [];  // v4; absent in v3 backups
+  state.meta             = data.meta             || {};
   migrateIcons();                                        // pre-v4.0 backups carry emoji only
   save();
   return true;

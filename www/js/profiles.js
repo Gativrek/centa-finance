@@ -10,7 +10,7 @@
 // keys (`ft_transactions`, …), so an existing install's data simply becomes its
 // "Personal" profile with nothing moved. Extra profiles suffix their keys with
 // `__<profileId>` (e.g. `ft_transactions__prof_ab12`).
-const PROFILE_STORES = ['transactions', 'budgets', 'goals', 'recurring', 'recurringLog', 'customCategories', 'paymentMethods'];
+const PROFILE_STORES = ['transactions', 'budgets', 'goals', 'recurring', 'recurringLog', 'customCategories', 'paymentMethods', 'meta'];
 
 function getProfiles() { try { return JSON.parse(localStorage.getItem(KEYS.profiles) || '[]'); } catch { return []; } }
 function activeProfileId() { return localStorage.getItem(KEYS.activeProfile) || 'default'; }
@@ -39,6 +39,7 @@ function save() {
   localStorage.setItem(storeKey('recurringLog'),     JSON.stringify(state.recurringLog));
   localStorage.setItem(storeKey('customCategories'), JSON.stringify(state.customCategories));
   localStorage.setItem(storeKey('paymentMethods'),   JSON.stringify(state.paymentMethods));
+  localStorage.setItem(storeKey('meta'),             JSON.stringify(state.meta));
   maybeScheduleDrive();
 }
 
@@ -50,6 +51,7 @@ function load() {
   state.recurringLog      = JSON.parse(localStorage.getItem(storeKey('recurringLog'))     || '{}');
   state.customCategories  = JSON.parse(localStorage.getItem(storeKey('customCategories')) || '{"expense":[],"income":[]}');
   state.paymentMethods    = JSON.parse(localStorage.getItem(storeKey('paymentMethods'))   || '[]');
+  state.meta              = JSON.parse(localStorage.getItem(storeKey('meta'))             || '{}');
   if (migrateIcons()) save(); // v4.0: pre-redesign data gets line icons derived from its emoji
 }
 

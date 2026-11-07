@@ -64,6 +64,7 @@ let state = {
   recurringLog:     {},   // { 'rec_id': ['2026-05', ...] } — months already auto-added
   customCategories: { expense: [], income: [] },
   paymentMethods:   [],   // Pro: { id, name, kind:'card'|'pix'|'cash'|'other', brand?, color? }
+  meta:             {},   // v4.3: { openingBalance, startDate:'YYYY-MM-DD' } — where this profile's story starts
   currentMonth: (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`)(new Date()), // YYYY-MM, local time
 };
 

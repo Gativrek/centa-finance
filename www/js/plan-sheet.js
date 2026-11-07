@@ -4,15 +4,16 @@
 // Same anatomy as the transaction sheet (entry.js), and built from the same CSS: big
 // amount typed on the keypad (banking-style cents), a list card of detail rows that
 // each open a small picker panel, and a save button that repeats the amount. One sheet
-// (#plan-sheet) serves three kinds:
-//   budget — category (fixed when editing) · monthly limit
-//   goal   — icon + name · target
-//   bill   — icon + name · category · repeats · charge day · paid with (Pro)
+// (#plan-sheet) serves four kinds:
+//   budget  — category (fixed when editing) · monthly limit
+//   goal    — icon + name · target
+//   bill    — icon + name · category · repeats · charge day · paid with (Pro)
+//   opening — the profile's starting balance · as-of date (state.meta)
 
 const ps = {
   kind: null, id: null, cents: 0, picker: null,
   cat: null, icon: '', name: '',
-  freq: 'monthly', day: 1, weekday: 1, month: 1, method: null,
+  freq: 'monthly', day: 1, weekday: 1, month: 1, method: null, date: '',
 };
 
 function initPlanSheet() {
@@ -68,9 +69,17 @@ function openEditRecurring(id) {
   openPlanSheet();
 }
 
+// Starting balance: what the user had on a date, before logging anything.
+function openOpeningSheet() {
+  psReset('opening', null);
+  ps.cents = Math.round(openingBalance() * 100);
+  ps.date = (state.meta && state.meta.startDate) || todayIso();
+  openPlanSheet();
+}
+
 function psReset(kind, id) {
   Object.assign(ps, { kind, id, cents: 0, picker: null, cat: null, icon: '', name: '',
-    freq: 'monthly', day: 1, weekday: 1, month: 1, method: null });
+    freq: 'monthly', day: 1, weekday: 1, month: 1, method: null, date: '' });
 }
 
 function openPlanSheet() {
@@ -108,6 +117,7 @@ function renderPsHead() {
     budget: editing ? 'edit_budget' : 'add_budget_title',
     goal:   'new_goal',
     bill:   editing ? 'ps_edit_bill' : 'ps_new_bill',
+    opening: 'ps_opening_title',
   };
   document.getElementById('ps-title').textContent = tr(titles[ps.kind]);
   let actions = '';
@@ -155,6 +165,8 @@ function renderPsFields() {
     rows.push(psRow(ps.id ? null : 'cat', iconSvg(c ? c.icon : ICON_DEFAULT.category, 18), tr('category'), escapeHtml(c ? c.label : ''), { tint: catTint(c) }));
   } else if (ps.kind === 'goal') {
     rows.push(psNameRow('ph_goal'));
+  } else if (ps.kind === 'opening') {
+    rows.push(psRow('date', iconSvg('calendar', 18), tr('ps_as_of'), escapeHtml(entryFieldDate(ps.date))));
   } else if (ps.kind === 'bill') {
     const c = catInfo(ps.cat);
     rows.push(psNameRow('ph_bill'));
@@ -175,14 +187,15 @@ function renderPlanSheet() {
   const amt = document.getElementById('ps-amount');
   amt.textContent = fmt(ps.cents / 100);
   amt.className = 'entry-amount' + (ps.cents ? (ps.kind === 'goal' ? ' has-savings' : ' has-expense') : '');
-  const cap = ps.kind === 'goal' ? 'ps_cap_goal'
+  const cap = ps.kind === 'goal' ? 'ps_cap_goal' : ps.kind === 'opening' ? 'ps_cap_opening'
     : ps.kind === 'bill' ? { weekly: 'ps_cap_week', yearly: 'ps_cap_year' }[ps.freq] || 'ps_cap_month'
     : 'ps_cap_month';
   document.getElementById('ps-amount-cap').textContent = tr(cap);
 
   const needsName = ps.kind !== 'budget';
   const save = document.getElementById('ps-save');
-  const verb = ps.id ? tr('save_changes') : tr({ budget: 'ps_save_budget', goal: 'ps_save_goal', bill: 'ps_save_bill' }[ps.kind]);
+  const verb = ps.id ? tr('save_changes') : tr({ budget: 'ps_save_budget', goal: 'ps_save_goal', bill: 'ps_save_bill', opening: 'ps_save_opening' }[ps.kind]);
+  if (ps.kind === 'opening') { save.textContent = `${verb} · ${fmt(ps.cents / 100)}`; save.disabled = false; return; } // zero is a valid start
   if (!ps.cents) save.textContent = tr('enter_amount');
   else if (needsName && !ps.name.trim()) save.textContent = tr('ps_enter_name');
   else save.textContent = `${verb} · ${fmt(ps.cents / 100)}`;
@@ -245,6 +258,19 @@ function renderPsPicker() {
       body.innerHTML = `${months}<div class="day-grid">${days}</div>
         ${ps.freq === 'monthly' ? `<p class="ps-hint">${tr('ps_short_month_hint')}</p>` : ''}`;
     }
+  } else if (kind === 'date') {
+    title.textContent = tr('ps_as_of');
+    const today = todayIso();
+    const long = iso => new Date(iso + 'T12:00:00').toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
+    const other = ps.date !== today;
+    body.innerHTML = `<div class="pick-list">
+      ${pickRow(!other, "psPick('date','" + today + "')", '', tr('today'), long(today))}
+      <label class="pick-row pick-date${other ? ' active' : ''}">
+        <span class="pick-text"><span>${tr('other_date')}</span>${other ? `<span class="pick-sub">${long(ps.date)}</span>` : ''}</span>
+        ${other ? `<span class="pick-check">${iconSvg('check', 18)}</span>` : iconSvg('calendar', 18)}
+        <input type="date" value="${ps.date}" max="${today}" aria-label="${tr('pick_date')}" onchange="if(this.value)psPick('date',this.value)">
+      </label></div>
+      <p class="ps-hint">${tr('ps_as_of_hint')}</p>`;
   } else if (kind === 'method') {
     title.textContent = tr('method_paid_with');
     const none = pickRow(!ps.method, "psPick('method','')", `<span class="pick-lead">${iconSvg('x', 16)}</span>`, tr('method_none'));
@@ -296,6 +322,15 @@ function psKeydown(e) {
 // ── Save / actions ───────────────────────────────────────
 function submitPlanSheet() {
   const name = ps.name.trim();
+  if (ps.kind === 'opening') {
+    state.meta = { ...(state.meta || {}), openingBalance: ps.cents / 100, startDate: ps.date || todayIso() };
+    save();
+    closePlanSheet();
+    renderPage(currentPage);
+    if (typeof renderOnboarding === 'function') renderOnboarding();
+    showToast(tr('toast_opening_saved'));
+    return;
+  }
   if (ps.cents <= 0) { showToast(tr('toast_enter_amount')); return; }
   if (ps.kind !== 'budget' && !name) { showToast(tr('ps_enter_name')); return; }
   const amount = ps.cents / 100;
