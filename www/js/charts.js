@@ -17,6 +17,23 @@ function spendByCat(ym, upto) {
   return out;
 }
 
+// Days of month ym that count: from the profile's start (startIso) when it started this
+// month, up to today (current month) or the month's end. Days before the user started
+// aren't "no-spend days" and don't dilute the daily average.
+function insightsWindow(ym, pos) {
+  const last = pos.state === 'current' ? pos.day : pos.days;
+  const start = startIso();
+  const first = start.startsWith(ym) ? +start.slice(8, 10) : start > `${ym}-31` ? last + 1 : 1;
+  return { first, last, days: Math.max(last - first + 1, 0), partial: first > 1 && first <= last };
+}
+
+// Comparing with the previous month is only fair when the profile had started by its
+// 1st and something was logged in it — otherwise every category looks like "+R$ X".
+function canCompare(ym) {
+  const prev = prevMonth(ym);
+  return startIso() <= `${prev}-01` && monthHasActivity(prev);
+}
+
 function ymName(ym, style = 'long') {
   const [y, m] = ym.split('-').map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString(dateLocale(), { month: style });
@@ -49,7 +66,7 @@ function renderStory(ym, pos) {
   if (!txs.length) { el.innerHTML = `<p class="story-text">${tr('no_tx_month')}</p>`; return; }
 
   let sentence = tr(pos.state === 'current' ? 'story_now' : 'story_past', { amt: `<strong>${mask(fmt(total))}</strong>`, month: ymName(ym) });
-  if (prevTotal > 0) {
+  if (prevTotal > 0 && canCompare(ym)) {
     const diff = total - prevTotal;
     const sfx = pos.state === 'current' ? '_now' : '_past';
     if (Math.abs(diff) < Math.max(1, prevTotal * 0.02)) {
@@ -68,16 +85,23 @@ function renderStory(ym, pos) {
   sentence += '.';
 
   const sum = type => txs.filter(t => t.type === type).reduce((s, t) => s + t.amount, 0);
-  const income = sum('income'), saved = sum('savings');
-  const days = pos.state === 'current' ? pos.day : pos.days;
-  const spentDays = new Set(txs.filter(t => t.type === 'expense' && (!upto || +t.date.slice(8, 10) <= upto)).map(t => t.date)).size;
+  const income = sum('income'), spentMonth = sum('expense');
+  const w = insightsWindow(ym, pos);
+  const inWindow = t => { const d = +t.date.slice(8, 10); return d >= w.first && d <= w.last; };
+  const spentDays = new Set(txs.filter(t => t.type === 'expense' && inWindow(t)).map(t => t.date)).size;
+  const windowSpent = txs.filter(t => t.type === 'expense' && inWindow(t)).reduce((s, t) => s + t.amount, 0);
+  // "Kept" = income not spent (money moved to savings is still yours); the savings
+  // themselves are listed under "Where savings went".
+  const kept = income > 0 ? Math.round((income - spentMonth) / income * 100) : null;
   const stats = [
-    ['stat_savings_rate', income > 0 ? Math.round(saved / income * 100) + '%' : '—'],
-    ['stat_avg_day', days ? mask(fmtWhole(total / days)) : '—'],
-    ['stat_no_spend', tr('of_amt', { a: Math.max(days - spentDays, 0), b: days })],
+    ['stat_kept', kept == null ? '—' : (kept < 0 ? '−' + Math.abs(kept) : kept) + '%'],
+    ['stat_avg_day', w.days ? mask(fmtWhole(windowSpent / w.days)) : '—'],
+    ['stat_no_spend', tr('of_amt', { a: Math.max(w.days - spentDays, 0), b: w.days })],
   ];
+  const since = w.partial
+    ? `<p class="story-note">${tr('ins_since', { date: new Date(startIso() + 'T12:00:00').toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' }) })}</p>` : '';
   el.innerHTML = `<p class="story-text">${sentence}</p>
-    <div class="story-stats">${stats.map(([k, v]) => `<div><span>${tr(k)}</span><strong>${v}</strong></div>`).join('')}</div>`;
+    <div class="story-stats">${stats.map(([k, v]) => `<div><span>${tr(k)}</span><strong>${v}</strong></div>`).join('')}</div>${since}`;
 }
 
 // Ranked categories with share and change vs the previous month (same point).
@@ -90,7 +114,8 @@ function renderWhereWent(ym, pos) {
   const now = spendByCat(ym, 0), before = spendByCat(prev, upto);
   const nowUpto = upto ? spendByCat(ym, upto) : now;
   const rows = Object.entries(now).sort((a, b) => b[1] - a[1]);
-  meta.textContent = tr(upto ? 'vs_prev_same_day' : 'vs_prev', { prev: ymName(prev, 'short') });
+  const cmp = canCompare(ym);
+  meta.textContent = cmp ? tr(upto ? 'vs_prev_same_day' : 'vs_prev', { prev: ymName(prev, 'short') }) : tr('ins_first_month');
   if (!rows.length) { wrap.innerHTML = `<div class="list-empty">${tr('no_spend_month')}</div>`; return; }
   const total = rows.reduce((a, r) => a + r[1], 0), max = rows[0][1];
   wrap.innerHTML = rows.map(([cat, amt]) => {
@@ -100,7 +125,7 @@ function renderWhereWent(ym, pos) {
     return `<div class="rank-row">
       <div class="rank-top">
         <span class="rank-name">${iconSvg(c.icon, 15)}${escapeHtml(c.label)} <small>${Math.max(1, Math.round(amt / total * 100))}%</small></span>
-        <span class="rank-vals"><small class="${d > 0 && Math.abs(d) >= 1 ? 'up' : ''}">${mask(delta)}</small><strong>${mask(fmt(amt))}</strong></span>
+        <span class="rank-vals">${cmp ? `<small class="${d > 0 && Math.abs(d) >= 1 ? 'up' : ''}">${mask(delta)}</small>` : ''}<strong>${mask(fmt(amt))}</strong></span>
       </div>
       <div class="rank-track"><div class="rank-fill${catTint(c)}" style="width:${(amt / max * 100).toFixed(1)}%"></div></div>
     </div>`;

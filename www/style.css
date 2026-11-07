@@ -666,6 +666,7 @@ html.locked #lock-overlay { display: flex; }
 .story-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
 .story-stats div { padding: 10px; border-radius: 12px; background: var(--surface2); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .story-stats span { font-size: 11px; font-weight: 600; color: var(--muted); }
+.story-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
 .story-stats strong { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rank-card { padding: 6px 16px; }
 .rank-row { padding: 10px 0; }

@@ -94,6 +94,8 @@ function buildReviewCard(year) {
   const income = sum('income'), expense = sum('expense'), savings = sum('savings');
   const net = income - expense - savings;
   const rate = income > 0 ? Math.max(0, Math.round((savings / income) * 100)) : 0;
+  // Kept = income not spent (savings are still yours); set aside = moved to savings.
+  const kept = income > 0 ? Math.max(0, Math.round(((income - expense) / income) * 100)) : 0;
 
   // Hero tiles (2×2)
   const tiles = [[tr('review_earned'), income], [tr('review_spent'), expense], [tr('review_saved'), savings], [tr('review_net'), net]];
@@ -105,7 +107,7 @@ function buildReviewCard(year) {
       <text x="${x + 14}" y="${y + 47}" fill="#fff" font-size="15" font-weight="800">${escapeHtml(fmt(t[1]))}</text>`;
   });
 
-  if (income > 0) svg += `<text x="24" y="258" fill="#fff" fill-opacity="0.92" font-size="12.5">${escapeHtml(tr('review_rate', { pct: rate }))}</text>`;
+  if (income > 0) svg += `<text x="24" y="258" fill="#fff" fill-opacity="0.92" font-size="12.5">${escapeHtml(tr(rate > 0 ? 'review_kept_saved' : 'review_kept', { kept, pct: rate }))}</text>`;
 
   // Top categories
   const byCat = {};
