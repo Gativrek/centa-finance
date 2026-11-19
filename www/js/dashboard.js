@@ -19,13 +19,13 @@ function safeToSpend(ym) {
   return { opening, income, incomeDue, spent, saved, bills, free, perDay: free > 0 ? free / days : 0, pos };
 }
 
-// "Dia 13 de 31 · 19 dias contando hoje" / month closed / not started. Counts today, like
-// the daily allowance and budget pace do, so the numbers on Home agree.
+// "19 dias restantes" / month closed / not started. Counts today, like the daily
+// allowance and budget pace do, so the numbers on Home agree.
 function monthSubLabel(pos) {
   if (pos.state === 'past')   return tr('month_closed');
   if (pos.state === 'future') return tr('month_future');
   if (!pos.left) return tr('day_last');
-  return tr('day_of_month', { d: pos.day, n: pos.days, left: pos.left + 1 });
+  return tr('days_left_n', { left: pos.left + 1 });
 }
 
 // "Livre para gastar" card: free amount, per-day allowance and where income went.
@@ -167,7 +167,7 @@ function dayLabel(iso) {
   const diff = Math.round((today - d) / 86400000);
   if (diff === 0) return tr('today');
   if (diff === 1) return tr('yesterday');
-  return d.toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
+  return capFirst(d.toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' }));
 }
 
 // Signed effect of a transaction on the balance (savings leave the spendable balance).
@@ -205,8 +205,10 @@ function groupedTxHtml(list, opts = {}) {
     if (last && last.date === t.date) last.items.push(t); else days.push({ date: t.date, items: [t] });
   });
   return days.map(d => {
+    // A day total only adds something when the day has more than one row.
     const net = d.items.reduce((s, t) => s + txSigned(t), 0);
-    return `<div class="day-head"><span>${dayLabel(d.date)}</span><span>${balanceHidden ? '' : fmtSigned(net)}</span></div>${d.items.map(t => txRowHtml(t, opts)).join('')}`;
+    const total = d.items.length > 1 && !balanceHidden ? fmtSigned(net) : '';
+    return `<div class="day-head"><span>${dayLabel(d.date)}</span><span>${total}</span></div>${d.items.map(t => txRowHtml(t, opts)).join('')}`;
   }).join('');
 }
 
@@ -239,7 +241,6 @@ function renderDashGoal() {
       <text x="32" y="36.5" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)" font-family="Barlow, sans-serif">${Math.round(pct * 100)}%</text>
     </svg>
     <span class="goal-card-main">
-      <span class="kicker">${tr('goal_label')}</span>
       <span class="goal-card-name">${escapeHtml(goal.name)}</span>
       <span class="goal-card-sub">${mask(tr('of_amt', { a: fmtWhole(prog), b: fmtWhole(goal.target) }))} · ${when}</span>
     </span>

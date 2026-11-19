@@ -234,6 +234,7 @@ function renderSixMonths(ym) {
       <div><span><i class="frame"></i>${tr('lbl_income')}</span><strong>${mask(fmtWhole(sel.inc))}</strong></div>
       <div><span><i class="ink"></i>${tr('leg_spent')}</span><strong>${mask(fmtWhole(sel.out))}</strong></div>
       <div><span><i class="sav"></i>${tr('leg_saved')}</span><strong>${mask(fmtWhole(sel.sav))}</strong></div>
+      <div><span><i class="gap"></i>${tr('leg_unspent')}</span><strong>${mask(fmtWhole(Math.max(sel.inc - sel.out - sel.sav, 0)))}</strong></div>
     </div>
     <div class="six-cols">${data.map((d, i) => {
       const frameH = Math.max(d.inc, d.out + d.sav) / top * H;
@@ -246,8 +247,7 @@ function renderSixMonths(ym) {
         </span>
         <span class="six-label">${ymName(d.ym, 'short').replace('.', '')}</span>
       </button>`;
-    }).join('')}</div>
-    <p class="six-note">${tr('gap_note')}</p>`;
+    }).join('')}</div>`;
 }
 
 function pickInsightsMonth(i) { insightsSel = i; renderSixMonths(state.currentMonth); }

@@ -181,14 +181,15 @@ function renderBudgetPlan() {
   const totalLimit = rows.reduce((a, r) => a + r.limit, 0);
   const totalSpent = rows.reduce((a, r) => a + Math.min(r.s, r.limit) + Math.max(r.s - r.limit, 0), 0);
   const usedPct = totalLimit ? totalSpent / totalLimit : 0;
-  const tick = pos.state === 'current' ? `<i class="bud-tick accent" style="left:${(pos.frac * 100).toFixed(1)}%"></i>` : '';
+  // The tab already names the section, and the "today" mark on the bar replaces "58% used · 63% of month".
+  const frac = (pos.frac * 100).toFixed(1);
+  const tick = pos.state === 'current'
+    ? `<i class="bud-tick accent" style="left:${frac}%"></i><span class="bud-tick-label" style="left:${frac}%">${tr('bill_today')}</span>` : '';
 
   sum.innerHTML = cats.length ? `
-    <div class="plan-sum-top"><span class="kicker">${tr('pt_budgets')}</span>
-      <span class="plan-sum-meta">${tr('budgets_used', { pct: Math.round(usedPct * 100), month: Math.round(pos.frac * 100) })}</span></div>
     <div class="plan-sum-main"><span class="plan-sum-amt${totalLimit - totalSpent < 0 ? ' neg' : ''}">${mask(fmt(totalLimit - totalSpent))}</span>
       <span class="plan-sum-sub">${mask(tr('budgets_left', { amt: fmtWhole(totalLimit) }))}</span></div>
-    <div class="bud-track big"><div class="bud-fill ink" style="width:${Math.min(usedPct, 1) * 100}%"></div>${tick}</div>`
+    <div class="bud-track big${tick ? ' has-label' : ''}"><div class="bud-fill ink" style="width:${Math.min(usedPct, 1) * 100}%"></div>${tick}</div>`
     : `<div class="plan-empty">${iconSvg('target', 28)}<p>${tr('no_budgets_plan')}</p></div>`;
 
   const rank = { over: 0, warn: 1, ok: 2 };
@@ -201,14 +202,15 @@ function renderBudgetPlan() {
     const right = st.cls === 'over'
       ? tr('of_amt', { a: fmtWhole(s), b: fmtWhole(limit) })
       : (daysLeft ? tr('per_day_of', { day: fmtWhole(left / daysLeft), limit: fmtWhole(limit) }) : tr('of_amt', { a: fmtWhole(s), b: fmtWhole(limit) }));
-    const label = st.cls === 'over' ? tr('over_title') : pos.state === 'past' ? tr('pace_within') : tr(st.cls === 'warn' ? 'pace_ahead' : 'pace_ok');
+    // Only a budget that needs attention gets a status; "on pace" on every row is noise.
+    const label = st.cls === 'over' ? tr('over_title') : st.cls === 'warn' && pos.state !== 'past' ? tr('pace_ahead') : '';
     return `<button class="bud-row bud-row-btn" onclick="openBudgetSheet('${cat}')">
       <span class="tx-tile${catTint(c)}">${iconSvg(c.icon, 20)}</span>
       <span class="bud-body">
         <span class="bud-top"><span class="bud-name">${escapeHtml(c.label)}</span>
           <span class="bud-left${left < 0 ? ' over' : ''}">${mask(left < 0 ? '−' + fmt(-left) : fmt(left))} ${left < 0 ? '' : `<small>${tr('left_suffix')}</small>`}</span></span>
         <span class="bud-track"><span class="bud-fill ${st.cls}" style="width:${Math.min(st.pct, 1) * 100}%"></span>${pos.state === 'current' ? `<i class="bud-tick" style="left:${(pos.frac * 100).toFixed(1)}%"></i>` : ''}</span>
-        <span class="bud-foot"><span class="bud-status ${st.cls}">${label}</span><span>${mask(right)}</span></span>
+        <span class="bud-foot">${label ? `<span class="bud-status ${st.cls}">${label}</span>` : '<span></span>'}<span>${mask(right)}</span></span>
         ${carryLabel(carry)}
       </span>
     </button>`;

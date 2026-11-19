@@ -215,7 +215,7 @@ function billWhenLabel(iso) {
   if (diff === 0) return tr('bill_today');
   if (diff === 1) return tr('bill_tomorrow');
   if (diff <= 6) return tr('bill_in_days', { n: diff });
-  return d.toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
+  return ''; // further out, the date badge already says when
 }
 
 function renderRecurringDashboard() {
@@ -228,7 +228,7 @@ function renderRecurringDashboard() {
   const mask = v => balanceHidden ? '••••••' : v;
   const head = `<div class="sec-head">
       <h2><button class="sec-fold" data-fold="bills" onclick="toggleHomeFold('bills')" aria-expanded="true">${tr('upcoming_bills')}<span class="sec-fold-chev">${iconSvg('chevDown', 18)}</span></button></h2>
-      <button class="sec-link" onclick="openPlanTab('subs')">${due.length ? mask(tr(due.length === 1 ? 'bills_count_one' : 'bills_count', { n: due.length, amt: fmt(total) })) : tr('see_all')}</button>
+      <button class="sec-link" onclick="openPlanTab('subs')">${due.length ? mask(due.length > 4 ? tr('bills_count', { n: due.length, amt: fmt(total) }) : tr('bills_total', { amt: fmt(total) })) : tr('see_all')}</button>
     </div>`;
   if (!due.length) { wrap.innerHTML = head + `<div class="card list-card"><div class="list-empty">${tr('no_bills_left')}</div></div>`; return; }
   // Up to four rows, each with a calendar-style date badge; due within 2 days is highlighted.
@@ -239,7 +239,7 @@ function renderRecurringDashboard() {
     const mon = d.toLocaleDateString(dateLocale(), { month: 'short' }).replace('.', '');
     return `<button class="bill-row" onclick="openPlanTab('subs')">
       <span class="bill-date${soon ? ' soon' : ''}"><b>${d.getDate()}</b>${mon}</span>
-      <span class="tx-main"><span class="tx-title">${escapeHtml(b.r.name)}</span><span class="tx-sub${soon ? ' soon' : ''}">${billWhenLabel(b.date)}</span></span>
+      <span class="tx-main"><span class="tx-title">${escapeHtml(b.r.name)}</span>${billWhenLabel(b.date) ? `<span class="tx-sub${soon ? ' soon' : ''}">${billWhenLabel(b.date)}</span>` : ''}</span>
       <span class="tx-amt">${mask(fmt(b.amount))}</span>
     </button>`;
   }).join('')}</div>`;

@@ -86,13 +86,13 @@ function renderHeat(txs) {
   const sel = calSelectedDay
     ? `<span>${tr('showing_day', { day: entryDateLabel(calSelectedDay), amt: mask('−' + fmt(spent[+calSelectedDay.slice(8, 10)] || 0)) })}</span>
        <button type="button" class="chip heat-clear" onclick="selectCalDay(null)">${tr('clear')}</button>`
-    : `<span>${tr('tap_day_hint')}</span>`;
+    : '';
   document.getElementById('tx-heat').innerHTML = `
     <div class="heat-top"><h2>${tr('daily_spending')}</h2>
       <span class="heat-legend" aria-hidden="true">${tr('heat_less')}<i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i>${tr('heat_more')}</span></div>
     <div class="heat-week" aria-hidden="true">${weekdays}</div>
     <div class="heat-grid">${cells}</div>
-    <div class="heat-sel">${sel}</div>`;
+    ${sel ? `<div class="heat-sel">${sel}</div>` : ''}`;
 }
 
 // ── Swipe-to-reveal row actions ──────────────────────────
