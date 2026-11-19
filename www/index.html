@@ -38,7 +38,7 @@
     <div class="page-header home-header">
       <button class="profile-chip" onclick="showPage('you')" data-i18n-aria="you_open" aria-label="Profile and settings">
         <span class="profile-avatar" id="home-profile-icon"></span>
-        <span class="profile-text"><span class="profile-kicker" data-i18n="profile_label">Profile</span><span class="profile-name" id="home-profile-name">Personal</span></span>
+        <span class="profile-text"><span class="profile-name" id="home-profile-name">Personal</span></span>
         <span data-ico="chevDown" data-ico-size="14"></span>
       </button>
       <button class="header-icon-btn" onclick="toggleBalance()" data-i18n-aria="hide_amounts" aria-label="Hide amounts">
@@ -61,7 +61,7 @@
 
     <section class="card hero-card">
       <div class="hero-top">
-        <span class="kicker" data-i18n="running_balance">Running Balance</span>
+        <span class="kicker" data-i18n="running_balance">Running balance</span>
         <span class="hero-secondary" id="dash-balance-secondary"></span>
       </div>
       <div class="hero-amount" id="dash-balance">R$ 0,00</div>
@@ -273,7 +273,7 @@
         <button type="button" class="active" id="cat-tab-expense" onclick="setCatTab('expense')" data-i18n="cat_tab_expense">Expense</button>
         <button type="button" id="cat-tab-income" onclick="setCatTab('income')" data-i18n="cat_tab_income">Income</button>
       </div>
-      <p class="manage-note" data-i18n="cat_note">Built-in categories keep their own icons — these are the ones you created.</p>
+      <p class="manage-note" data-i18n="cat_note">Built-in categories keep their own icons. These are the ones you created.</p>
       <div id="cat-list-wrap"></div>
       <button class="dash-add" onclick="openCatSheet()" data-i18n="add_category_btn">+ Add category</button>
     </div>
@@ -318,7 +318,7 @@
     </section>
 
     <section class="home-section">
-      <div class="sec-head"><h2 data-i18n="last6">Last 6 months</h2><span class="sec-meta" data-i18n="tap_month">Tap a month</span></div>
+      <div class="sec-head"><h2 data-i18n="last6">Last 6 months</h2></div>
       <div class="card plan-card six-card" id="insights-six"></div>
     </section>
 
@@ -335,7 +335,7 @@
     <section class="home-section">
       <button class="card goal-card review-card review-hero" onclick="openReview()">
         <span class="you-pro-ico" data-ico="star" data-ico-size="22"></span>
-        <span class="goal-card-main"><span class="goal-card-name" id="insights-review-title">Year in review</span><span class="goal-card-sub" data-i18n="review_teaser_sub">A shareable recap of your year</span></span>
+        <span class="goal-card-main"><span class="goal-card-name" id="insights-review-title">Year in review</span></span>
         <span class="goal-card-chev" data-ico="chev" data-ico-size="18"></span>
       </button>
     </section>
@@ -463,7 +463,7 @@
           </div>
         </div>
         <button type="button" id="change-pin-btn" class="btn btn-outline" style="display:none;width:100%;margin-top:0" onclick="openPinSheet('change')" data-i18n="change_pin">Change PIN</button>
-        <p id="pin-note" style="display:none;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5" data-i18n="pin_note">Don't forget your PIN — it can't be recovered.</p>
+        <p id="pin-note" style="display:none;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5" data-i18n="pin_note">Don't forget your PIN. It can't be recovered.</p>
         <div class="lock-row lock-row-gap">
           <span data-i18n="hide_on_open">Always open with amounts hidden</span>
           <button type="button" id="hide-open-switch" class="switch" role="switch" aria-checked="false" data-i18n-aria="hide_on_open" aria-label="Always open with amounts hidden" onclick="setHideOnOpen(this.getAttribute('aria-checked') !== 'true')"><span class="knob"></span></button>
@@ -540,16 +540,16 @@
       <div class="pro-hero">
         <span class="pro-hero-ico" data-ico="sprout" data-ico-size="30"></span>
         <h2 data-i18n="pro_title">Centa Pro</h2>
-        <p class="pro-pitch" data-i18n="pro_pitch">Centa is free, with no ads or tracking. Pro is a way to support development — with a few extras as a thank-you.</p>
+        <p class="pro-pitch" data-i18n="pro_pitch">Centa is free, with no ads or tracking. Pro supports development and adds a few extras as a thank-you.</p>
       </div>
-      <div id="pro-unlocked-badge" class="pro-unlocked" style="display:none" data-i18n="pro_unlocked">Pro unlocked — thank you!</div>
+      <div id="pro-unlocked-badge" class="pro-unlocked" style="display:none" data-i18n="pro_unlocked">Pro unlocked. Thank you.</div>
       <div class="pro-feature" data-pro="themes" onclick="proThemesTap()">
         <span class="pro-emoji" data-ico="palette"></span>
         <div class="pro-info"><div class="pro-name" data-i18n="pro_f_themes_t">Premium accent colors</div><div class="pro-desc" data-i18n="pro_f_themes_s">Ocean, Sunset, Grape &amp; Sky</div></div>
       </div>
       <div class="pro-feature" data-pro="drive" onclick="proDriveTap()">
         <span class="pro-emoji" data-ico="cloud"></span>
-        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_drive_t">Auto-backup to Google Drive</div><div class="pro-desc" data-i18n="pro_f_drive_s">Your own Drive — Centa still has no servers</div></div>
+        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_drive_t">Auto-backup to Google Drive</div><div class="pro-desc" data-i18n="pro_f_drive_s">Your own Drive. Centa still has no servers</div></div>
       </div>
       <div class="pro-feature" data-pro="pdf" onclick="proPdfTap()">
         <span class="pro-emoji" data-ico="doc"></span>
@@ -744,7 +744,7 @@
       <div class="modal-handle"></div>
       <h2 data-i18n="about">About</h2>
       <p style="font-weight:600;margin-bottom:6px" onclick="devProTap()">Centa · v4.3</p>
-      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:16px" data-i18n="about_text">Your money, your data — everything stays on your device. No accounts, no tracking.</p>
+      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:16px" data-i18n="about_text">Your money, your data. Everything stays on your device. No accounts, no tracking.</p>
       <button class="btn btn-outline" onclick="closeSheet('sheet-about')" data-i18n="close">Close</button>
     </div>
   </div>
@@ -780,23 +780,14 @@
     <!-- 1 · welcome -->
     <div class="onb-step" id="onb-1">
       <span class="onb-logo" data-ico="sprout" data-ico-size="40"></span>
-      <h1 style="font-size:26px;font-weight:800;margin-bottom:8px" data-i18n="app_name">Centa</h1>
+      <h1 style="font-size:28px;font-weight:600;margin-bottom:8px" data-i18n="app_name">Centa</h1>
       <p style="color:var(--muted);font-size:15px;margin-bottom:32px;line-height:1.6" data-i18n-html="onb_sub">Your money, your data.<br>Everything stays on your device.</p>
-      <div style="width:100%;max-width:320px;text-align:left;margin-bottom:32px;display:flex;flex-direction:column;gap:20px">
-        <div style="display:flex;align-items:center;gap:14px">
-          <span class="onb-ico" data-ico="plus" data-ico-size="22"></span>
-          <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f1_t">Add transactions instantly</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f1_s">Income, expenses & savings in one tap</div></div>
-        </div>
-        <div style="display:flex;align-items:center;gap:14px">
-          <span class="onb-ico" data-ico="target" data-ico-size="22"></span>
-          <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f2_t">Plan with goals & budgets</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f2_s">Set targets and track subscriptions</div></div>
-        </div>
-        <div style="display:flex;align-items:center;gap:14px">
-          <span class="onb-ico" data-ico="chart" data-ico-size="22"></span>
-          <div><div style="font-weight:600;font-size:14px" data-i18n="onb_f3_t">Visualize your money</div><div style="color:var(--muted);font-size:13px" data-i18n="onb_f3_s">Charts & spending insights every month</div></div>
-        </div>
-      </div>
-      <button onclick="onbGo(2)" class="btn" style="width:100%;max-width:320px;font-size:17px" data-i18n="get_started">Get Started →</button>
+      <ul class="onb-features">
+        <li data-i18n="onb_f1_t">Log income, spending and what you save.</li>
+        <li data-i18n="onb_f2_t">Set budgets, goals and bills.</li>
+        <li data-i18n="onb_f3_t">See where your money went each month.</li>
+      </ul>
+      <button onclick="onbGo(2)" class="btn" style="width:100%;max-width:320px;font-size:17px" data-i18n="get_started">Get started</button>
     </div>
     <!-- 2 · language + currency (js/edit.js renders the lists) -->
     <div class="onb-step" id="onb-2">
@@ -811,7 +802,7 @@
     <!-- 3 · set up the month: each row opens the Plan sheet on top (js/plan-sheet.js) -->
     <div class="onb-step" id="onb-3">
       <h2 class="onb-title" data-i18n="onb3_title">Set up your month</h2>
-      <p class="onb-text" data-i18n="onb3_sub">All optional — change any of it later in Plan or You.</p>
+      <p class="onb-text" data-i18n="onb3_sub">All optional. You can change any of it later in Plan or You.</p>
       <div class="entry-fields" id="onb-money"></div>
       <div class="onb-label" data-i18n="onb_bills_label">Regular bills</div>
       <div class="cat-grid onb-bills" id="onb-bills"></div>
