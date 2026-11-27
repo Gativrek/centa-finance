@@ -780,3 +780,9 @@ html.locked #lock-overlay { display: flex; }
 /* v4.4: onboarding features as plain sentences (no icon tiles, no subtitles) */
 .onb-features { width: 100%; max-width: 320px; margin: 0 0 32px; padding: 16px 20px; list-style: none; text-align: left; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.4; color: var(--text); }
 .onb-features li + li { padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* v4.4: goal cells: the tile adds money, the pencil edits or removes the goal */
+.goal-cell { position: relative; display: flex; min-width: 0; }
+.goal-cell > .goal-tile { flex: 1; }
+.goal-edit { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: none; border-radius: 12px; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .15s ease-out; }
+.goal-edit:active { background: var(--surface2); }

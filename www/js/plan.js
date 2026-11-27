@@ -41,7 +41,13 @@ function renderGoalList() {
     return;
   }
   const C = 2 * Math.PI * 26;
-  const cards = active.map(g => {
+  // Each tile sits in a cell with its own edit button (a button can't hold another one).
+  const cell = (g, tile) => `<div class="goal-cell">${tile}
+    <button type="button" class="goal-edit" onclick="openEditGoal('${g.id}')" aria-label="${escapeHtml(tr('edit_goal_named', { name: g.name }))}">${iconSvg('pencil', 16)}</button></div>`;
+  const cards = active.map(g => cell(g, goalTileHtml(g)));
+  wrap.innerHTML = cards.join('') + `<button class="goal-tile goal-new" onclick="openGoalSheet()">${iconSvg('plus', 24)}<span>${tr('new_goal')}</span></button>`;
+
+  function goalTileHtml(g) {
     const prog = goalProgress(g.id);
     const pct  = g.target > 0 ? Math.min(prog / g.target, 1) : 0;
     const eta  = goalEta(g);
@@ -66,8 +72,31 @@ function renderGoalList() {
       <span class="goal-tile-amt">${mask(tr('of_amt', { a: fmtWhole(prog), b: fmtWhole(g.target) }))}</span>
       <span class="goal-tile-eta">${when}</span>
     </button>`;
+  }
+}
+
+// Remove a goal: it disappears from Plan, Home, the add sheet and reports. Money already
+// saved toward it stays in the history (it is hidden like an archived goal, so those
+// transactions keep its name). Undo from the toast puts it back.
+function removeGoal(id) {
+  const goal = state.goals.find(g => g.id === id);
+  if (!goal) return false;
+  const saved = goalProgress(id);
+  const msg = saved > 0
+    ? tr('confirm_del_goal_saved', { name: goal.name, amt: fmt(saved) })
+    : tr('confirm_del_goal', { name: goal.name });
+  if (!confirm(msg)) return false;
+  goal.archived = true;
+  save();
+  renderBudgets();
+  renderDashboard();
+  showToast(tr('toast_goal_removed'), () => {
+    goal.archived = false;
+    save();
+    renderBudgets();
+    renderDashboard();
   });
-  wrap.innerHTML = cards.join('') + `<button class="goal-tile goal-new" onclick="openGoalSheet()">${iconSvg('plus', 24)}<span>${tr('new_goal')}</span></button>`;
+  return true;
 }
 
 function archiveGoal(id) {

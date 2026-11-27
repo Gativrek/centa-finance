@@ -44,6 +44,16 @@ function openGoalSheet() {
   openPlanSheet();
 }
 
+function openEditGoal(id) {
+  const g = state.goals.find(x => x.id === id);
+  if (!g) return;
+  psReset('goal', id);
+  ps.name = g.name;
+  ps.icon = safeIcon(g.icon, ICON_DEFAULT.goal);
+  ps.cents = Math.round((g.target || 0) * 100);
+  openPlanSheet();
+}
+
 // preset (optional): { type, name, icon, cat, day } — onboarding's quick bills and paycheck.
 function openRecSheet(preset = {}) {
   psReset('bill', null);
@@ -152,7 +162,7 @@ function renderPsHead() {
   const editing = !!ps.id;
   const titles = {
     budget: editing ? 'edit_budget' : 'add_budget_title',
-    goal:   'new_goal',
+    goal:   editing ? 'edit_goal' : 'new_goal',
     bill:   ps.type === 'income' ? (editing ? 'ps_edit_income' : 'ps_new_income') : (editing ? 'ps_edit_bill' : 'ps_new_bill'),
     opening: 'ps_opening_title',
   };
@@ -160,6 +170,8 @@ function renderPsHead() {
   let actions = '';
   if (editing && ps.kind === 'budget') {
     actions = `<button type="button" class="header-icon-btn entry-del" onclick="psRemoveBudget()" aria-label="${tr('remove_budget')}">${iconSvg('trash', 20)}</button>`;
+  } else if (editing && ps.kind === 'goal') {
+    actions = `<button type="button" class="header-icon-btn entry-del" onclick="psDeleteGoal()" aria-label="${tr('remove_goal')}">${iconSvg('trash', 20)}</button>`;
   } else if (editing && ps.kind === 'bill') {
     const r = state.recurring.find(x => x.id === ps.id);
     const paused = r && !r.active;
@@ -378,6 +390,10 @@ function submitPlanSheet() {
     if (!ps.cat) return;
     state.budgets[ps.cat] = amount;
     toast = tr(ps.id ? 'toast_budget_saved' : 'toast_budget_set');
+  } else if (ps.kind === 'goal' && ps.id) {
+    const g = state.goals.find(x => x.id === ps.id);
+    if (g) Object.assign(g, { name, icon: safeIcon(ps.icon, ICON_DEFAULT.goal), target: amount });
+    toast = tr('toast_goal_saved');
   } else if (ps.kind === 'goal') {
     state.goals.push({
       id: 'goal_' + uid(), name, icon: safeIcon(ps.icon, ICON_DEFAULT.goal), target: amount,
@@ -425,6 +441,10 @@ function psRemoveBudget() {
   const cat = ps.id;
   closePlanSheet();
   removeBudget(cat);
+}
+
+function psDeleteGoal() {
+  if (removeGoal(ps.id)) closePlanSheet();
 }
 
 function psToggleBill() {
