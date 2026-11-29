@@ -66,6 +66,7 @@ const I18N = {
     budgets_used: '{pct}% used · {month}% of month', budgets_left: 'left of {amt}', left_suffix: 'left', per_day_of: '{day} a day · of {limit}',
     goals_saved: '{amt} saved · {n} active', goals_saved_one: '{amt} saved · 1 active', goal_eta_long: '{when} at {amt} a month', goal_reached_amt: '{amt} reached',
     goal_add_money: 'Save toward {name}', archive_short: 'Archive',
+    method_credit: 'Credit card', inst_label: 'Installments', inst_full: 'Paid in full', inst_value: '{n}x of {amt}', inst_per_month: '{amt} a month', inst_until: 'Last one in {month}', inst_of: 'Installment {n} of {of}', toast_inst_added: '{n} installments added', toast_inst_deleted: '{n} installments deleted',
     edit_goal: 'Edit goal', edit_goal_named: 'Edit {name}', remove_goal: 'Remove goal', toast_goal_saved: 'Goal updated', toast_goal_removed: 'Goal removed',
     confirm_del_goal: 'Remove "{name}"?', confirm_del_goal_saved: 'Remove "{name}"? The {amt} you saved toward it stays in your history.',
     bills_title: 'Bills & subscriptions', per_year: '{amt} a year', still_due: 'Still due in {month}', paused: 'Paused',
@@ -244,6 +245,7 @@ const I18N = {
     budgets_used: '{pct}% usado · {month}% do mês', budgets_left: 'restantes de {amt}', left_suffix: 'restam', per_day_of: '{day} por dia · de {limit}',
     goals_saved: '{amt} guardados · {n} ativas', goals_saved_one: '{amt} guardados · 1 ativa', goal_eta_long: '{when} com {amt} por mês', goal_reached_amt: '{amt} alcançados',
     goal_add_money: 'Guardar para {name}', archive_short: 'Arquivar',
+    method_credit: 'Cartão de crédito', inst_label: 'Parcelas', inst_full: 'À vista', inst_value: '{n}x de {amt}', inst_per_month: '{amt} por mês', inst_until: 'Última em {month}', inst_of: 'Parcela {n} de {of}', toast_inst_added: '{n} parcelas adicionadas', toast_inst_deleted: '{n} parcelas excluídas',
     edit_goal: 'Editar meta', edit_goal_named: 'Editar {name}', remove_goal: 'Remover meta', toast_goal_saved: 'Meta atualizada', toast_goal_removed: 'Meta removida',
     confirm_del_goal: 'Remover "{name}"?', confirm_del_goal_saved: 'Remover "{name}"? Os {amt} que você guardou para ela continuam no histórico.',
     bills_title: 'Contas e assinaturas', per_year: '{amt} por ano', still_due: 'Ainda vencem em {month}', paused: 'Pausada',
@@ -450,6 +452,7 @@ function methodInfo(id) {
   if (!id) return null;
   const m = (state.paymentMethods || []).find(x => x.id === id);
   if (!m) return null; // deleted method → treated as "none"
-  return { name: methodDisplayName(m), kind: m.kind, brand: m.brand || '', color: m.color || '#64748b', emoji: methodKindMeta(m.kind).emoji, icon: methodKindMeta(m.kind).icon };
+  return { name: methodDisplayName(m), kind: m.kind, brand: m.brand || '', color: m.color || '#64748b', emoji: methodKindMeta(m.kind).emoji, icon: methodKindMeta(m.kind).icon,
+    credit: m.kind === 'card' && !!m.credit };
 }
 

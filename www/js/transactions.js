@@ -172,18 +172,21 @@ function selectCalDay(iso) {
 
 let _deletedTx = null;
 
+// Deleting one installment deletes the whole purchase (all its months); Undo restores all.
 function deleteTx(id) {
   const tx = state.transactions.find(t => t.id === id);
   if (!tx) return;
-  _deletedTx = tx;
-  state.transactions = state.transactions.filter(t => t.id !== id);
+  const group = tx.installment && tx.installment.group;
+  const gone = group ? state.transactions.filter(t => t.installment && t.installment.group === group) : [tx];
+  _deletedTx = gone;
+  state.transactions = state.transactions.filter(t => !gone.includes(t));
   save();
   renderTransactions();
   renderPage('dashboard');
   const c = catInfo(tx.category);
-  showToast(tr('toast_tx_deleted', { name: c.label }), () => {
+  showToast(gone.length > 1 ? tr('toast_inst_deleted', { n: gone.length }) : tr('toast_tx_deleted', { name: c.label }), () => {
     if (!_deletedTx) return;
-    state.transactions.push(_deletedTx);
+    state.transactions.push(..._deletedTx);
     _deletedTx = null;
     save();
     renderPage(currentPage);

@@ -6,7 +6,10 @@
 // when editing, note) → save. Each row opens a small picker panel (#entry-picker)
 // inside the sheet. `entry.id` is null when adding and the transaction's id when editing.
 
-const entry = { id: null, type: 'expense', cents: 0, cat: null, date: '', method: null, picker: null };
+// inst: number of monthly installments for a new credit-card purchase (1 = paid in full).
+// instOf: the installment info of the transaction being edited ({ group, n, of }), if any.
+const entry = { id: null, type: 'expense', cents: 0, cat: null, date: '', method: null, picker: null, inst: 1, instOf: null };
+const INST_MAX = 12;
 const ENTRY_MAX_CENTS = 999999999; // R$ 9.999.999,99
 
 function isoDate(d) { return `${localYm(d)}-${String(d.getDate()).padStart(2, '0')}`; }
@@ -23,6 +26,32 @@ function entryCats(type) {
 }
 
 function entryShowsMethod() { return isPro() && (state.paymentMethods || []).length > 0; }
+
+// Installments: offered for a new expense paid with a credit card; an existing
+// installment shows which one it is ("2 de 3"), read-only.
+function entryCanSplit() {
+  const mi = methodInfo(entry.method);
+  return !entry.id && entry.type === 'expense' && entryShowsMethod() && !!(mi && mi.credit);
+}
+
+// Split a total in cents into n parts; the first carries the leftover cents.
+function splitCents(cents, n) {
+  const base = Math.floor(cents / n);
+  return Array.from({ length: n }, (_, i) => base + (i === 0 ? cents - base * n : 0));
+}
+
+// The same day k months later, clamped to that month's last day (31 Jan → 28/29 Feb).
+function isoAddMonths(iso, k) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const first = new Date(y, m - 1 + k, 1);
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  first.setDate(Math.min(d, last));
+  return isoDate(first);
+}
+
+function entryInstLabel(n) {
+  return n <= 1 ? tr('inst_full') : tr('inst_value', { n, amt: fmt(splitCents(entry.cents, n)[n - 1] / 100) });
+}
 function entryOtherProfiles() { return entry.id ? getProfiles().filter(p => p.id !== activeProfileId()) : []; }
 
 function initEntrySheet() {
@@ -42,6 +71,8 @@ function openEntry(id, preset) {
   entry.date   = tx ? tx.date : todayIso();
   entry.method = tx ? tx.method || null : null;
   entry.cat    = tx ? tx.category : (preset && preset.cat) || null; // null → first category
+  entry.inst   = 1;
+  entry.instOf = tx && tx.installment ? tx.installment : null;
   document.getElementById('entry-notes').value = tx ? (tx.notes || '') : '';
   document.getElementById('entry-title').textContent = tr(tx ? 'edit_transaction' : 'entry_new');
   syncEntryEditActions(tx);
@@ -133,6 +164,15 @@ function renderEntryPicker() {
         ${other ? `<span class="pick-check">${iconSvg('check', 18)}</span>` : iconSvg('calendar', 18)}
         <input type="date" id="entry-date" value="${entry.date}" max="9999-12-31" aria-label="${tr('pick_date')}" onchange="if(this.value)setEntryDate(this.value)">
       </label></div>`;
+  } else if (kind === 'inst') {
+    title.textContent = tr('inst_label');
+    const rows = [];
+    for (let n = 1; n <= INST_MAX; n++) {
+      rows.push(pickRow(entry.inst === n, `pickEntryInst(${n})`, `<span class="pick-lead inst-lead">${n}x</span>`,
+        n === 1 ? tr('inst_full') : tr('inst_per_month', { amt: fmt(splitCents(entry.cents, n)[n - 1] / 100) }),
+        n === 1 ? '' : tr('inst_until', { month: monthLabel(isoAddMonths(entry.date, n - 1).slice(0, 7)) })));
+    }
+    body.innerHTML = `<div class="pick-list">${rows.join('')}</div>`;
   } else if (kind === 'method') {
     title.textContent = tr('method_paid_with');
     const none = pickRow(!entry.method, "pickEntryMethod('')", `<span class="pick-lead">${iconSvg('x', 16)}</span>`, tr('method_none'));
@@ -152,6 +192,7 @@ function renderEntryPicker() {
 
 function pickEntryCat(id) { entry.cat = id; closeEntryPicker(); renderEntry(); }
 function pickEntryMethod(id) { entry.method = id || null; closeEntryPicker(); renderEntry(); }
+function pickEntryInst(n) { entry.inst = n; closeEntryPicker(); renderEntry(); }
 // 'today' | 'yesterday' | an ISO date from the native picker.
 function setEntryDate(which) {
   entry.date = which === 'today' ? todayIso() : which === 'yesterday' ? isoShift(todayIso(), -1) : which;
@@ -217,6 +258,17 @@ function renderEntry() {
   document.getElementById('entry-method-label').innerHTML = mi
     ? `<i class="entry-swatch" style="background:${mi.color}"></i>${escapeHtml(mi.name)}` : escapeHtml(tr('method_none'));
 
+  // Installments row: pick 1x–12x for a new credit purchase; read-only when editing one.
+  if (!entryCanSplit()) entry.inst = 1;
+  const instRow = document.getElementById('entry-f-inst');
+  const showInst = entryCanSplit() || !!(entry.id && entry.instOf);
+  instRow.style.display = showInst ? '' : 'none';
+  instRow.disabled = !!entry.id;
+  instRow.querySelector('.entry-f-chev').style.visibility = entry.id ? 'hidden' : '';
+  document.getElementById('entry-inst-label').textContent = entry.id && entry.instOf
+    ? tr('inst_of', { n: entry.instOf.n, of: entry.instOf.of })
+    : entryInstLabel(entry.inst);
+
   const prof = getProfiles().find(p => p.id === activeProfileId());
   document.getElementById('entry-f-profile').style.display = entryOtherProfiles().length ? '' : 'none';
   document.getElementById('entry-profile-label').textContent = prof ? prof.name : '';
@@ -242,6 +294,17 @@ function submitEntry() {
     if (!tx) return;
     Object.assign(tx, data);
     showToast(tr('toast_tx_updated'));
+  } else if (entry.inst > 1 && entryCanSplit()) {
+    // One transaction per month, each with its share; deleting one deletes them all.
+    const n = entry.inst;
+    const group = 'inst_' + uid();
+    splitCents(entry.cents, n).forEach((c, i) => state.transactions.push({
+      id: uid(), method: null, ...data,
+      amount: c / 100,
+      date: isoAddMonths(entry.date, i),
+      installment: { group, n: i + 1, of: n },
+    }));
+    showToast(tr('toast_inst_added', { n }));
   } else {
     state.transactions.push({ id: uid(), method: null, ...data });
     showToast(tr('toast_tx_added'));

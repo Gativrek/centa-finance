@@ -786,3 +786,9 @@ html.locked #lock-overlay { display: flex; }
 .goal-cell > .goal-tile { flex: 1; }
 .goal-edit { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: none; border-radius: 12px; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .15s ease-out; }
 .goal-edit:active { background: var(--surface2); }
+
+/* v4.4: credit-card switch on the card sheet; 1x–12x leads in the installments picker */
+.method-credit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.method-credit-row span { font-size: 14px; font-weight: 500; }
+.inst-lead { width: 36px; flex-shrink: 0; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text2); }
+.entry-field:disabled { cursor: default; opacity: 1; }

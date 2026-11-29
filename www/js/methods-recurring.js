@@ -39,7 +39,7 @@ function renderPaymentMethods() {
     return;
   }
   wrap.innerHTML = list.map(m => {
-    const sub = [methodKindLabel(m.kind), m.brand].filter(Boolean).join(' · ');
+    const sub = [m.kind === 'card' && m.credit ? tr('method_credit') : methodKindLabel(m.kind), m.brand].filter(Boolean).join(' · ');
     return `<div class="method-item">
       <div class="method-swatch" style="background:${m.color || '#64748b'}">${iconSvg(methodKindMeta(m.kind).icon, 18)}</div>
       <div class="method-main"><div class="method-name">${escapeHtml(methodDisplayName(m))}</div><div class="method-sub">${escapeHtml(sub)}</div></div>
@@ -62,6 +62,7 @@ function openMethodSheet(id) {
   const kindSel = document.getElementById('method-kind');
   kindSel.value  = m ? m.kind : 'card';
   kindSel.onchange = onMethodKindChange;
+  document.getElementById('method-credit').setAttribute('aria-checked', m && m.credit ? 'true' : 'false');
   onMethodKindChange();
   methodColor = m ? (m.color || METHOD_COLORS[0]) : METHOD_COLORS[0];
   syncMethodColorDots();
@@ -75,6 +76,8 @@ function onMethodKindChange() {
   const nameInput = document.getElementById('method-name');
   nameInput.required = methodNeedsName(kind);
   nameInput.placeholder = methodNeedsName(kind) ? tr('ph_method') : methodKindLabel(kind);
+  // Only cards can be credit cards (which unlocks installments in the add sheet).
+  document.getElementById('method-credit-group').style.display = kind === 'card' ? '' : 'none';
 }
 function pickMethodColor(c) { methodColor = c; syncMethodColorDots(); }
 function syncMethodColorDots() {
@@ -87,11 +90,12 @@ function submitMethod(e) {
   const kind  = document.getElementById('method-kind').value;
   if (methodNeedsName(kind) && !name) { showToast(tr('toast_enter_name')); return false; }
   const brand = document.getElementById('method-brand').value.trim();
+  const credit = kind === 'card' && document.getElementById('method-credit').getAttribute('aria-checked') === 'true';
   if (editingMethodId) {
     const m = state.paymentMethods.find(x => x.id === editingMethodId);
-    if (m) { m.name = name; m.kind = kind; m.brand = brand; m.color = methodColor; }
+    if (m) { m.name = name; m.kind = kind; m.brand = brand; m.color = methodColor; m.credit = credit; }
   } else {
-    state.paymentMethods.push({ id: 'pm_' + uid(), name, kind, brand, color: methodColor });
+    state.paymentMethods.push({ id: 'pm_' + uid(), name, kind, brand, color: methodColor, credit });
   }
   save();
   closeSheet('sheet-method');

@@ -43,6 +43,7 @@ function duplicateTx() {
   if (!tx) return;
   const copy = { ...tx, id: uid(), date: todayIso() };
   delete copy.recurringId; // a manual copy isn't an auto-billed subscription charge
+  delete copy.installment; // nor one month of an installment purchase
   state.transactions.push(copy);
   save();
   closeEntry();

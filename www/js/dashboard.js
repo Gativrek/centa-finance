@@ -180,7 +180,8 @@ function txRowHtml(t, opts = {}) {
   const mi = methodInfo(t.method);
   const note = (t.notes || '').replace(/^🔄\s*/, '');
   const title = note || c.label;
-  const sub = [note ? c.label : null, mi ? mi.name : null].filter(Boolean).join(' · ');
+  const inst = t.installment ? `${t.installment.n}/${t.installment.of}` : null;
+  const sub = [note ? c.label : null, mi ? mi.name : null, inst].filter(Boolean).join(' · ');
   const amt = t.type === 'income' ? '+' + fmt(t.amount) : t.type === 'savings' ? '→ ' + fmt(t.amount) : '−' + fmt(t.amount);
   const row = `<button class="tx-row${opts.swipe ? ' swipe-front' : ''}" onclick="openEditModal('${t.id}')">
     <span class="tx-tile ${t.type}${catTint(c)}">${iconSvg(c.icon, 20)}</span>
