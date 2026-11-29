@@ -27,11 +27,17 @@ function entryCats(type) {
 
 function entryShowsMethod() { return isPro() && (state.paymentMethods || []).length > 0; }
 
-// Installments: offered for a new expense paid with a credit card; an existing
-// installment shows which one it is ("2 de 3"), read-only.
+// Installments: offered for an expense paid with a credit card, new or already saved
+// (an older one-off purchase can be split later). Not for an existing installment,
+// which shows which one it is ("2 de 3") read-only, nor for an auto-billed bill charge.
 function entryCanSplit() {
   const mi = methodInfo(entry.method);
-  return !entry.id && entry.type === 'expense' && entryShowsMethod() && !!(mi && mi.credit);
+  if (entry.instOf) return false;
+  if (entry.id) {
+    const tx = state.transactions.find(t => t.id === entry.id);
+    if (!tx || tx.recurringId) return false;
+  }
+  return entry.type === 'expense' && entryShowsMethod() && !!(mi && mi.credit);
 }
 
 // Split a total in cents into n parts; the first carries the leftover cents.
@@ -261,11 +267,11 @@ function renderEntry() {
   // Installments row: pick 1x–12x for a new credit purchase; read-only when editing one.
   if (!entryCanSplit()) entry.inst = 1;
   const instRow = document.getElementById('entry-f-inst');
-  const showInst = entryCanSplit() || !!(entry.id && entry.instOf);
+  const showInst = entryCanSplit() || !!entry.instOf;
   instRow.style.display = showInst ? '' : 'none';
-  instRow.disabled = !!entry.id;
-  instRow.querySelector('.entry-f-chev').style.visibility = entry.id ? 'hidden' : '';
-  document.getElementById('entry-inst-label').textContent = entry.id && entry.instOf
+  instRow.disabled = !!entry.instOf;
+  instRow.querySelector('.entry-f-chev').style.visibility = entry.instOf ? 'hidden' : '';
+  document.getElementById('entry-inst-label').textContent = entry.instOf
     ? tr('inst_of', { n: entry.instOf.n, of: entry.instOf.of })
     : entryInstLabel(entry.inst);
 
@@ -289,22 +295,23 @@ function submitEntry() {
     notes:    document.getElementById('entry-notes').value.trim(),
   };
   if (isPro()) data.method = entry.method;
-  if (entry.id) {
+  if (entry.inst > 1 && entryCanSplit()) {
+    // One transaction per month, each with its share; deleting one deletes them all.
+    // Splitting a saved purchase keeps it as the first installment (same id) and adds the rest.
+    const n = entry.inst;
+    const group = 'inst_' + uid();
+    const existing = entry.id ? state.transactions.find(t => t.id === entry.id) : null;
+    splitCents(entry.cents, n).forEach((c, i) => {
+      const part = { ...data, amount: c / 100, date: isoAddMonths(entry.date, i), installment: { group, n: i + 1, of: n } };
+      if (i === 0 && existing) Object.assign(existing, part);
+      else state.transactions.push({ id: uid(), method: null, ...part });
+    });
+    showToast(tr('toast_inst_added', { n }));
+  } else if (entry.id) {
     const tx = state.transactions.find(t => t.id === entry.id);
     if (!tx) return;
     Object.assign(tx, data);
     showToast(tr('toast_tx_updated'));
-  } else if (entry.inst > 1 && entryCanSplit()) {
-    // One transaction per month, each with its share; deleting one deletes them all.
-    const n = entry.inst;
-    const group = 'inst_' + uid();
-    splitCents(entry.cents, n).forEach((c, i) => state.transactions.push({
-      id: uid(), method: null, ...data,
-      amount: c / 100,
-      date: isoAddMonths(entry.date, i),
-      installment: { group, n: i + 1, of: n },
-    }));
-    showToast(tr('toast_inst_added', { n }));
   } else {
     state.transactions.push({ id: uid(), method: null, ...data });
     showToast(tr('toast_tx_added'));
