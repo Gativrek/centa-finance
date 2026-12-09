@@ -20,3 +20,6 @@ keystore.properties
 
 # Release builds (scripts/release.sh)
 dist/
+
+# Private notes and docs (kept local, not published)
+docs/
