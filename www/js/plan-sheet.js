@@ -7,7 +7,7 @@
 // (#plan-sheet) serves four kinds:
 //   budget  — category (fixed when editing) · monthly limit
 //   goal    — icon + name · target
-//   bill    — icon + name · category · repeats · charge day · paid with (Pro); a Bill /
+//   bill    — icon + name · category · repeats · charge day · paid with; a Bill /
 //             Income switch makes it recurring income instead (the paycheck)
 //   opening — the profile's starting balance · as-of date (state.meta)
 
@@ -410,7 +410,7 @@ function submitPlanSheet() {
       dayOfMonth: ps.freq === 'weekly' ? null : ps.day,
       dayOfWeek:  ps.freq === 'weekly' ? ps.weekday : null,
       billMonth:  ps.freq === 'yearly' ? ps.month : null,
-      method:     isPro() && ps.type !== 'income' ? ps.method : null,
+      method:     ps.type !== 'income' ? ps.method : null,
       type:       ps.type === 'income' ? 'income' : 'expense',
     };
     const r = ps.id && state.recurring.find(x => x.id === ps.id);

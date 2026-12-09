@@ -34,8 +34,7 @@ const KEYS = {
   // stores are handled by storeKey()/PROFILE_STORES in profiles.js)
   profiles:          'ft_profiles',
   activeProfile:     'ft_activeProfile',
-  // Centa Pro
-  pro:               'ft_pro',
+  // Features that were Pro until v4.5 (now free)
   rollover:          'ft_rollover',
   driveBackupOn:     'ft_driveBackupOn',
   driveLastBackup:   'ft_driveLastBackup',
@@ -63,7 +62,7 @@ let state = {
   recurring:        [],   // subscription definitions
   recurringLog:     {},   // { 'rec_id': ['2026-05', ...] } — months already auto-added
   customCategories: { expense: [], income: [] },
-  paymentMethods:   [],   // Pro: { id, name, kind:'card'|'pix'|'cash'|'other', brand?, color? }
+  paymentMethods:   [],   // { id, name, kind:'card'|'pix'|'cash'|'other', brand?, color? }
   meta:             {},   // v4.3: { openingBalance, startDate:'YYYY-MM-DD' } — where this profile's story starts
   currentMonth: (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`)(new Date()), // YYYY-MM, local time
 };

@@ -22,11 +22,11 @@ function setCurrency(code) {
   renderDashboard();
 }
 
-// ── Secondary currency at live rates (Centa Pro) ─────────
+// ── Secondary currency at live rates ─────────────────────
 // Shows an "≈ $X" line on the balance card. The only network call: fetching a
 // public rate for the currency pair — no financial data ever leaves the device.
 // Cached daily; works offline on the last fetched rate.
-function secondaryCurrency() { return isPro() ? (localStorage.getItem(KEYS.secondaryCurrency) || '') : ''; }
+function secondaryCurrency() { return localStorage.getItem(KEYS.secondaryCurrency) || ''; }
 function cachedRates() { try { return JSON.parse(localStorage.getItem(KEYS.rateCache) || 'null'); } catch { return null; } }
 
 async function refreshRates() {
@@ -64,9 +64,7 @@ function syncSecondaryCurrencyUI() {
   if (!sel) return;
   sel.innerHTML = `<option value="">${tr('second_off')}</option>` +
     CURRENCIES.filter(c => c.code !== appCurrency).map(c => `<option value="${c.code}">${c.label}</option>`).join('');
-  sel.value = isPro() ? (localStorage.getItem(KEYS.secondaryCurrency) || '') : '';
-  const tag = document.getElementById('second-currency-pro-tag');
-  if (tag) tag.classList.toggle('hide', isPro());
+  sel.value = localStorage.getItem(KEYS.secondaryCurrency) || '';
 }
 
 // ── Theme & accent ───────────────────────────────────────
@@ -131,7 +129,6 @@ function syncSystemBars(force = true) {
 
 function setTheme(mode) { appTheme = mode;  localStorage.setItem(KEYS.theme, mode); applyTheme(); }
 function setAccent(a) {
-  if (PRO_ACCENTS.includes(a) && !requirePro('themes')) return;
   appAccent = a;
   localStorage.setItem(KEYS.accent, a);
   applyTheme();
@@ -139,12 +136,19 @@ function setAccent(a) {
 
 
 // ── You page ─────────────────────────────────────────────
-// Profiles, support card, data actions and preferences live here (v4.0 replaces the
+// Profiles, data actions and preferences live here (v4.0 replaces the
 // utility drawer + settings sheet). The preference controls keep their old ids, so the
-// wiring in boot.js / lock.js / pro.js is unchanged.
+// wiring in boot.js / lock.js is unchanged.
+
+// Re-renders the feature controls whose text or options are built in JS.
+function syncFeatureUI() {
+  syncRolloverUI();
+  renderPaymentMethods();
+  syncSecondaryCurrencyUI();
+}
 function renderYou() {
   updateProfileUI();
-  syncProUI();
+  syncFeatureUI();
   const sub = document.getElementById('you-drive-sub');
   if (sub) sub.textContent = localStorage.getItem(KEYS.driveBackupOn) === '1' ? driveLastLabel() : '';
 }

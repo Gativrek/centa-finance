@@ -25,7 +25,7 @@ function entryCats(type) {
     .map(g => ({ id: g.id, label: g.name, icon: safeIcon(g.icon, ICON_DEFAULT.goal) }))];
 }
 
-function entryShowsMethod() { return isPro() && (state.paymentMethods || []).length > 0; }
+function entryShowsMethod() { return (state.paymentMethods || []).length > 0; }
 
 // Installments: offered for an expense paid with a credit card, new or already saved
 // (an older one-off purchase can be split later). Not for an existing installment,
@@ -294,7 +294,7 @@ function submitEntry() {
     date:     entry.date,
     notes:    document.getElementById('entry-notes').value.trim(),
   };
-  if (isPro()) data.method = entry.method;
+  data.method = entry.method;
   if (entry.inst > 1 && entryCanSplit()) {
     // One transaction per month, each with its share; deleting one deletes them all.
     // Splitting a saved purchase keeps it as the first installment (same id) and adds the rest.

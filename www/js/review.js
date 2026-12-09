@@ -1,7 +1,7 @@
-// review.js — Year in Review shareable card (Pro)
+// review.js — Year in Review shareable card
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
-// ── Year in Review (Centa Pro) ────────────────────────────
+// ── Year in Review ────────────────────────────────────────
 // A shareable "wrapped"-style summary card, drawn as one self-contained SVG
 // (accent colors inlined so it rasterizes correctly), shared as a PNG via canvas.
 let reviewYearVal = null;
@@ -14,14 +14,7 @@ function defaultReviewYear() {
   return ys.length ? ys[ys.length - 1] : String(new Date().getFullYear());
 }
 
-function proReviewTap() {
-  if (!isPro()) return;      // free tap already has the panel open
-  closeSheet('sheet-pro');
-  openReview();
-}
-
 function openReview(year) {
-  if (!requirePro('review')) return;
   reviewYearVal = year || defaultReviewYear();
   renderReview();
   document.getElementById('review-overlay').classList.add('open');
@@ -47,7 +40,6 @@ function renderReviewBanner() {
     <button class="review-banner-main" onclick="openReviewBanner('${year}')">
       <span class="review-banner-ico">${iconSvg('star', 24)}</span>
       <span class="goal-card-main"><span class="goal-card-name">${tr('review_banner_title', { year })}</span><span class="goal-card-sub">${tr('review_banner_sub')}</span></span>
-      ${isPro() ? '' : '<span class="pro-tag">PRO</span>'}
     </button>
     <button class="review-banner-x" onclick="dismissReviewBanner('${year}')" aria-label="${tr('close')}">${iconSvg('x', 18)}</button>
   </div>`;
@@ -60,7 +52,7 @@ function dismissReviewBanner(year) {
 
 function openReviewBanner(year) {
   openReview(year);
-  if (isPro()) dismissReviewBanner(year); // seen; it stays on Insights
+  dismissReviewBanner(year); // seen; it stays on Insights
 }
 
 function closeReview() { document.getElementById('review-overlay').classList.remove('open'); }

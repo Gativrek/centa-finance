@@ -17,3 +17,6 @@ keystore.properties
 
 # Local overrides
 *.local
+
+# Release builds (scripts/release.sh)
+dist/

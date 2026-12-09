@@ -1,7 +1,7 @@
-// pdf.js — Monthly PDF report generation (Pro), self-contained via jsPDF
+// pdf.js — Monthly PDF report generation, self-contained via jsPDF
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
-// ── PDF monthly report (Centa Pro) ───────────────────────
+// ── PDF monthly report ───────────────────────────────────
 // Drawn with jsPDF vector primitives (vendored, offline). Helvetica is latin-1,
 // so emoji are stripped; colored markers stand in for category emoji.
 const PDF_INK = {
@@ -25,7 +25,6 @@ function pdfWedge(doc, cx, cy, r0, r1, a0, a1, color) {
 }
 
 async function exportPDF() {
-  if (!requirePro('pdf')) return;
   const ym  = state.currentMonth;
   const txs = txForMonth(ym).slice().sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   if (!txs.length) { showToast(tr('toast_no_export')); return; }

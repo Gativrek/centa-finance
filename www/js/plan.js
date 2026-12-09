@@ -130,13 +130,13 @@ function openSheet(id)  { document.getElementById(id).classList.add('open'); }
 function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
 
 
-// ── Budget rollover (Centa Pro) ──────────────────────────
+// ── Budget rollover ──────────────────────────────────────
 // Effective budget = base limit + last month's leftover (or minus overspend).
 // Computed on the fly — no stored state, so backups stay v3 and toggling is instant.
 // Single-month carry only: budgets have no start date, so cumulative rollover is
 // undefined without stored history. Carry is skipped if the previous month had no
 // activity at all (avoids a phantom double budget for a month you didn't use Centa).
-function rolloverOn() { return isPro() && localStorage.getItem(KEYS.rollover) === '1'; }
+function rolloverOn() { return localStorage.getItem(KEYS.rollover) === '1'; }
 
 function monthHasActivity(ym) { return state.transactions.some(t => t.date.startsWith(ym)); }
 
@@ -170,11 +170,9 @@ function syncRolloverUI() {
   const sw = document.getElementById('rollover-switch');
   if (!sw) return;
   sw.setAttribute('aria-checked', rolloverOn() ? 'true' : 'false');
-  document.getElementById('rollover-pro-tag').classList.toggle('hide', isPro());
 }
 
 function toggleRollover() {
-  if (!requirePro('rollover')) return;
   const on = localStorage.getItem(KEYS.rollover) !== '1';
   localStorage.setItem(KEYS.rollover, on ? '1' : '0');
   syncRolloverUI();

@@ -4,7 +4,7 @@
 // ── Profiles ─────────────────────────────────────────────
 // Each profile owns an isolated copy of the finance data (transactions, budgets,
 // goals, subscriptions, categories, payment methods). Everything else — currency,
-// language, theme, PIN, Pro entitlement — stays global across profiles.
+// language, theme, PIN — stays global across profiles.
 //
 // Zero-migration namespacing: the DEFAULT profile keeps the original unprefixed
 // keys (`ft_transactions`, …), so an existing install's data simply becomes its

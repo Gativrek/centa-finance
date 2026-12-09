@@ -258,7 +258,7 @@ async function lockKey(k) {
 
 // ── Erase data ───────────────────────────────────────────
 // Scope 'profile' empties the active profile (it and all settings stay); 'all' clears
-// every profile and setting from this phone, keeping only the Centa Pro purchase flag.
+// every profile and setting from this phone.
 // Two warnings, then the PIN when the lock is on. Exported files and the Drive backup
 // are untouched (the sheet says so).
 let eraseScope = 'profile';
@@ -285,7 +285,6 @@ function renderErase(step) {
     b.querySelector('.pick-check').style.visibility = on ? 'visible' : 'hidden';
   });
   document.getElementById('erase-keep').textContent = tr('erase_b1b') + (!all && driveOn ? ' ' + tr('erase_drive_pause') : '');
-  document.getElementById('erase-pro').style.display = all && isPro() ? '' : 'none';
   document.getElementById('erase-b2').innerHTML = all ? tr('erase_b2') : tr('erase_b2_profile', { name });
   document.getElementById('erase-confirm').innerHTML = all ? tr('erase_confirm') : tr('erase_confirm_profile', { name });
 }
@@ -313,9 +312,7 @@ function eraseProfileData() {
 
 async function eraseAllData() {
   try { const SL = socialPlugin(); if (SL && localStorage.getItem(KEYS.driveBackupOn) === '1') await SL.logout({ provider: 'google' }); } catch (e) {}
-  const pro = localStorage.getItem(KEYS.pro);
   localStorage.clear();
-  if (pro) localStorage.setItem(KEYS.pro, pro);
   location.reload(); // starts over at onboarding
 }
 

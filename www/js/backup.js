@@ -1,4 +1,4 @@
-// backup.js — Toast helper, JSON backup/restore, Google Drive backup (Pro)
+// backup.js — Toast helper, JSON backup/restore, Google Drive backup
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
 // ── Toast ────────────────────────────────────────────────
@@ -200,7 +200,7 @@ async function toggleBackupPw() {
   }
   syncBackupPwUI();
   // Replace the Drive copy right away, so it matches the new setting.
-  if (isPro() && localStorage.getItem(KEYS.driveBackupOn) === '1') backupToDrive(true);
+  if (localStorage.getItem(KEYS.driveBackupOn) === '1') backupToDrive(true);
 }
 
 function syncBackupPwUI() {
@@ -232,7 +232,7 @@ function importBackup(e) {
   e.target.value = '';
 }
 
-// ── Google Drive backup (Centa Pro) ───────────────────────
+// ── Google Drive backup ───────────────────────────────────
 // Backups live in the private appDataFolder of the USER's own Drive — Centa has no
 // server and can't read the rest of their Drive. Only sign-in is native (yields an
 // access token); upload/list/download are plain fetch to the Drive REST API.
@@ -317,7 +317,6 @@ async function driveDownload(token) {
 }
 
 async function backupToDrive(silent) {
-  if (!isPro()) return false;
   try {
     const token = await driveGetAccessToken(!silent);
     if (!token) throw new Error('drive-no-token');
@@ -353,7 +352,6 @@ async function restoreFromDrive() {
 }
 
 async function toggleDrive() {
-  if (!requirePro('drive')) return;
   const turningOn = localStorage.getItem(KEYS.driveBackupOn) !== '1';
   if (turningOn) {
     const ok = await backupToDrive(false); // interactive sign-in + first backup
@@ -369,7 +367,7 @@ async function toggleDrive() {
 // Debounced auto-backup: fired from save() when enabled; silent (never pops sign-in).
 let _driveTimer;
 function maybeScheduleDrive() {
-  if (!(isPro() && localStorage.getItem(KEYS.driveBackupOn) === '1')) return;
+  if (localStorage.getItem(KEYS.driveBackupOn) !== '1') return;
   clearTimeout(_driveTimer);
   _driveTimer = setTimeout(() => backupToDrive(true), 30000);
 }
@@ -387,13 +385,7 @@ function syncDriveUI() {
   if (last) last.textContent = driveLastLabel();
 }
 
-function proDriveTap() {
-  if (!isPro()) return;
-  closeSheet('sheet-pro');
-  openDriveSheet();
-}
 function openDriveSheet() {
-  if (!requirePro('drive')) return;
   syncDriveUI();
   openSheet('sheet-drive');
 }

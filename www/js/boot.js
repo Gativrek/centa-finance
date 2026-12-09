@@ -54,11 +54,10 @@ document.addEventListener('DOMContentLoaded', () => {
   curSel.value = appCurrency;
   curSel.addEventListener('change', () => { setCurrency(curSel.value); syncSecondaryCurrencyUI(); });
 
-  // Secondary currency selector (Pro — live-rate display)
+  // Secondary currency selector (live-rate display)
   const secSel = document.getElementById('setting-second-currency');
   syncSecondaryCurrencyUI();
   secSel.addEventListener('change', () => {
-    if (!isPro()) { secSel.value = ''; requirePro('currency'); return; }
     setSecondaryCurrency(secSel.value);
   });
   refreshRates(); // warm the cache on boot if enabled
@@ -90,11 +89,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   fillStaticIcons();
   applyStaticI18n();
-  syncProUI();
+  syncFeatureUI();
   initLock();
   syncBackupPwUI();
   checkOnboarding();
   syncEyeIcon();
   showPage('dashboard');
-  initBilling(); // sync entitlement from Play + fetch price (native builds only)
 });

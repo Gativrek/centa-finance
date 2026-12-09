@@ -1,4 +1,4 @@
-// csv.js — CSV import (free): parse, map columns, preview, dedupe, import
+// csv.js — CSV import: parse, map columns, preview, dedupe, import
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
 // ── CSV import (free) ─────────────────────────────────────

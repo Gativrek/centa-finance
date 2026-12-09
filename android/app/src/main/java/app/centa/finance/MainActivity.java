@@ -32,7 +32,6 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     public void onCreate(Bundle savedInstanceState) {
         // Register custom plugins before the bridge initializes them.
         registerPlugin(FileSaver.class);
-        registerPlugin(Billing.class);
         registerPlugin(SystemBars.class);
 
         // ⚠️  MUST come before super.onCreate() so the window flag is set

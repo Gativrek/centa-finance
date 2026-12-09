@@ -1,37 +1,14 @@
-// methods-recurring.js — Payment-method management (Pro) + recurring subscriptions
+// methods-recurring.js — Payment-method management + recurring subscriptions
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
-// ── Payment methods: management + selectors (Centa Pro) ──
+// ── Payment methods: management + selectors ──
 let editingMethodId = null;
 let methodColor = METHOD_COLORS[0];
-
-function proCardsTap() {
-  if (!isPro()) return;
-  closeSheet('sheet-pro');
-  openManage('methods');
-}
-
-function proRolloverTap() {
-  if (!isPro()) return;
-  closeSheet('sheet-pro');
-  showPage('budgets');
-  setPlanTab('budgets');
-}
 
 function renderPaymentMethods() {
   const wrap = document.getElementById('method-list');
   const addBtn = document.getElementById('method-add-btn');
   if (!wrap) return;
-  if (!isPro()) {
-    if (addBtn) addBtn.style.display = 'none';
-    wrap.innerHTML = `<div class="card card-sm" style="text-align:center;padding:20px">
-      <div class="plan-empty">${iconSvg('card', 30)}</div>
-      <div style="font-weight:700;margin-bottom:4px">${tr('pro_f_cards_t')}</div>
-      <div style="font-size:13px;color:var(--muted);margin:0 auto 14px;line-height:1.5;max-width:260px">${tr('methods_pro_blurb')}</div>
-      <button class="btn" onclick="openProPanel('cards')">${tr('pro_get')}</button>
-    </div>`;
-    return;
-  }
   if (addBtn) addBtn.style.display = '';
   const list = state.paymentMethods || [];
   if (!list.length) {
@@ -50,7 +27,6 @@ function renderPaymentMethods() {
 }
 
 function openMethodSheet(id) {
-  if (!requirePro('cards')) return;
   editingMethodId = id || null;
   document.getElementById('method-kind').innerHTML =
     METHOD_KINDS.map(k => `<option value="${k.id}">${appLang === 'pt' ? k.pt : k.en}</option>`).join('');

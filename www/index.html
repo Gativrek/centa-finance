@@ -256,7 +256,7 @@
       <div class="card plan-card">
         <div id="budget-summary"></div>
         <div class="plan-rollover">
-          <span><span data-i18n="rollover_label">Roll over unused budget</span> <span class="pro-tag" id="rollover-pro-tag">PRO</span></span>
+          <span><span data-i18n="rollover_label">Roll over unused budget</span></span>
           <button type="button" id="rollover-switch" class="switch switch-sm" role="switch" aria-checked="false" onclick="toggleRollover()" data-i18n-aria="rollover_label" aria-label="Roll over unused budget"><span class="knob"></span></button>
         </div>
       </div>
@@ -328,7 +328,7 @@
     </section>
 
     <section class="home-section" id="insights-cards" style="display:none">
-      <div class="sec-head"><h2 data-i18n="by_card">By card</h2><span class="pro-tag">PRO</span></div>
+      <div class="sec-head"><h2 data-i18n="by_card">By card</h2></div>
       <div class="card plan-card" id="insights-cards-body"></div>
     </section>
 
@@ -346,7 +346,7 @@
     </section>
   </div>
 
-  <!-- ── YOU: profiles, support, data, preferences (replaces drawer + settings sheet) ── -->
+  <!-- ── YOU: profiles, data, preferences (replaces drawer + settings sheet) ── -->
   <div id="page-you" class="page">
     <div class="page-header you-header">
       <button class="header-icon-btn" onclick="showPage('dashboard')" data-i18n-aria="back" aria-label="Back"><span data-ico="back" data-ico-size="22"></span></button>
@@ -356,18 +356,6 @@
     <div class="card you-card">
       <div class="you-label" data-i18n="profiles">Profiles</div>
       <div class="you-profiles" id="you-profiles"></div>
-    </div>
-
-    <div class="card you-card you-pro">
-      <div class="you-pro-head">
-        <span class="you-pro-ico" data-ico="sprout" data-ico-size="22"></span>
-        <div>
-          <div class="you-pro-title" data-i18n="you_support_title">Support Centa</div>
-          <div class="you-pro-sub" data-i18n="you_support_sub">One-time · no ads, no tracking, ever</div>
-        </div>
-      </div>
-      <p class="you-pro-body" id="you-pro-body" data-i18n="you_support_body">Everything you use today stays free.</p>
-      <button class="btn" id="you-pro-btn" onclick="openProPanel()" data-i18n="pro_cta">Support &amp; unlock</button>
     </div>
 
     <h2 class="you-section" data-i18n="you_manage">Manage</h2>
@@ -428,7 +416,7 @@
       </div>
       <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="currency_note">Changes how amounts are displayed. Your existing amounts aren't converted.</p>
       <div class="form-group">
-        <label><span data-i18n="second_currency">Also show in</span> <span class="pro-tag" id="second-currency-pro-tag">PRO</span></label>
+        <label><span data-i18n="second_currency">Also show in</span></label>
         <select id="setting-second-currency"></select>
       </div>
       <p style="font-size:12px;color:var(--muted);margin:-4px 0 14px;line-height:1.5" data-i18n="second_currency_note">Shows your balance converted at today's rate. Needs internet to update.</p>
@@ -535,49 +523,6 @@
         <button type="button" class="btn btn-outline" id="prof-cancel-edit" onclick="resetProfileForm()" data-i18n="cancel" style="display:none">Cancel</button>
       </form>
       <button class="btn btn-outline" onclick="closeSheet('sheet-profiles')" data-i18n="done">Done</button>
-    </div>
-  </div>
-
-  <!-- ── CENTA PRO SHEET ── -->
-  <div id="sheet-pro" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-pro')">
-    <div class="modal">
-      <div class="modal-handle"></div>
-      <div class="pro-hero">
-        <span class="pro-hero-ico" data-ico="sprout" data-ico-size="30"></span>
-        <h2 data-i18n="pro_title">Centa Pro</h2>
-        <p class="pro-pitch" data-i18n="pro_pitch">Centa is free, with no ads or tracking. Pro supports development and adds a few extras as a thank-you.</p>
-      </div>
-      <div id="pro-unlocked-badge" class="pro-unlocked" style="display:none" data-i18n="pro_unlocked">Pro unlocked. Thank you.</div>
-      <div class="pro-feature" data-pro="themes" onclick="proThemesTap()">
-        <span class="pro-emoji" data-ico="palette"></span>
-        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_themes_t">Premium accent colors</div><div class="pro-desc" data-i18n="pro_f_themes_s">Ocean, Sunset, Grape &amp; Sky</div></div>
-      </div>
-      <div class="pro-feature" data-pro="drive" onclick="proDriveTap()">
-        <span class="pro-emoji" data-ico="cloud"></span>
-        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_drive_t">Auto-backup to Google Drive</div><div class="pro-desc" data-i18n="pro_f_drive_s">Your own Drive. Centa still has no servers</div></div>
-      </div>
-      <div class="pro-feature" data-pro="pdf" onclick="proPdfTap()">
-        <span class="pro-emoji" data-ico="doc"></span>
-        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_pdf_t">PDF monthly report</div><div class="pro-desc" data-i18n="pro_f_pdf_s">A polished statement you can share</div></div>
-      </div>
-      <div class="pro-feature" data-pro="cards" onclick="proCardsTap()">
-        <span class="pro-emoji" data-ico="card"></span>
-        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_cards_t">Cards &amp; payment methods</div><div class="pro-desc" data-i18n="pro_f_cards_s">Tag each spend: card, PIX, cash</div></div>
-      </div>
-      <div class="pro-feature" data-pro="rollover" onclick="proRolloverTap()">
-        <span class="pro-emoji" data-ico="repeat"></span>
-        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_roll_t">Budget rollover</div><div class="pro-desc" data-i18n="pro_f_roll_s">Unspent budget carries into next month</div></div>
-      </div>
-      <div class="pro-feature" data-pro="review" onclick="proReviewTap()">
-        <span class="pro-emoji" data-ico="star"></span>
-        <div class="pro-info"><div class="pro-name" data-i18n="pro_f_review_t">Year in review</div><div class="pro-desc" data-i18n="pro_f_review_s">Your money story, wrapped up yearly</div></div>
-      </div>
-      <div id="pro-cta-wrap">
-        <button class="btn" onclick="buyPro()" data-i18n="pro_cta">Support &amp; unlock</button>
-        <button class="btn btn-outline" onclick="restorePro()" data-i18n="pro_restore">Restore purchase</button>
-      </div>
-      <p class="pro-free-note" data-i18n="pro_free_note">Everything you already use stays free, forever.</p>
-      <button class="btn btn-outline" onclick="closeSheet('sheet-pro')" data-i18n="close">Close</button>
     </div>
   </div>
 
@@ -732,8 +677,7 @@
           </button>
         </div>
         <p class="erase-text" id="erase-keep"></p>
-        <p class="erase-text" id="erase-pro" data-i18n="erase_pro">Centa Pro stays unlocked.</p>
-        <button class="btn btn-outline" onclick="exportBackup()" data-i18n="erase_backup_first">Export a backup first</button>
+          <button class="btn btn-outline" onclick="exportBackup()" data-i18n="erase_backup_first">Export a backup first</button>
         <button class="btn btn-solid-danger" onclick="openErase(2)" data-i18n="erase_continue">Continue</button>
         <button class="btn btn-outline" onclick="closeSheet('sheet-erase')" data-i18n="cancel">Cancel</button>
       </div>
@@ -752,8 +696,9 @@
     <div class="modal">
       <div class="modal-handle"></div>
       <h2 data-i18n="about">About</h2>
-      <p style="font-weight:600;margin-bottom:6px" onclick="devProTap()">Centa · v4.4</p>
-      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:16px" data-i18n="about_text">Your money, your data. Everything stays on your device. No accounts, no tracking.</p>
+      <p style="font-weight:600;margin-bottom:6px">Centa · v4.4</p>
+      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:16px" data-i18n="about_text">Your money, your data. Everything stays on your device. No accounts, no tracking. Free and open source.</p>
+      <a class="btn btn-outline about-link" href="https://github.com/Gativrek/centa-finance" target="_blank" rel="noopener"><span data-ico="code" data-ico-size="18"></span><span data-i18n="source_code">Source code and updates</span></a>
       <button class="btn btn-outline" onclick="closeSheet('sheet-about')" data-i18n="close">Close</button>
     </div>
   </div>
@@ -857,7 +802,6 @@
 <script src="js/i18n.js"></script>
 <script src="js/profiles.js"></script>
 <script src="js/settings.js"></script>
-<script src="js/pro.js"></script>
 <script src="js/lock.js"></script>
 <script src="js/core.js"></script>
 <script src="js/dashboard.js"></script>

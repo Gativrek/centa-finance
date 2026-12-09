@@ -252,13 +252,13 @@ function renderSixMonths(ym) {
 
 function pickInsightsMonth(i) { insightsSel = i; renderSixMonths(state.currentMonth); }
 
-// Spending per card / payment method (Pro), in each method's own color.
+// Spending per card / payment method, in each method's own color.
 function renderByCard(ym) {
   const sec = document.getElementById('insights-cards');
   const by = {};
   txForMonth(ym).filter(t => t.type === 'expense' && methodInfo(t.method)).forEach(t => { by[t.method] = (by[t.method] || 0) + t.amount; });
   const ids = Object.keys(by).sort((a, b) => by[b] - by[a]);
-  if (!isPro() || !ids.length) { sec.style.display = 'none'; return; }
+  if (!ids.length) { sec.style.display = 'none'; return; }
   sec.style.display = '';
   const total = ids.reduce((a, id) => a + by[id], 0);
   const mask = v => balanceHidden ? '••••••' : v;
