@@ -257,7 +257,8 @@ async function lockKey(k) {
 }
 
 // ── Erase data ───────────────────────────────────────────
-// Scope 'profile' empties the active profile (it and all settings stay); 'all' clears
+// Scope 'profile' empties the active profile (it and all settings stay); 'delete' removes
+// the active profile and its data (offered only with 2+ profiles); 'all' clears
 // every profile and setting from this phone.
 // Two warnings, then the PIN when the lock is on. Exported files and the Drive backup
 // are untouched (the sheet says so).
@@ -274,10 +275,14 @@ function setEraseScope(scope) { eraseScope = scope; renderErase(1); }
 function renderErase(step) {
   const name = escapeHtml((activeProfile() || {}).name || '');
   const all = eraseScope === 'all';
+  const del = eraseScope === 'delete';
+  const canDelete = getProfiles().length > 1;
   const driveOn = localStorage.getItem(KEYS.driveBackupOn) === '1';
   document.getElementById('erase-step1').style.display = step === 1 ? '' : 'none';
   document.getElementById('erase-step2').style.display = step === 2 ? '' : 'none';
   document.getElementById('erase-scope-profile').innerHTML = tr('erase_scope_profile', { name });
+  document.getElementById('erase-scope-delete').innerHTML = tr('erase_scope_delete', { name });
+  document.getElementById('erase-scope-delete-row').style.display = canDelete ? '' : 'none';
   document.querySelectorAll('#erase-scope .pick-row').forEach(b => {
     const on = b.dataset.scope === eraseScope;
     b.classList.toggle('active', on);
@@ -285,8 +290,8 @@ function renderErase(step) {
     b.querySelector('.pick-check').style.visibility = on ? 'visible' : 'hidden';
   });
   document.getElementById('erase-keep').textContent = tr('erase_b1b') + (!all && driveOn ? ' ' + tr('erase_drive_pause') : '');
-  document.getElementById('erase-b2').innerHTML = all ? tr('erase_b2') : tr('erase_b2_profile', { name });
-  document.getElementById('erase-confirm').innerHTML = all ? tr('erase_confirm') : tr('erase_confirm_profile', { name });
+  document.getElementById('erase-b2').innerHTML = all ? tr('erase_b2') : del ? tr('erase_b2_delete', { name }) : tr('erase_b2_profile', { name });
+  document.getElementById('erase-confirm').innerHTML = all ? tr('erase_confirm') : del ? tr('erase_confirm_delete', { name }) : tr('erase_confirm_profile', { name });
 }
 
 function confirmErase() {
@@ -295,7 +300,11 @@ function confirmErase() {
   else runErase();
 }
 
-function runErase() { if (eraseScope === 'all') eraseAllData(); else eraseProfileData(); }
+function runErase() {
+  if (eraseScope === 'all') eraseAllData();
+  else if (eraseScope === 'delete') deleteActiveProfile();
+  else eraseProfileData();
+}
 
 // Empties the active profile's stores; the profile entry and every setting stay.
 function eraseProfileData() {
@@ -308,6 +317,19 @@ function eraseProfileData() {
   switchProfile(activeProfileId()); // reloads the (now empty) stores and re-renders
   showPage('dashboard');
   showToast(tr('toast_profile_erased', { name: p ? p.name : '' }));
+}
+
+// Deletes the active profile and its stores, then opens the first remaining profile.
+function deleteActiveProfile() {
+  const p = activeProfile();
+  if (!p || getProfiles().length <= 1) return;
+  if (localStorage.getItem(KEYS.driveBackupOn) === '1') { // keep the Drive copy as it was
+    localStorage.setItem(KEYS.driveBackupOn, '0');
+    syncDriveUI();
+  }
+  if (!removeProfile(p.id)) return;
+  showPage('dashboard');
+  showToast(tr('toast_profile_deleted', { name: p.name }));
 }
 
 async function eraseAllData() {

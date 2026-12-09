@@ -76,14 +76,23 @@ function renameProfile(id, name, icon) {
 }
 
 function deleteProfile(id) {
-  let profs = getProfiles();
+  const profs = getProfiles();
   if (profs.length <= 1) return; // never orphan the user — keep at least one profile
   if (!confirm(tr('confirm_del_profile', { name: (profs.find(p => p.id === id) || {}).name || '' }))) return;
+  removeProfile(id);
+}
+
+// Drops a profile and its stores, with no confirmation (callers confirm first).
+// Also used by Erase data › Delete this profile (lock.js).
+function removeProfile(id) {
+  let profs = getProfiles();
+  if (profs.length <= 1 || !profs.some(p => p.id === id)) return false;
   PROFILE_STORES.forEach(store => localStorage.removeItem(storeKey(store, id))); // drop its data
   profs = profs.filter(p => p.id !== id);
   localStorage.setItem(KEYS.profiles, JSON.stringify(profs));
   if (activeProfileId() === id) switchProfile(profs[0].id);
   else { renderProfilesSheet(); updateProfileUI(); }
+  return true;
 }
 
 function switchProfile(id) {

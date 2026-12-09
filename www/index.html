@@ -659,7 +659,7 @@
     </div>
   </div>
 
-  <!-- ── ERASE ALL DATA (js/lock.js): two warnings, then the PIN when set ── -->
+  <!-- ── ERASE DATA (js/lock.js): empty a profile, delete it, or erase everything; two warnings, then the PIN when set ── -->
   <div id="sheet-erase" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-erase')">
     <div class="modal">
       <div class="modal-handle"></div>
@@ -669,6 +669,10 @@
         <div class="pick-list erase-scope" id="erase-scope" role="radiogroup" data-i18n-aria="erase_t1" aria-label="Erase data?">
           <button type="button" class="pick-row" role="radio" data-scope="profile" onclick="setEraseScope('profile')">
             <span class="pick-text"><span id="erase-scope-profile"></span><span class="pick-sub" data-i18n="erase_scope_profile_sub">Its transactions, budgets, goals, bills, categories and cards. The profile and your settings stay.</span></span>
+            <span class="pick-check" data-ico="check" data-ico-size="18"></span>
+          </button>
+          <button type="button" class="pick-row" role="radio" data-scope="delete" id="erase-scope-delete-row" onclick="setEraseScope('delete')">
+            <span class="pick-text"><span id="erase-scope-delete"></span><span class="pick-sub" data-i18n="erase_scope_delete_sub">The profile and all its data. Your other profiles stay.</span></span>
             <span class="pick-check" data-ico="check" data-ico-size="18"></span>
           </button>
           <button type="button" class="pick-row" role="radio" data-scope="all" onclick="setEraseScope('all')">
