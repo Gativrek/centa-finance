@@ -1,6 +1,6 @@
 {
   "name": "finance-app",
-  "version": "1.0.0",
+  "version": "4.5.0",
   "description": "Personal finance tracker Android app",
   "scripts": {
     "sync": "npx cap sync android"
