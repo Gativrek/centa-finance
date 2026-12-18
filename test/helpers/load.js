@@ -94,7 +94,8 @@ function loadApp({ storage = {}, quiet = true, now = null } = {}) {
     location: { reload() {}, href: 'http://localhost/' },
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
-    requestAnimationFrame: () => 0,
+    requestAnimationFrame: () => 0, cancelAnimationFrame() {},
+    performance: globalThis.performance,
     alert() {}, confirm: () => true, prompt: () => null,
     fetch: async () => { throw new Error('no network in tests'); },
     console: quiet ? { ...console, error() {}, warn() {} } : console,
@@ -117,4 +118,8 @@ function loadApp({ storage = {}, quiet = true, now = null } = {}) {
   return context;
 }
 
-module.exports = { loadApp, MemoryStorage };
+// Values from the app have the vm context's Array/Object prototypes, so deepStrictEqual
+// against test literals fails; compare plain JSON copies instead.
+const plain = v => JSON.parse(JSON.stringify(v));
+
+module.exports = { loadApp, MemoryStorage, plain };
