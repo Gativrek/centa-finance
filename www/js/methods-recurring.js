@@ -118,12 +118,13 @@ function recurringDue(r, today) {
     const occ = new Date(today);
     occ.setHours(0, 0, 0, 0);
     occ.setDate(today.getDate() - ((today.getDay() - wd + 7) % 7)); // most recent billing weekday
-    return { period: 'W' + occ.toISOString().slice(0, 10), reached: true, date: occ.toISOString().slice(0, 10) };
+    const iso = isoDate(occ); // local date: toISOString() is UTC and shifts the day east of UTC
+    return { period: 'W' + iso, reached: true, date: iso };
   }
   const mo = today.getMonth() + 1;
   const lastDay = new Date(y, mo, 0).getDate();
   const day = Math.min(r.dayOfMonth || 1, lastDay);
-  const ym = today.toISOString().slice(0, 7);
+  const ym = localYm(today); // local month: toISOString() is UTC, a month ahead late on the last day in UTC-3
   return { period: ym, reached: today.getDate() >= day, date: `${ym}-${String(day).padStart(2, '0')}` };
 }
 

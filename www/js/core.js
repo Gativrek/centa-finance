@@ -30,7 +30,7 @@ function startIso() {
 // Opening balance + every transaction up to the last day of `ym` (YYYY-MM)
 function cumulativeBalance(ym) {
   const [y, m] = ym.split('-').map(Number);
-  const cutoff = new Date(y, m, 0).toISOString().slice(0, 10); // last day of month
+  const cutoff = `${ym}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`; // last day of month (local, not UTC)
   return (startIso() <= cutoff ? openingBalance() : 0) + state.transactions
     .filter(t => t.date <= cutoff)
     .reduce((sum, t) => {
