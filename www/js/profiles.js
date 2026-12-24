@@ -42,6 +42,7 @@ function save() {
   localStorage.setItem(storeKey('meta'),             JSON.stringify(state.meta));
   localStorage.setItem(storeKey('investments'),      JSON.stringify(state.investments));
   maybeScheduleDrive();
+  scheduleFolderCopy();
 }
 
 function load() {

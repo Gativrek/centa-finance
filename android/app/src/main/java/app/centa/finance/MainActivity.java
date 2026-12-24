@@ -33,6 +33,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         // Register custom plugins before the bridge initializes them.
         registerPlugin(FileSaver.class);
         registerPlugin(SystemBars.class);
+        registerPlugin(FolderCopyPlugin.class);
 
         // ⚠️  MUST come before super.onCreate() so the window flag is set
         //     before Capacitor configures the WebView.

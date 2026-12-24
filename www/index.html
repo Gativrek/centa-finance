@@ -385,6 +385,7 @@
     <h2 class="you-section" data-i18n="you_data">Your Data</h2>
     <div class="card you-group">
       <button class="you-row" onclick="openDriveSheet()"><span class="you-row-ico" data-ico="cloud"></span><span class="you-row-label"><span data-i18n="drive_title">Google Drive backup</span><span class="you-row-sub" id="you-drive-sub"></span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+      <div class="you-row"><span class="you-row-ico" data-ico="download"></span><span class="you-row-label"><span data-i18n="folder_title">Keep a copy in a folder</span><span class="you-row-sub" id="you-folder-sub"></span></span><button type="button" id="folder-switch" class="switch" role="switch" aria-checked="false" data-i18n-aria="folder_title" aria-label="Keep a copy in a folder" onclick="toggleFolderCopy()"><span class="knob"></span></button></div>
       <button class="you-row" onclick="exportPDF()"><span class="you-row-ico" data-ico="doc"></span><span class="you-row-label"><span data-i18n="pdf_report">Export PDF report</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
       <button class="you-row" onclick="exportCSV()"><span class="you-row-ico" data-ico="download"></span><span class="you-row-label"><span data-i18n="export_csv">Export to CSV</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
       <button class="you-row" onclick="exportBackup()"><span class="you-row-ico" data-ico="download"></span><span class="you-row-label"><span data-i18n="export_backup">Export backup</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
@@ -871,6 +872,7 @@
 <script src="js/plan.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/backup.js"></script>
+<script src="js/folder-copy.js"></script>
 <script src="js/csv.js"></script>
 <script src="js/review.js"></script>
 <script src="js/methods-recurring.js"></script>

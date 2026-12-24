@@ -309,6 +309,7 @@ function runErase() {
 // Empties the active profile's stores; the profile entry and every setting stay.
 function eraseProfileData() {
   const p = activeProfile();
+  if (folderCopyOn()) pauseFolderCopy();
   if (localStorage.getItem(KEYS.driveBackupOn) === '1') { // keep the Drive copy as it was
     localStorage.setItem(KEYS.driveBackupOn, '0');
     syncDriveUI();
@@ -324,6 +325,7 @@ function eraseProfileData() {
 function deleteActiveProfile() {
   const p = activeProfile();
   if (!p || getProfiles().length <= 1) return;
+  if (folderCopyOn()) pauseFolderCopy();
   if (localStorage.getItem(KEYS.driveBackupOn) === '1') { // keep the Drive copy as it was
     localStorage.setItem(KEYS.driveBackupOn, '0');
     syncDriveUI();

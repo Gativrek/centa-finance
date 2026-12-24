@@ -149,6 +149,7 @@ function syncFeatureUI() {
 function renderYou() {
   updateProfileUI();
   syncFeatureUI();
+  syncFolderCopyUI();
   const sub = document.getElementById('you-drive-sub');
   if (sub) sub.textContent = localStorage.getItem(KEYS.driveBackupOn) === '1' ? driveLastLabel() : '';
 }

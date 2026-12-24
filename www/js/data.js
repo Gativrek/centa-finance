@@ -38,6 +38,9 @@ const KEYS = {
   rollover:          'ft_rollover',
   driveBackupOn:     'ft_driveBackupOn',
   driveLastBackup:   'ft_driveLastBackup',
+  folderCopyOn:      'ft_folderCopyOn',     // backup kept up to date in a picked folder
+  folderCopyLast:    'ft_folderCopyLast',
+  folderCopyFailed:  'ft_folderCopyFailed',
   // PIN app lock
   planTab:           'ft_planTab',   // v4.0: last Plan tab opened
   homeFolded:        'ft_homeFolded', // v4.1: Home sections folded away (JSON list)

@@ -148,3 +148,31 @@ test('garbage is rejected', () => {
   assert.equal(dst.applyBackupObject({ hello: 'world' }), false);
   assert.equal(dst.applyBackupObject({ version: 5, profiles: [{ id: 'x' }] }), false);
 });
+
+// ── Folder copy (folder-copy.js) ─────────────────────────
+test('folder copy: written after a save, encrypted with a backup password, off when paused', async () => {
+  const app = loadApp();
+  app.ensureProfiles();
+  const writes = [];
+  app.Capacitor = { Plugins: { FolderCopy: { pick: async () => ({ picked: true }), write: async w => { writes.push(w); }, forget: async () => {} } } };
+  assert.equal(await app.writeFolderCopy(), false); // off by default
+  await app.toggleFolderCopy();
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].name, 'centa-live.json');
+  const copy = JSON.parse(writes[0].text);
+  assert.equal(copy.version, 5);
+  assert.equal(copy.currency, 'BRL');
+
+  assert.equal(copy.investView, undefined); // Investments tab is off
+  app.run(`state.meta = { invest: true }; state.investments = [{ id: 'i1', name: 'Fund', track: 'manual', opening: 100, readings: [{ date: '2026-01-02', value: 120, at: 1 }] }]`);
+  assert.deepEqual(JSON.parse(await app.folderCopyText()).investView, { profile: 'default', items: [{ name: 'Fund', value: 120, gain: 20 }] });
+
+  app.localStorage.setItem('ft_backupPw', 'secret1');
+  await app.writeFolderCopy();
+  assert.equal(JSON.parse(writes[1].text).centa, 'encrypted-backup');
+
+  app.getComputedStyle = () => ({ getPropertyValue: () => '#000000' }); // not in the harness
+  app.eraseProfileData();
+  assert.equal(await app.writeFolderCopy(), false);
+  assert.equal(writes.length, 2);
+});
