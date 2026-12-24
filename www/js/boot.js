@@ -60,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
   secSel.addEventListener('change', () => {
     setSecondaryCurrency(secSel.value);
   });
+  refreshCdi();   // CDI rate, only when Investments uses it
   refreshRates(); // warm the cache on boot if enabled
 
   // Language selector (in Settings sheet)
@@ -94,7 +95,11 @@ document.addEventListener('DOMContentLoaded', () => {
   syncBackupPwUI();
   checkOnboarding();
   sproutyOpened();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && sproutyOpened()) renderSproutyCard(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    refreshCdi();
+    if (sproutyOpened()) renderSproutyCard();
+  });
   syncEyeIcon();
   showPage('dashboard');
 });

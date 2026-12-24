@@ -159,6 +159,7 @@ function swipeAction(kind, id) {
   if (!tx) return;
   const copy = { ...tx, id: uid(), date: todayIso() };
   delete copy.recurringId;
+  if (copy.invId) copy.invAt = Date.now();
   state.transactions.push(copy);
   save();
   renderPage(currentPage);

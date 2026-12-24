@@ -7,8 +7,9 @@
 // inside the sheet. `entry.id` is null when adding and the transaction's id when editing.
 
 // inst: number of monthly installments for a new credit-card purchase (1 = paid in full).
+// inv: the investment a deposit or withdrawal belongs to (js/invest-math.js).
 // instOf: the installment info of the transaction being edited ({ group, n, of }), if any.
-const entry = { id: null, type: 'expense', cents: 0, cat: null, date: '', method: null, picker: null, inst: 1, instOf: null };
+const entry = { id: null, type: 'expense', cents: 0, cat: null, date: '', method: null, picker: null, inst: 1, instOf: null, inv: null };
 const INST_MAX = 12;
 const ENTRY_MAX_CENTS = 999999999; // R$ 9.999.999,99
 
@@ -55,6 +56,11 @@ function isoAddMonths(iso, k) {
   return isoDate(first);
 }
 
+// Investment row: for deposits and withdrawals, once there is an investment to pick.
+function entryHasInv() {
+  return (entry.type === 'savings' && entry.cat === 'invest') || (entry.type === 'income' && entry.cat === 'redeem');
+}
+
 function entryInstLabel(n) {
   return n <= 1 ? tr('inst_full') : tr('inst_value', { n, amt: fmt(splitCents(entry.cents, n)[n - 1] / 100) });
 }
@@ -78,6 +84,7 @@ function openEntry(id, preset) {
   entry.method = tx ? tx.method || null : null;
   entry.cat    = tx ? tx.category : (preset && preset.cat) || null; // null → first category
   entry.inst   = 1;
+  entry.inv    = tx ? tx.invId || null : state.investments.length === 1 ? state.investments[0].id : null;
   entry.instOf = tx && tx.installment ? tx.installment : null;
   document.getElementById('entry-notes').value = tx ? (tx.notes || '') : '';
   document.getElementById('entry-title').textContent = tr(tx ? 'edit_transaction' : 'entry_new');
@@ -188,6 +195,10 @@ function renderEntryPicker() {
         `<span class="pick-lead method-swatch" style="background:${mi.color}">${iconSvg(mi.icon, 16)}</span>`,
         escapeHtml(mi.name), mi.brand ? escapeHtml(mi.brand) : '');
     }).join('')}${none}</div>`;
+  } else if (kind === 'inv') {
+    title.textContent = tr('inv_entry');
+    body.innerHTML = `<div class="pick-list">${state.investments.map(i => pickRow(entry.inv === i.id, `pickEntryInv('${i.id}')`, invTile(i), escapeHtml(i.name))).join('')}
+      ${pickRow(!investById(entry.inv), "pickEntryInv('')", `<span class="pick-lead">${iconSvg('x', 16)}</span>`, tr('inv_entry_none'))}</div>`;
   } else if (kind === 'profile') {
     title.textContent = tr('move_to_profile');
     body.innerHTML = `<div class="pick-list">${entryOtherProfiles().map(p =>
@@ -198,6 +209,7 @@ function renderEntryPicker() {
 
 function pickEntryCat(id) { entry.cat = id; closeEntryPicker(); renderEntry(); }
 function pickEntryMethod(id) { entry.method = id || null; closeEntryPicker(); renderEntry(); }
+function pickEntryInv(id) { entry.inv = id || null; closeEntryPicker(); renderEntry(); }
 function pickEntryInst(n) { entry.inst = n; closeEntryPicker(); renderEntry(); }
 // 'today' | 'yesterday' | an ISO date from the native picker.
 function setEntryDate(which) {
@@ -275,6 +287,10 @@ function renderEntry() {
     ? tr('inst_of', { n: entry.instOf.n, of: entry.instOf.of })
     : entryInstLabel(entry.inst);
 
+  const inv = investById(entry.inv);
+  document.getElementById('entry-f-inv').style.display = investOn() && state.investments.length && entryHasInv() ? '' : 'none';
+  document.getElementById('entry-inv-label').textContent = inv ? inv.name : tr('inv_entry_none');
+
   const prof = getProfiles().find(p => p.id === activeProfileId());
   document.getElementById('entry-f-profile').style.display = entryOtherProfiles().length ? '' : 'none';
   document.getElementById('entry-profile-label').textContent = prof ? prof.name : '';
@@ -295,6 +311,7 @@ function submitEntry() {
     notes:    document.getElementById('entry-notes').value.trim(),
   };
   data.method = entry.method;
+  const inv = entryHasInv() && (investOn() || entry.id) ? entry.inv : null;
   let msg, added = null; // added: the new entry, which Sprouty may react to
   if (entry.inst > 1 && entryCanSplit()) {
     // One transaction per month, each with its share; deleting one deletes them all.
@@ -316,9 +333,11 @@ function submitEntry() {
     const tx = state.transactions.find(t => t.id === entry.id);
     if (!tx) return;
     Object.assign(tx, data);
+    if (!inv) { delete tx.invId; delete tx.invAt; }
+    else if (inv !== tx.invId) Object.assign(tx, { invId: inv, invAt: Date.now() });
     msg = tr('toast_tx_updated');
   } else {
-    added = { id: uid(), method: null, ...data };
+    added = { id: uid(), method: null, ...data, ...(inv ? { invId: inv, invAt: Date.now() } : {}) };
     state.transactions.push(added);
     msg = tr('toast_tx_added');
   }

@@ -225,7 +225,7 @@ test('lines: every tone in both languages, same slots, house style', () => {
     assert.equal(tones.length, 4, `${lang}.${id}`);
     for (const s of tones.flat()) {
       assert.doesNotMatch(s, /[!—–]/, `${lang}.${id}`);
-      for (const [, k] of s.matchAll(/\{(\w+)\}/g)) assert.ok(['amt', 'avg', 'short', 'name', 'n', 'of', 'cat', 'time', 'prev'].includes(k), `${lang}.${id} {${k}}`);
+      for (const [, k] of s.matchAll(/\{(\w+)\}/g)) assert.ok(['amt', 'avg', 'short', 'name', 'n', 'of', 'cat', 'time', 'prev', 'total'].includes(k), `${lang}.${id} {${k}}`);
     }
   }
   const pt = Object.keys(plain(a.run('I18N.pt'))), en = Object.keys(plain(a.run('I18N.en')));

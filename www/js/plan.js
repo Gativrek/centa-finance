@@ -109,13 +109,13 @@ function archiveGoal(id) {
 }
 
 // ── Plan sub-tabs + add sheets ───────────────────────────
-const PLAN_TABS = ['budgets', 'goals', 'subs'];
+const PLAN_TABS = ['budgets', 'goals', 'subs', 'invest'];
 let planTab = PLAN_TABS.includes(localStorage.getItem(KEYS.planTab)) ? localStorage.getItem(KEYS.planTab) : 'budgets';
 
 // Switch Plan's tab and remember it. Categories / cards live on the Manage page now.
 function setPlanTab(tab) {
   if (tab === 'categories' || tab === 'methods') { openManage(tab); return; }
-  if (!PLAN_TABS.includes(tab)) tab = 'budgets';
+  if (!PLAN_TABS.includes(tab) || (tab === 'invest' && !investOn())) tab = 'budgets';
   planTab = tab;
   localStorage.setItem(KEYS.planTab, tab);
   document.querySelectorAll('#plan-tabs [data-plan]').forEach(b => {
@@ -187,6 +187,7 @@ function renderBudgets() {
   renderGoalList();
   renderRecurringList();
   renderBudgetPlan();
+  renderInvest();
 }
 
 // Plan › Orçamentos: month summary + every budget with pace marker and status.

@@ -55,6 +55,7 @@ const KEYS = {
   // Sprouty / Brotinho (js/sprouty.js): settings, and what he already reacted to
   sprouty:           'ft_sprouty',
   sproutyLog:        'ft_sproutyLog',
+  cdi:               'ft_cdi',       // CDI rate for Investments (js/invest-math.js)
 };
 
 // ── State ────────────────────────────────────────────────
@@ -66,7 +67,8 @@ let state = {
   recurringLog:     {},   // { 'rec_id': ['2026-05', ...] } — months already auto-added
   customCategories: { expense: [], income: [] },
   paymentMethods:   [],   // { id, name, kind:'card'|'pix'|'cash'|'other', brand?, color? }
-  meta:             {},   // v4.3: { openingBalance, startDate:'YYYY-MM-DD' } — where this profile's story starts
+  investments:      [],   // see js/invest-math.js
+  meta:             {},   // v4.3: { openingBalance, startDate:'YYYY-MM-DD', invest: true when the Investments tab is on } — where this profile's story starts
   currentMonth: (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`)(new Date()), // YYYY-MM, local time
 };
 
@@ -86,6 +88,7 @@ const CATEGORIES = {
     { id: 'salary',     label: 'Salary',       emoji: '💼', icon: 'briefcase', color: 'emerald' },
     { id: 'freelance',  label: 'Freelance',    emoji: '💻', icon: 'laptop', color: 'teal' },
     { id: 'gift',       label: 'Gift',         emoji: '🎁', icon: 'gift', color: 'pink' },
+    { id: 'redeem',     label: 'Withdrawal',   emoji: '↩️', icon: 'swap', color: 'sky' }, // money back from an investment
     { id: 'other_inc',  label: 'Other',        emoji: '💰', icon: 'coins', color: 'slate' },
   ],
   savings: [

@@ -43,6 +43,7 @@ function duplicateTx() {
   if (!tx) return;
   const copy = { ...tx, id: uid(), date: todayIso() };
   delete copy.recurringId; // a manual copy isn't an auto-billed subscription charge
+  if (copy.invId) copy.invAt = Date.now(); // new money in the same investment
   delete copy.installment; // nor one month of an installment purchase
   state.transactions.push(copy);
   save();
@@ -59,6 +60,8 @@ function moveTxToProfile(targetId) {
   const idx = state.transactions.findIndex(t => t.id === entry.id);
   if (idx < 0) return;
   const tx = state.transactions[idx];
+  delete tx.invId; // investments belong to their profile
+  delete tx.invAt;
   const key = storeKey('transactions', targetId);
   const targetTxs = JSON.parse(localStorage.getItem(key) || '[]');
   targetTxs.push(tx);

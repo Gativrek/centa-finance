@@ -83,8 +83,9 @@ function buildReviewCard(year) {
   }
 
   const sum = t => txs.filter(x => x.type === t).reduce((s, x) => s + x.amount, 0);
-  const income = sum('income'), expense = sum('expense'), savings = sum('savings');
-  const net = income - expense - savings;
+  const back = redeemed(txs); // withdrawals from investments: not earned, but part of what's left
+  const income = sum('income') - back, expense = sum('expense'), savings = sum('savings');
+  const net = income + back - expense - savings;
   const rate = income > 0 ? Math.max(0, Math.round((savings / income) * 100)) : 0;
   // Kept = income not spent (savings are still yours); set aside = moved to savings.
   const kept = income > 0 ? Math.max(0, Math.round(((income - expense) / income) * 100)) : 0;

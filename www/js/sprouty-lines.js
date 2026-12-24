@@ -83,6 +83,21 @@ const SPROUTY_LINES = {
       'São {time}. Ou foi compra de madrugada, ou você me deixou para o fim do dia.',
       'Regra para a noite: se for compra online, deixe no carrinho e decida de manhã.',
       'Gasto anotado às {time}.'],
+    invest: [
+      '{amt} investidos. Seu eu do futuro agradece.',
+      '{amt} aplicados em vez de gastos. Fiquei impressionado, de verdade.',
+      'Aporte de {amt} feito. Se couber no orçamento, repita no mês que vem.',
+      'Aporte: {amt}. No ano: {total}.'],
+    investbest: [
+      '{amt} investidos, e este já é o seu melhor mês do ano. Que orgulho.',
+      '{amt} aplicados e recorde do ano. Vou precisar rever a minha opinião sobre você.',
+      'Aporte de {amt}, seu maior mês do ano. Anote o que funcionou.',
+      'Aporte: {amt}. Maior mês do ano. Total: {total}.'],
+    stale: [
+      'Faz {n} dias que você não confere {name}. Quando puder, veja quanto tem lá.',
+      '{name} está sem conferir há {n} dias. O número que eu tenho já virou lenda.',
+      'Confira {name} hoje: abra o app do banco, copie o valor, pronto. Já são {n} dias.',
+      '{name}: última conferência há {n} dias.'],
     // Monthly recap
     r_pos: [
       'O mês fechou no azul, com {amt} de sobra. Muito bem.',
@@ -186,6 +201,21 @@ const SPROUTY_LINES = {
       'It’s {time}. Either this was a late-night purchase or you left me for the end of the day.',
       'Night rule: if it’s online shopping, leave it in the cart and decide in the morning.',
       'Expense logged at {time}.'],
+    invest: [
+      '{amt} invested. Future you says thanks.',
+      '{amt} put away instead of spent. I’m impressed, honestly.',
+      'Deposit of {amt} done. If the budget allows, repeat it next month.',
+      'Deposit: {amt}. This year: {total}.'],
+    investbest: [
+      '{amt} invested, and this is already your best month of the year. So proud.',
+      '{amt} put away and a record for the year. I may have to revise my opinion of you.',
+      'Deposit of {amt}, your biggest month of the year. Note what worked.',
+      'Deposit: {amt}. Biggest month of the year. Total: {total}.'],
+    stale: [
+      'You haven’t checked {name} in {n} days. When you can, see how much is there.',
+      '{name} hasn’t been checked in {n} days. The number I have is a legend by now.',
+      'Check {name} today: open the bank app, copy the value, done. It’s been {n} days.',
+      '{name}: last checked {n} days ago.'],
     r_pos: [
       'The month ended in the black with {amt} left. Well done.',
       '{amt} left over. I had a speech ready for the opposite.',
@@ -239,7 +269,7 @@ Object.assign(I18N.pt, {
   sp_f_pace: 'Ritmo de gastos', sp_f_saved: 'Guardado', sp_f_next: 'Próxima conta', sp_f_bills: 'Contas até o fim do mês',
   sp_pace_below: '{n}% abaixo de {prev}', sp_pace_above: '{n}% acima de {prev}', sp_pace_same: 'Igual a {prev}',
   sp_a_save: 'Guardar para {name}', sp_a_insights: 'Ver Análises', sp_a_income: 'Adicionar renda', sp_a_bills: 'Ver contas', sp_a_goals: 'Ver metas', sp_a_tx: 'Ver lançamentos', sp_a_where: 'Ver para onde foi',
-  sp_bill: '{name} vence amanhã', sp_bills: '{n} contas vencem amanhã', sp_goal: 'Meta concluída', sp_salary: 'Salário recebido', sp_inst: 'Última parcela', sp_away: 'Você voltou', sp_streak: '{n} dias seguidos', sp_big: 'Gasto acima do normal', sp_late: 'Tarde da noite',
+  sp_bill: '{name} vence amanhã', sp_bills: '{n} contas vencem amanhã', sp_goal: 'Meta concluída', sp_salary: 'Salário recebido', sp_inst: 'Última parcela', sp_away: 'Você voltou', sp_streak: '{n} dias seguidos', sp_big: 'Gasto acima do normal', sp_late: 'Tarde da noite', sp_invest: 'Aporte feito', sp_stale: 'Hora de conferir {name}', sp_a_inv: 'Ver investimentos',
   sp_dismiss: 'Dispensar', sp_recap_title: '{month} em resumo', sp_recap_by: 'Por Brotinho',
   sp_r_left: 'Sobrou', sp_r_short: 'Faltou', sp_r_spent: 'Gastos', sp_r_saved: 'Guardado', sp_r_top: 'Maior gasto',
 });
@@ -262,7 +292,7 @@ Object.assign(I18N.en, {
   sp_f_pace: 'Spending pace', sp_f_saved: 'Saved', sp_f_next: 'Next bill', sp_f_bills: 'Bills until month end',
   sp_pace_below: '{n}% below {prev}', sp_pace_above: '{n}% above {prev}', sp_pace_same: 'Same as {prev}',
   sp_a_save: 'Save toward {name}', sp_a_insights: 'See Insights', sp_a_income: 'Add income', sp_a_bills: 'See bills', sp_a_goals: 'See goals', sp_a_tx: 'See transactions', sp_a_where: 'See where it went',
-  sp_bill: '{name} is due tomorrow', sp_bills: '{n} bills due tomorrow', sp_goal: 'Goal complete', sp_salary: 'Salary received', sp_inst: 'Last installment', sp_away: 'You’re back', sp_streak: '{n} days in a row', sp_big: 'Above your usual', sp_late: 'Late at night',
+  sp_bill: '{name} is due tomorrow', sp_bills: '{n} bills due tomorrow', sp_goal: 'Goal complete', sp_salary: 'Salary received', sp_inst: 'Last installment', sp_away: 'You’re back', sp_streak: '{n} days in a row', sp_big: 'Above your usual', sp_late: 'Late at night', sp_invest: 'Deposit made', sp_stale: 'Time to check {name}', sp_a_inv: 'See investments',
   sp_dismiss: 'Dismiss', sp_recap_title: '{month} recap', sp_recap_by: 'By Sprouty',
   sp_r_left: 'Left over', sp_r_short: 'Short', sp_r_spent: 'Spent', sp_r_saved: 'Saved', sp_r_top: 'Top category',
 });

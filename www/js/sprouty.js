@@ -44,6 +44,8 @@ const SPROUTY_EVENTS = {
   away:   { mood: 'surprised', chance: 1, act: ['sp_a_tx', () => showPage('transactions')] },
   streak: { mood: 'happy',     chance: 1, act: ['sp_a_tx', () => showPage('transactions')] },
   big:    { mood: 'worried',   chance: .8,  every: 7, act: ['sp_a_insights', () => showPage('charts')] },
+  invest: { mood: 'happy',     chance: .6,  every: 28, act: ['sp_a_inv', () => openPlanTab('invest')] },
+  stale:  { mood: 'pensive',   chance: 1, act: ['sp_a_inv', () => openPlanTab('invest')] },
   late:   { mood: 'sleepy',    chance: .35, every: 7, act: ['sp_a_tx', () => showPage('transactions')] },
 };
 const SPROUTY_STREAKS = [100, 30, 7];
@@ -86,11 +88,19 @@ function sproutyOpenEvents(gap, fired) {
   const s = loggingStreak();
   const mark = SPROUTY_STREAKS.find(m => s.n >= m);
   if (mark) out.push({ ev: 'streak', keys: SPROUTY_STREAKS.filter(m => m <= mark).map(m => `streak:${s.start}:${m}`), v: { n: mark } });
+  if (investOn()) {
+    state.investments.filter(investStale).forEach(inv => out.push({ ev: 'stale', keys: [`stale:${inv.id}:${lastReading(inv).date}`], v: { name: inv.name, n: investAge(inv) } }));
+  }
   return out;
 }
 
-// What a just-added expense sets off, by priority.
+// What a just-added expense (or deposit into an investment) sets off, by priority.
 function sproutySaveEvents(tx) {
+  if (tx && investOn() && tx.type === 'savings' && tx.category === 'invest') {
+    const months = investedByMonth(), now = months[new Date().getMonth()];
+    const best = months.filter(m => m > 0).length > 1 && now === Math.max(...months);
+    return [{ ev: 'invest', keys: ['invest'], v: { amt: tx.amount, total: months.reduce((a, b) => a + b, 0), best } }];
+  }
   if (!tx || tx.type !== 'expense') return [];
   const out = [];
   // Three full months of history before "your usual" means anything.
@@ -189,7 +199,7 @@ function sproutySaved(tx, msg) {
 }
 
 // ── Words ────────────────────────────────────────────────
-const SPROUTY_MONEY = ['amt', 'avg', 'short'];
+const SPROUTY_MONEY = ['amt', 'avg', 'short', 'total'];
 
 // One line in the chosen tone (plain text; escape before putting it in HTML).
 function sproutyLine(id, v = {}, tone = sproutyPrefs().tone) {
@@ -204,7 +214,7 @@ function sproutyLine(id, v = {}, tone = sproutyPrefs().tone) {
 
 function sproutyEventText(r) {
   const id = r.ev === 'bill' && r.v.n > 1 ? 'bills' : r.ev;
-  return { title: tr('sp_' + id, r.v), line: sproutyLine(id, r.v) };
+  return { title: tr('sp_' + id, r.v), line: sproutyLine(r.v.best ? 'investbest' : id, r.v) };
 }
 
 // ── Month overview ───────────────────────────────────────

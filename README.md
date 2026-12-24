@@ -38,6 +38,7 @@ on your phone. You'll have to come back here for updates.
 - **Fast entry:** a keypad-first sheet for expenses, income and savings
 - **Home:** running balance, what's free to spend this month, upcoming bills, budgets at risk
 - **Plan:** monthly budgets (with optional rollover), savings goals, recurring bills and paychecks
+- **Investments:** an optional tab with what they are worth and earned, CDI estimates included
 - **Insights:** spending by category and by card, the last 6 months, month-end projection, a yearly review
 - **Cards and payment methods,** including credit-card installments (1x to 12x)
 - **Profiles:** separate finances, such as personal and business
@@ -104,6 +105,7 @@ there.
 | `icons.js` | Line-icon set and icon pickers |
 | `profiles.js` | Profiles, `save()` / `load()`, per-profile storage |
 | `settings.js` | Currencies, live exchange rates, theme and accent, the You page |
+| `invest-math.js`, `invest.js` | Investments: CDI estimates and the maths; the Plan tab, its sheet and settings |
 | `lock.js` | PIN and fingerprint lock, erase data |
 | `core.js` | Helpers (money, dates, ids), hidden amounts, navigation |
 | `dashboard.js` | Home |

@@ -87,7 +87,7 @@ function renderStory(ym, pos) {
   sentence += '.';
 
   const sum = type => txs.filter(t => t.type === type).reduce((s, t) => s + t.amount, 0);
-  const income = sum('income'), spentMonth = sum('expense');
+  const income = sum('income') - redeemed(txs), spentMonth = sum('expense');
   const w = insightsWindow(ym, pos);
   const inWindow = t => { const d = +t.date.slice(8, 10); return d >= w.first && d <= w.last; };
   const spentDays = new Set(txs.filter(t => t.type === 'expense' && inWindow(t)).map(t => t.date)).size;
@@ -230,7 +230,8 @@ function renderSixMonths(ym) {
   const data = months.map(mm => {
     const txs = txForMonth(mm);
     const s = type => txs.filter(t => t.type === type).reduce((a, t) => a + t.amount, 0);
-    return { ym: mm, inc: s('income'), out: s('expense'), sav: s('savings') };
+    const back = redeemed(txs); // money back from investments isn't earnings
+    return { ym: mm, back, inc: s('income') - back, out: s('expense'), sav: s('savings') };
   });
   const top = Math.max(...data.map(d => Math.max(d.inc, d.out + d.sav)), 1);
   const H = 150;
@@ -254,7 +255,7 @@ function renderSixMonths(ym) {
         </span>
         <span class="six-label">${ymName(d.ym, 'short').replace('.', '')}</span>
       </button>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${sel.back ? `<p class="story-note">${mask(tr('inv_redeem_note', { amt: fmtWhole(sel.back) }))}</p>` : ''}`;
 }
 
 function pickInsightsMonth(i) { insightsSel = i; renderSixMonths(state.currentMonth); }

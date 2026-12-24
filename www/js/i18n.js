@@ -337,8 +337,8 @@ const I18N = {
 
 // Built-in category labels per language (custom categories keep the user's text).
 const CAT_LABELS = {
-  en: { food:'Food & Dining', housing:'Housing & Rent', transport:'Transport', entertainment:'Entertainment', healthcare:'Healthcare', shopping:'Shopping', utilities:'Utilities', education:'Education', other:'Other', salary:'Salary', freelance:'Freelance', gift:'Gift', other_inc:'Other', invest:'Investments', emergency:'Emergency Fund', retire:'Retirement', gen_save:'General Savings' },
-  pt: { food:'Alimentação', housing:'Moradia e Aluguel', transport:'Transporte', entertainment:'Lazer', healthcare:'Saúde', shopping:'Compras', utilities:'Contas e Serviços', education:'Educação', other:'Outros', salary:'Salário', freelance:'Freelance', gift:'Presente', other_inc:'Outros', invest:'Investimentos', emergency:'Reserva de Emergência', retire:'Aposentadoria', gen_save:'Poupança Geral' },
+  en: { food:'Food & Dining', housing:'Housing & Rent', transport:'Transport', entertainment:'Entertainment', healthcare:'Healthcare', shopping:'Shopping', utilities:'Utilities', education:'Education', other:'Other', salary:'Salary', freelance:'Freelance', gift:'Gift', redeem:'Withdrawal', other_inc:'Other', invest:'Investments', emergency:'Emergency Fund', retire:'Retirement', gen_save:'General Savings' },
+  pt: { food:'Alimentação', housing:'Moradia e Aluguel', transport:'Transporte', entertainment:'Lazer', healthcare:'Saúde', shopping:'Compras', utilities:'Contas e Serviços', education:'Educação', other:'Outros', salary:'Salário', freelance:'Freelance', gift:'Presente', redeem:'Resgate', other_inc:'Outros', invest:'Investimentos', emergency:'Reserva de Emergência', retire:'Aposentadoria', gen_save:'Poupança Geral' },
 };
 
 function tr(key, vars) {
@@ -365,6 +365,7 @@ function setLang(code) {
   syncFeatureUI(); // option lists built in JS, not via data-i18n
   if (document.getElementById('entry-sheet').classList.contains('open')) renderEntry(); // open add/edit sheet
   if (planSheetOpen()) { renderPsHead(); renderPsFields(); renderPlanSheet(); if (ps.picker) renderPsPicker(); }
+  if (investSheetOpen()) renderInvestSheet();
   renderOnboarding();
   renderBudgets();               // Plan lists
   renderPaymentMethods();        // Cards list + kind labels
@@ -374,7 +375,9 @@ function setLang(code) {
 
 function allCats(type) {
   // Built-in labels are translated per language; custom categories keep the user's text.
-  const base   = (CATEGORIES[type] || []).map(c => ({ id: c.id, emoji: c.emoji, icon: c.icon, color: c.color, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][c.id]) || c.label }));
+  // Withdrawals only matter to people who use Investments (or already logged one).
+  const redeem = investOn() || state.transactions.some(t => t.category === 'redeem');
+  const base   = (CATEGORIES[type] || []).filter(c => c.id !== 'redeem' || redeem).map(c => ({ id: c.id, emoji: c.emoji, icon: c.icon, color: c.color, label: (CAT_LABELS[appLang] && CAT_LABELS[appLang][c.id]) || c.label }));
   const custom = ((state.customCategories && state.customCategories[type]) || [])
     .map(c => ({ ...c, icon: safeIcon(c.icon, ICON_DEFAULT.category), custom: true }));
   return [...base, ...custom];
