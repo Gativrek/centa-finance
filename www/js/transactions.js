@@ -162,7 +162,7 @@ function swipeAction(kind, id) {
   state.transactions.push(copy);
   save();
   renderPage(currentPage);
-  showToast(tr('toast_tx_duplicated'));
+  showToast(tr('toast_tx_duplicated'), null, 'happy');
 }
 
 function selectCalDay(iso) {
@@ -266,7 +266,7 @@ async function saveFileNow(fileName, content, mime, isBase64) {
 
 async function exportCSV() {
   const txs = txForMonth(state.currentMonth);
-  if (!txs.length) { showToast(tr('toast_no_export')); return; }
+  if (!txs.length) { showToast(tr('toast_no_export'), null, 'pensive'); return; }
   const rows = [[tr('csv_date'), tr('csv_type'), tr('csv_category'), tr('csv_amount'), tr('csv_notes')]];
   txs.forEach(t => {
     const c = catInfo(t.category);

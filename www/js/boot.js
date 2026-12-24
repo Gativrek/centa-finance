@@ -93,6 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initLock();
   syncBackupPwUI();
   checkOnboarding();
+  sproutyOpened();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sproutyOpened()) renderSproutyCard(); });
   syncEyeIcon();
   showPage('dashboard');
 });

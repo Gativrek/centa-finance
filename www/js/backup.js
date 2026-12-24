@@ -2,38 +2,51 @@
 // Part of Centa. Loaded as a plain <script> (no bundler); all files share global scope.
 
 // ── Toast ────────────────────────────────────────────────
-function showToast(msg, undoFn) {
+// mood: Sprouty's face next to the message (calm, or surprised when there is an Undo).
+function showToast(msg, undoFn, mood) {
+  closeSproutyPop();
   let t = document.getElementById('toast');
   if (!t) {
     t = document.createElement('div');
     t.id = 'toast';
-    t.style.cssText = 'position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#1e293b;color:#f1f5f9;padding:10px 20px;border-radius:99px;font-size:14px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:opacity .3s;display:flex;align-items:center;gap:12px;white-space:nowrap;max-width:90vw';
+    t.style.cssText = 'position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#1e293b;color:#f1f5f9;padding:10px 20px;border-radius:99px;font-size:14px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:opacity .3s;display:flex;align-items:center;gap:12px;width:max-content;max-width:90vw';
     document.body.appendChild(t);
   }
   clearTimeout(t._timer);
   t.innerHTML = '';
+  const face = sproutyToastFace(mood || (undoFn ? 'surprised' : 'calm'));
+  if (face) {
+    const f = document.createElement('span');
+    f.className = 'toast-face';
+    f.innerHTML = face;
+    t.appendChild(f);
+  }
   const span = document.createElement('span');
+  span.style.cssText = 'min-width:0;line-height:1.3';
   span.textContent = msg;
   t.appendChild(span);
-  // Hidden = no taps and no live Undo: a faded toast must never swallow taps meant for
-  // what's underneath (sheet buttons), nor fire a stale Undo long after it disappeared.
-  const hide = () => {
-    clearTimeout(t._timer);
-    t.style.opacity = '0';
-    t.style.pointerEvents = 'none';
-    const b = t.querySelector('button');
-    if (b) b.remove();
-  };
   if (undoFn) {
     const btn = document.createElement('button');
     btn.textContent = tr('undo');
     btn.style.cssText = 'background:var(--accent);border:none;color:var(--on-accent);padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0';
-    btn.onclick = () => { hide(); undoFn(); };
+    btn.onclick = () => { hideToast(); undoFn(); };
     t.appendChild(btn);
   }
   t.style.opacity = '1';
   t.style.pointerEvents = undoFn ? 'auto' : 'none'; // a plain message never needs taps
-  t._timer = setTimeout(hide, undoFn ? 4000 : 2000);
+  t._timer = setTimeout(hideToast, undoFn ? 4000 : 2000);
+}
+
+// Hidden = no taps and no live Undo: a faded toast must never swallow taps meant for
+// what's underneath (sheet buttons), nor fire a stale Undo long after it disappeared.
+function hideToast() {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  clearTimeout(t._timer);
+  t.style.opacity = '0';
+  t.style.pointerEvents = 'none';
+  const b = t.querySelector('button');
+  if (b) b.remove();
 }
 
 // ── Backup & Restore ─────────────────────────────────────
@@ -76,6 +89,8 @@ function applyBackupObject(data) {
   state.meta             = data.meta             || {};
   migrateIcons();                                        // pre-v4.0 backups carry emoji only
   save();
+  sproutyForget(activeProfileId());
+  sproutyCheck();
   return true;
 }
 
@@ -90,6 +105,7 @@ function applyProfilesBackup(data) {
     localStorage.setItem(storeKey(s, p.id), JSON.stringify(p.data[s] ?? STORE_DEFAULTS[s]))));
   localStorage.setItem(KEYS.profiles, JSON.stringify(merged));
   const want = incoming.some(p => p.id === data.activeProfile) ? data.activeProfile : activeProfileId();
+  incoming.forEach(p => sproutyForget(p.id)); // restored history isn't news to him
   switchProfile(merged.some(p => p.id === want) ? want : merged[0].id); // reloads + re-renders (icons migrate on load)
   return true;
 }
@@ -225,7 +241,7 @@ function importBackup(e) {
       showPage('dashboard');
       showToast(tr('toast_backup_restored'));
     } catch {
-      showToast(tr('toast_invalid_backup'));
+      showToast(tr('toast_invalid_backup'), null, 'worried');
     }
   };
   reader.readAsText(file);
@@ -327,7 +343,7 @@ async function backupToDrive(silent) {
     return true;
   } catch (e) {
     console.error('drive backup failed', e);
-    if (!silent) showToast(tr('toast_drive_fail'));
+    if (!silent) showToast(tr('toast_drive_fail'), null, 'worried');
     return false;
   }
 }
@@ -338,7 +354,7 @@ async function restoreFromDrive() {
     const token = await driveGetAccessToken(true);
     if (!token) throw new Error('drive-no-token');
     const res = await driveDownload(token);
-    if (!res) { showToast(tr('toast_drive_none')); return; }
+    if (!res) { showToast(tr('toast_drive_none'), null, 'pensive'); return; }
     const data = await readBackupText(res.json);
     if (data === null) return; // password prompt cancelled
     if (!applyBackupObject(data)) throw new Error('bad backup');
@@ -347,7 +363,7 @@ async function restoreFromDrive() {
     showToast(tr('toast_backup_restored'));
   } catch (e) {
     console.error('drive restore failed', e);
-    showToast(tr('toast_drive_fail'));
+    showToast(tr('toast_drive_fail'), null, 'worried');
   }
 }
 

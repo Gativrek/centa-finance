@@ -48,7 +48,7 @@ function duplicateTx() {
   save();
   closeEntry();
   renderPage(currentPage);
-  showToast(tr('toast_tx_duplicated'));
+  showToast(tr('toast_tx_duplicated'), null, 'happy');
   openEntry(copy.id);
 }
 

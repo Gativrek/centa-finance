@@ -94,7 +94,7 @@ function handleCsvFile(e) {
   const reader = new FileReader();
   reader.onload = evt => {
     csvRows = parseCSV(evt.target.result || '');
-    if (!csvRows.length) { showToast(tr('toast_csv_empty')); return; }
+    if (!csvRows.length) { showToast(tr('toast_csv_empty'), null, 'pensive'); return; }
     csvNCols = csvRows.reduce((mx, r) => Math.max(mx, r.length), 0);
     openCsvSheet();
   };
@@ -233,7 +233,7 @@ function runCsvImport() {
     if (existing.has(k) || seen.has(k)) { dup++; return; }
     seen.add(k); toAdd.push(e);
   });
-  if (!toAdd.length) { showToast(tr('toast_csv_none')); return; }
+  if (!toAdd.length) { showToast(tr('toast_csv_none'), null, 'pensive'); return; }
   state.transactions.push(...toAdd);
   save();
   closeSheet('sheet-csv');

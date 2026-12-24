@@ -77,6 +77,9 @@
 
     <section class="card free-card" id="dash-free"></section>
 
+    <!-- Sprouty / Brotinho: introduction, today's reaction or the month overview (js/sprouty.js) -->
+    <section class="home-section" id="dash-sprouty"></section>
+
     <section class="home-section" id="dash-review"></section>
 
     <section class="home-section" id="dash-bills"></section>
@@ -365,6 +368,10 @@
       <button class="you-row" onclick="openOpeningSheet()"><span class="you-row-ico" data-ico="coins"></span><span class="you-row-label"><span data-i18n="ps_opening_title">Starting balance</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
     </div>
 
+    <div class="card you-group">
+      <button class="you-row" onclick="showPage('sprouty')"><span class="you-row-ico" data-ico="sprout"></span><span class="you-row-label"><span data-i18n="sprouty">Sprouty</span><span class="you-row-sub" data-i18n="sp_you_sub">Comments on your month</span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
+    </div>
+
     <h2 class="you-section" data-i18n="you_data">Your Data</h2>
     <div class="card you-group">
       <button class="you-row" onclick="openDriveSheet()"><span class="you-row-ico" data-ico="cloud"></span><span class="you-row-label"><span data-i18n="drive_title">Google Drive backup</span><span class="you-row-sub" id="you-drive-sub"></span></span><span class="you-row-chev" data-ico="chev" data-ico-size="16"></span></button>
@@ -472,6 +479,24 @@
 
     <div class="you-footer">
       <button class="you-link" onclick="openSheet('sheet-about')"><span data-i18n="about">About</span> · v4.6.1</button>
+    </div>
+  </div>
+
+  <!-- ── SPROUTY: settings (opened from the You page) ── -->
+  <div id="page-sprouty" class="page">
+    <div class="page-header you-header">
+      <button class="header-icon-btn" onclick="showPage('you')" data-i18n-aria="back" aria-label="Back"><span data-ico="back" data-ico-size="22"></span></button>
+      <h1 data-i18n="sprouty">Sprouty</h1>
+    </div>
+    <div id="sprouty-body"></div>
+  </div>
+
+  <!-- Sprouty's pop-up after saving, and his monthly recap -->
+  <div id="sprouty-pop" class="sp-pop" role="status"></div>
+  <div id="sheet-recap" class="modal-overlay" onclick="if(event.target===this)closeSheet('sheet-recap')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="recap-title">
+      <div class="modal-handle"></div>
+      <div id="recap-body"></div>
     </div>
   </div>
 
@@ -804,6 +829,7 @@
 <script src="js/data.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/sprouty-lines.js"></script>
 <script src="js/profiles.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/lock.js"></script>
@@ -818,6 +844,8 @@
 <script src="js/csv.js"></script>
 <script src="js/review.js"></script>
 <script src="js/methods-recurring.js"></script>
+<script src="js/sprouty-art.js"></script>
+<script src="js/sprouty.js"></script>
 <script src="js/plan-sheet.js"></script>
 <script src="js/edit.js"></script>
 <script src="js/boot.js"></script>

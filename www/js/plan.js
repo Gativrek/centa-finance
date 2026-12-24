@@ -345,7 +345,7 @@ function addCategory(e) {
   renderBudgets();
   renderPage(currentPage);
   closeSheet('sheet-cat');
-  showToast(tr(existing ? 'toast_cat_saved' : 'toast_cat_added'));
+  showToast(tr(existing ? 'toast_cat_saved' : 'toast_cat_added'), null, existing ? 'calm' : 'happy');
 }
 
 function deleteCategory(id, type) {
@@ -358,5 +358,5 @@ function deleteCategory(id, type) {
   save();
   renderCategoryList();
   renderPage(currentPage);
-  showToast(`"${cat.label}" deleted`);
+  showToast(`"${cat.label}" deleted`, null, 'surprised');
 }

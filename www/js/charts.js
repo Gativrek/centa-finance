@@ -102,7 +102,7 @@ function renderStory(ym, pos) {
   ];
   const since = w.partial
     ? `<p class="story-note">${tr('ins_since', { date: new Date(startIso() + 'T12:00:00').toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' }) })}</p>` : '';
-  el.innerHTML = `<p class="story-text">${sentence}</p>${projectionHtml(ym, pos, w, spentMonth)}
+  el.innerHTML = `<p class="story-text">${sentence}</p>${projectionHtml(ym, pos)}
     <div class="story-stats">${stats.map(([k, v]) => `<div><span>${tr(k)}</span><strong>${v}</strong></div>`).join('')}</div>${since}`;
 }
 
@@ -110,12 +110,19 @@ function renderStory(ym, pos) {
 // (not bills) per counted day × days left, plus bills still due — against the money
 // coming in (income, pay still expected, and the starting balance in the first month).
 // Needs 3 counted days so one big day doesn't project a fortune.
-function projectionHtml(ym, pos, w, spentMonth) {
-  if (pos.state !== 'current' || w.days < 3) return '';
+function monthProjection(ym) {
+  const pos = monthPosition(ym);
+  const w = insightsWindow(ym, pos);
+  if (pos.state !== 'current' || w.days < 3) return null;
   const everyday = txForMonth(ym).filter(t => t.type === 'expense' && !t.recurringId).reduce((s, t) => s + t.amount, 0);
   const s = safeToSpend(ym);
-  const projected = spentMonth + everyday / w.days * pos.left + s.bills;
-  const money = s.opening + s.income + s.incomeDue;
+  return { projected: s.spent + everyday / w.days * pos.left + s.bills, money: s.opening + s.income + s.incomeDue };
+}
+
+function projectionHtml(ym, pos) {
+  const p = monthProjection(ym);
+  if (!p) return '';
+  const { projected, money } = p;
   const mask = v => balanceHidden ? '••••••' : v;
   const [y, m] = ym.split('-').map(Number);
   const end = new Date(y, m - 1, pos.days).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });

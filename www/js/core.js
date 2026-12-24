@@ -128,7 +128,7 @@ function toggleBalance() {
 
 // ── Navigation ───────────────────────────────────────────
 let currentPage = 'dashboard';
-const pages = ['dashboard', 'transactions', 'budgets', 'charts', 'you', 'manage'];
+const pages = ['dashboard', 'transactions', 'budgets', 'charts', 'you', 'manage', 'sprouty'];
 
 // Pages visited before the current one (newest last), for the Android back button.
 const pageHistory = [];
@@ -140,7 +140,7 @@ function showPage(id, opts = {}) {
   }
   currentPage = id;
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
-  const tab = (id === 'you' || id === 'manage') ? 'dashboard' : id; // reached from Home, so Home stays lit
+  const tab = (id === 'you' || id === 'manage' || id === 'sprouty') ? 'dashboard' : id; // reached from Home, so Home stays lit
   document.querySelectorAll('nav button[data-page]').forEach(b => {
     const on = b.dataset.page === tab;
     b.classList.toggle('active', on);
@@ -193,6 +193,7 @@ function renderPage(id) {
     case 'charts':       renderCharts(); break;
     case 'you':          renderYou(); break;
     case 'manage':       renderManage(); break;
+    case 'sprouty':      renderSprouty(); break;
   }
 }
 

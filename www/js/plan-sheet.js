@@ -30,7 +30,7 @@ function initPlanSheet() {
 // add pre-filled (Insights' suggested budgets).
 function openBudgetSheet(cat, preset) {
   const free = budgetFreeCats();
-  if (!cat && !free.length) { showToast(tr('all_budgeted')); return; }
+  if (!cat && !free.length) { showToast(tr('all_budgeted'), null, 'happy'); return; }
   psReset('budget', cat || null);
   const pick = preset && free.some(c => c.id === preset.cat) ? preset.cat : null;
   ps.cat = cat || pick || free[0].id;
@@ -381,8 +381,8 @@ function submitPlanSheet() {
     showToast(tr('toast_opening_saved'));
     return;
   }
-  if (ps.cents <= 0) { showToast(tr('toast_enter_amount')); return; }
-  if (ps.kind !== 'budget' && !name) { showToast(tr('ps_enter_name')); return; }
+  if (ps.cents <= 0) { showToast(tr('toast_enter_amount'), null, 'pensive'); return; }
+  if (ps.kind !== 'budget' && !name) { showToast(tr('ps_enter_name'), null, 'pensive'); return; }
   const amount = ps.cents / 100;
   let toast = '';
 

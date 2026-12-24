@@ -27,9 +27,9 @@ function pdfWedge(doc, cx, cy, r0, r1, a0, a1, color) {
 async function exportPDF() {
   const ym  = state.currentMonth;
   const txs = txForMonth(ym).slice().sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-  if (!txs.length) { showToast(tr('toast_no_export')); return; }
+  if (!txs.length) { showToast(tr('toast_no_export'), null, 'pensive'); return; }
   const { jsPDF } = window.jspdf || {};
-  if (!jsPDF) { showToast('PDF library failed to load'); return; }
+  if (!jsPDF) { showToast('PDF library failed to load', null, 'worried'); return; }
 
   const accent = pdfHex(getComputedStyle(document.documentElement).getPropertyValue('--accent') || '#6366f1');
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });

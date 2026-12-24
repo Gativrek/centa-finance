@@ -64,7 +64,7 @@ function submitMethod(e) {
   e.preventDefault();
   const name = document.getElementById('method-name').value.trim();
   const kind  = document.getElementById('method-kind').value;
-  if (methodNeedsName(kind) && !name) { showToast(tr('toast_enter_name')); return false; }
+  if (methodNeedsName(kind) && !name) { showToast(tr('toast_enter_name'), null, 'pensive'); return false; }
   const brand = document.getElementById('method-brand').value.trim();
   const credit = kind === 'card' && document.getElementById('method-credit').getAttribute('aria-checked') === 'true';
   if (editingMethodId) {

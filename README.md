@@ -41,6 +41,7 @@ on your phone. You'll have to come back here for updates.
 - **Insights:** spending by category and by card, the last 6 months, month-end projection, a yearly review
 - **Cards and payment methods,** including credit-card installments (1x to 12x)
 - **Profiles:** separate finances, such as personal and business
+- **Sprouty** (Brotinho in Portuguese): an optional companion who comments on your month, in the tone you choose
 - **Privacy:** PIN or fingerprint lock, open with amounts hidden, password-protected backups
 - **Backups:** to a file, or automatically to your own Google Drive
 - **Import and export:** CSV import from a bank statement, CSV and PDF reports
@@ -112,6 +113,9 @@ there.
 | `plan-sheet.js` | The add/edit sheet for budgets, goals and bills |
 | `charts.js` | Insights |
 | `review.js` | Year in review |
+| `sprouty.js` | Sprouty: when he shows up, his card, pop-up, recap and settings |
+| `sprouty-lines.js` | What Sprouty says, in four tones (EN/PT) |
+| `sprouty-art.js` | Sprouty's drawing |
 | `methods-recurring.js` | Cards and payment methods, recurring bills and income |
 | `backup.js` | Toasts, file backup and restore, Google Drive backup |
 | `csv.js` | CSV import |

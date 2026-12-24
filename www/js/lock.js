@@ -211,7 +211,7 @@ async function pinSheetKey(k) {
       pinFlow.step = 'new';
       updatePinSheet();
       pinShake(dots);
-      showToast(tr('pin_mismatch'));
+      showToast(tr('pin_mismatch'), null, 'worried');
       return;
     }
     await storePin(pin);
@@ -314,9 +314,10 @@ function eraseProfileData() {
     syncDriveUI();
   }
   PROFILE_STORES.forEach(store => localStorage.removeItem(storeKey(store)));
+  sproutyForget(activeProfileId());
   switchProfile(activeProfileId()); // reloads the (now empty) stores and re-renders
   showPage('dashboard');
-  showToast(tr('toast_profile_erased', { name: p ? p.name : '' }));
+  showToast(tr('toast_profile_erased', { name: p ? p.name : '' }), null, 'surprised');
 }
 
 // Deletes the active profile and its stores, then opens the first remaining profile.
@@ -329,7 +330,7 @@ function deleteActiveProfile() {
   }
   if (!removeProfile(p.id)) return;
   showPage('dashboard');
-  showToast(tr('toast_profile_deleted', { name: p.name }));
+  showToast(tr('toast_profile_deleted', { name: p.name }), null, 'surprised');
 }
 
 async function eraseAllData() {

@@ -88,6 +88,7 @@ function removeProfile(id) {
   let profs = getProfiles();
   if (profs.length <= 1 || !profs.some(p => p.id === id)) return false;
   PROFILE_STORES.forEach(store => localStorage.removeItem(storeKey(store, id))); // drop its data
+  sproutyForget(id);
   profs = profs.filter(p => p.id !== id);
   localStorage.setItem(KEYS.profiles, JSON.stringify(profs));
   if (activeProfileId() === id) switchProfile(profs[0].id);
@@ -100,6 +101,7 @@ function switchProfile(id) {
   localStorage.setItem(KEYS.activeProfile, id);
   load();
   autoAddRecurring();
+  sproutyCheck();
   renderRecurringList();
   renderRecurringDashboard();
   renderPage(currentPage);
@@ -190,7 +192,7 @@ function addProfileFromForm(e) {
     showToast(tr('toast_profile_saved'));
   } else {
     createProfile(name, icon);
-    showToast(tr('toast_profile_added'));
+    showToast(tr('toast_profile_added'), null, 'happy');
   }
   resetProfileForm();
 }

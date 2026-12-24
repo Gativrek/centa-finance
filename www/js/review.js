@@ -166,7 +166,7 @@ async function shareReview() {
     if (await saveFile(`centa-review-${reviewYearVal}.png`, b64, 'image/png', true)) showToast(tr('toast_review_shared'));
   } catch (e) {
     console.error('review share failed', e);
-    showToast(tr('toast_review_fail'));
+    showToast(tr('toast_review_fail'), null, 'worried');
   }
 }
 

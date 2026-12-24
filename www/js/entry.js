@@ -286,7 +286,7 @@ function renderEntry() {
 }
 
 function submitEntry() {
-  if (entry.cents <= 0 || !entry.cat) { showToast(tr('toast_enter_valid')); return; }
+  if (entry.cents <= 0 || !entry.cat) { showToast(tr('toast_enter_valid'), null, 'pensive'); return; }
   const data = {
     type:     entry.type,
     amount:   entry.cents / 100,
@@ -295,6 +295,7 @@ function submitEntry() {
     notes:    document.getElementById('entry-notes').value.trim(),
   };
   data.method = entry.method;
+  let msg, added = null; // added: the new entry, which Sprouty may react to
   if (entry.inst > 1 && entryCanSplit()) {
     // One transaction per month, each with its share; deleting one deletes them all.
     // Splitting a saved purchase keeps it as the first installment (same id) and adds the rest.
@@ -304,19 +305,25 @@ function submitEntry() {
     splitCents(entry.cents, n).forEach((c, i) => {
       const part = { ...data, amount: c / 100, date: isoAddMonths(entry.date, i), installment: { group, n: i + 1, of: n } };
       if (i === 0 && existing) Object.assign(existing, part);
-      else state.transactions.push({ id: uid(), method: null, ...part });
+      else {
+        const tx = { id: uid(), method: null, ...part };
+        state.transactions.push(tx);
+        if (i === 0) added = tx;
+      }
     });
-    showToast(tr('toast_inst_added', { n }));
+    msg = tr('toast_inst_added', { n });
   } else if (entry.id) {
     const tx = state.transactions.find(t => t.id === entry.id);
     if (!tx) return;
     Object.assign(tx, data);
-    showToast(tr('toast_tx_updated'));
+    msg = tr('toast_tx_updated');
   } else {
-    state.transactions.push({ id: uid(), method: null, ...data });
-    showToast(tr('toast_tx_added'));
+    added = { id: uid(), method: null, ...data };
+    state.transactions.push(added);
+    msg = tr('toast_tx_added');
   }
   save();
   closeEntry();
   renderPage(currentPage);
+  if (added) sproutySaved(added, msg); else showToast(msg);
 }

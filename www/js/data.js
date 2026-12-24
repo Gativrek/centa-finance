@@ -52,6 +52,9 @@ const KEYS = {
   bioUnlock:         'ft_bioUnlock',   // v4.2: fingerprint/face unlock on top of the PIN
   pinHash:           'ft_pinHash',
   pinSalt:           'ft_pinSalt',
+  // Sprouty / Brotinho (js/sprouty.js): settings, and what he already reacted to
+  sprouty:           'ft_sprouty',
+  sproutyLog:        'ft_sproutyLog',
 };
 
 // ── State ────────────────────────────────────────────────
